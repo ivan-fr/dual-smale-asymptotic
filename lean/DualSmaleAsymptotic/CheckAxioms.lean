@@ -107,3 +107,42 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.segment_remainder_factor_bound
 #print axioms DualSmaleAsymptotic.ten_mul_n_mul_two_thirds_pow_lt_one
 #print axioms DualSmaleAsymptotic.centered_local_ball_mean_sq_gt_one
+
+-- Module 9: EffectiveLockCore.lean (17 theorems)
+#print axioms DualSmaleAsymptotic.avg_norm_sq_one_sub_eq_parallel_axis
+#print axioms DualSmaleAsymptotic.w2_scaling_parallel_axis_n
+#print axioms DualSmaleAsymptotic.w2_scaling_pointwise_bound
+#print axioms DualSmaleAsymptotic.w2_scaling_amgm_rpow_bound
+#print axioms DualSmaleAsymptotic.w2_scaling_amgm_prod_bound
+#print axioms DualSmaleAsymptotic.integral_inv_cube_annulus
+#print axioms DualSmaleAsymptotic.integral_schwarz_pick_radial
+#print axioms DualSmaleAsymptotic.schwarz_pick_integrand_mono
+#print axioms DualSmaleAsymptotic.integral_schwarz_pick_ge
+#print axioms DualSmaleAsymptotic.log_two_gt_693_div_1000
+#print axioms DualSmaleAsymptotic.effective_acf_const_130
+#print axioms DualSmaleAsymptotic.effective_acf_const_340
+#print axioms DualSmaleAsymptotic.principal_univalence_factor_gt_half
+#print axioms DualSmaleAsymptotic.integral_bernoulli_linear
+#print axioms DualSmaleAsymptotic.integral_one_sub_pow_nat
+#print axioms DualSmaleAsymptotic.one_sub_exp_neg_le_one_sub_pow
+#print axioms DualSmaleAsymptotic.integral_one_sub_pow_ge_exp_bound
+
+-- Module 10: PerturbedACFCore.lean (18 theorems)
+#print axioms DualSmaleAsymptotic.koebe_perturbed_acf_identity
+#print axioms DualSmaleAsymptotic.koebe_perturbed_acf_lower_bound
+#print axioms DualSmaleAsymptotic.perturbed_acf_critical_gap_bound
+#print axioms DualSmaleAsymptotic.integral_exp_neg_mul
+#print axioms DualSmaleAsymptotic.one_add_lt_exp_of_pos
+#print axioms DualSmaleAsymptotic.one_sub_one_add_mul_exp_neg_pos
+#print axioms DualSmaleAsymptotic.hasDerivAt_k1SharpFun
+#print axioms DualSmaleAsymptotic.k1SharpFun_strictMonoOn
+#print axioms DualSmaleAsymptotic.k1SharpFun_gt_at_half
+#print axioms DualSmaleAsymptotic.norm_lt_one_iff_half_lt_re_inv_one_sub
+#print axioms DualSmaleAsymptotic.k1_sharp_constant_of_norm_lt_one
+#print axioms DualSmaleAsymptotic.small_S_harmonic_sum_lower_bound
+#print axioms DualSmaleAsymptotic.integral_exp_decay_perturbation
+#print axioms DualSmaleAsymptotic.integral_exp_decay_perturbation_le
+#print axioms DualSmaleAsymptotic.finiteRadiusJ1_add_J2
+#print axioms DualSmaleAsymptotic.finiteRadiusJ1_mul_J2_le
+#print axioms DualSmaleAsymptotic.integral_two_sin_sq_eq_J1
+#print axioms DualSmaleAsymptotic.integral_two_sin_sq_eq_J2

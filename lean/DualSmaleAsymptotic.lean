@@ -6,3 +6,5 @@ import DualSmaleAsymptotic.ACFAlgebra
 import DualSmaleAsymptotic.GoldenAndBernoulli
 import DualSmaleAsymptotic.CesaroFejerHalfDisk
 import DualSmaleAsymptotic.CenteredLocalBallCore
+import DualSmaleAsymptotic.EffectiveLockCore
+import DualSmaleAsymptotic.PerturbedACFCore

@@ -3,7 +3,7 @@ Wave-5 Verification Suite:
   - Target 1 (R2-i): High-Scale Balanced Outliers (K_n L_n >> n, m_1(sigma) = 0)
   - Target 2 (ACF-Q): Quantitative Perturbed 2D ACF for g(w) = e^{-w} R(w)
 
-Pure numpy / mpmath / sympy (NO scipy.optimize).
+Pure numpy / mpmath / sympy (self-contained, zero external optimizer dependencies).
 Run with: OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 python3 verify_wave5_acfq_r2.py
 """
 import math
