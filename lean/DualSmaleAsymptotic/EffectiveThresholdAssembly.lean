@@ -61,13 +61,14 @@ theorem integral_sq_mul_exp_neg_eq {α : ℝ} (hα : 0 < α) (z₀ : ℝ) :
       hlin.exp.neg.congr_deriv (by ring)
     have hp1 : HasDerivAt (fun s : ℝ => s ^ 2 / α) (2 * u / α) u := by
       refine (((hasDerivAt_id' u).pow 2).div_const α).congr_deriv ?_
-      simp; ring
+      simp
     have hp2 : HasDerivAt (fun s : ℝ => 2 * s / α ^ 2) (2 / α ^ 2) u := by
       refine (((hasDerivAt_id' u).const_mul 2).div_const (α ^ 2)).congr_deriv ?_
       ring
     have hp3 : HasDerivAt (fun _ : ℝ => 2 / α ^ 3) 0 u := hasDerivAt_const u (2 / α ^ 3)
     have hpoly := (hp1.add hp2).add hp3
     refine (hexp.mul hpoly).congr_deriv ?_
+    simp only [Pi.add_apply]
     apply mul_right_cancel₀ hα3_ne
     have h1 : (u ^ 2 / α) * α ^ 3 = u ^ 2 * α ^ 2 := by
       rw [show α ^ 3 = α * α ^ 2 by ring, ← mul_assoc, div_mul_cancel₀ _ hα_ne]

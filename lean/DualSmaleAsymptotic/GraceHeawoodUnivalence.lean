@@ -67,7 +67,7 @@ theorem one_sub_sq_div_two_le_cos {x : ℝ} (hx : 0 ≤ x) : 1 - x ^ 2 / 2 ≤ R
     have hcos := (hasDerivAt_id' t).cos
     have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
       refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-      simp; ring
+      simp
     have hpoly : HasDerivAt (fun s : ℝ => 1 - s ^ 2 / 2) (-t) t :=
       ((hasDerivAt_const t (1 : ℝ)).sub hsq).congr_deriv (by ring)
     exact (hcos.sub hpoly).congr_deriv (by ring)
@@ -117,7 +117,7 @@ theorem cos_le_one_sub_sq_add_quartic {x : ℝ} (hx : 0 ≤ x) :
     have hcos := (hasDerivAt_id' t).cos
     have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
       refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-      simp; ring
+      simp
     have h4 : HasDerivAt (fun s : ℝ => s ^ 4 / 24) (t ^ 3 / 6) t := by
       refine (((hasDerivAt_id' t).pow 4).div_const 24).congr_deriv ?_
       simp; ring
@@ -171,7 +171,7 @@ private lemma one_sub_sq_add_quartic_sub_sextic_le_cos {x : ℝ} (hx : 0 ≤ x) 
     have hcos := (hasDerivAt_id' t).cos
     have h2 : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
       refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-      simp; ring
+      simp
     have h4 : HasDerivAt (fun s : ℝ => s ^ 4 / 24) (t ^ 3 / 6) t := by
       refine (((hasDerivAt_id' t).pow 4).div_const 24).congr_deriv ?_
       simp; ring
@@ -221,7 +221,7 @@ theorem pi_lt_seven_div_two : Real.pi < 7 / 2 := by
   have hnn : 0 ≤ ∫ t in (7 / 4 : ℝ)..(Real.pi / 2), Real.sin t := by
     refine intervalIntegral.integral_nonneg hle ?_
     intro t ht
-    exact sin_nonneg_on_zero_two (by linarith [ht.1]) (by linarith [ht.2, Real.pi_lt_four])
+    exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [ht.1]) (by linarith [ht.2, Real.pi_pos])
   rw [Real.cos_pi_div_two] at hftc
   linarith
 
@@ -324,7 +324,7 @@ theorem neg_log_one_sub_ge_add_sq_div_two {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1
       (Real.hasDerivAt_log h1t_ne).comp t hlin
     have hsq : HasDerivAt (fun u : ℝ => u ^ 2 / 2) t t := by
       refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-      simp; ring
+      simp
     refine ((hlog.neg.sub (hasDerivAt_id' t)).sub hsq).congr_deriv ?_
     dsimp only [g']
     apply mul_right_cancel₀ h1t_ne
@@ -459,7 +459,7 @@ private lemma exp_taylor5_le {x : ℝ} (hx : 0 ≤ x) :
       have hexp := (hasDerivAt_id' t).exp
       have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
         refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-        simp; ring
+        simp
       have hp := ((hasDerivAt_const t (1 : ℝ)).add (hasDerivAt_id' t)).add hsq
       exact (hexp.sub hp).congr_deriv (by ring)
     have hc : Continuous (fun t : ℝ => Real.exp t - (1 + t)) := by fun_prop
@@ -478,7 +478,7 @@ private lemma exp_taylor5_le {x : ℝ} (hx : 0 ≤ x) :
       have hexp := (hasDerivAt_id' t).exp
       have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
         refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-        simp; ring
+        simp
       have hcu : HasDerivAt (fun s : ℝ => s ^ 3 / 6) (t ^ 2 / 2) t := by
         refine (((hasDerivAt_id' t).pow 3).div_const 6).congr_deriv ?_
         simp; ring
@@ -501,7 +501,7 @@ private lemma exp_taylor5_le {x : ℝ} (hx : 0 ≤ x) :
       have hexp := (hasDerivAt_id' t).exp
       have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
         refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-        simp; ring
+        simp
       have hcu : HasDerivAt (fun s : ℝ => s ^ 3 / 6) (t ^ 2 / 2) t := by
         refine (((hasDerivAt_id' t).pow 3).div_const 6).congr_deriv ?_
         simp; ring
@@ -527,7 +527,7 @@ private lemma exp_taylor5_le {x : ℝ} (hx : 0 ≤ x) :
     have hexp := (hasDerivAt_id' t).exp
     have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
       refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-      simp; ring
+      simp
     have hcu : HasDerivAt (fun s : ℝ => s ^ 3 / 6) (t ^ 2 / 2) t := by
       refine (((hasDerivAt_id' t).pow 3).div_const 6).congr_deriv ?_
       simp; ring
