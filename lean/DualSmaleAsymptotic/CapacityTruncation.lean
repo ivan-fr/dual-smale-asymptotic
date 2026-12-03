@@ -48,6 +48,23 @@ lemma prod_le_prod_of_subset_of_one_le {ι : Type*} {t s : Finset ι} (hts : t �
     Finset.prod_nonneg (fun i hi => by linarith [hf i (hts hi)])
   nlinarith
 
+private lemma prod_le_prod_real {ι : Type*} [DecidableEq ι] (s : Finset ι) (f g : ι → ℝ)
+    (hf : ∀ k ∈ s, 0 ≤ f k) (hfg : ∀ k ∈ s, f k ≤ g k) :
+    ∏ k ∈ s, f k ≤ ∏ k ∈ s, g k := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.prod_insert ha]
+    have hfa : 0 ≤ f a := hf a (Finset.mem_insert_self a s)
+    have hfga : f a ≤ g a := hfg a (Finset.mem_insert_self a s)
+    have hga : 0 ≤ g a := le_trans hfa hfga
+    have hfs : 0 ≤ ∏ k ∈ s, f k :=
+      Finset.prod_nonneg (fun k hk => hf k (Finset.mem_insert_of_mem hk))
+    have hih : ∏ k ∈ s, f k ≤ ∏ k ∈ s, g k :=
+      ih (fun k hk => hf k (Finset.mem_insert_of_mem hk))
+         (fun k hk => hfg k (Finset.mem_insert_of_mem hk))
+    exact mul_le_mul hfga hih hfs hga
+
 /-- **Built-In Truncation via `max (δ * L) 1`**:
     If `∀ k, 1 ≤ ‖w k‖ * L` and `S = {k | δ ≤ ‖w k‖}`, then
       `(max (δ * L) 1) ^ S.card ≤ ∏ k ∈ S, (‖w k‖ * L) ≤ ∏ k, (‖w k‖ * L)`. -/
@@ -61,11 +78,9 @@ theorem built_in_truncation_max {m : ℕ} (w : Fin m → ℂ) {L δ : ℝ}
   · have hconst : (max (δ * L) 1) ^ S.card = ∏ _k ∈ S, max (δ * L) 1 := by
       rw [Finset.prod_const]
     rw [hconst]
-    apply Finset.prod_le_prod
-    · intro _ _; exact le_trans zero_le_one (le_max_right _ _)
-    · intro k hk
-      have hδk : δ ≤ ‖w k‖ := (Finset.mem_filter.mp hk).2
-      exact max_le (mul_le_mul_of_nonneg_right hδk hL) (hL_ge k)
+    exact prod_le_prod_real S (fun _ => max (δ * L) 1) (fun k => ‖w k‖ * L)
+      (fun _ _ => le_trans zero_le_one (le_max_right _ _))
+      (fun k hk => max_le (mul_le_mul_of_nonneg_right (Finset.mem_filter.mp hk).2 hL) (hL_ge k))
   · exact prod_le_prod_of_subset_of_one_le (Finset.filter_subset _ _)
       (fun k => ‖w k‖ * L) (fun k _ => hL_ge k)
 
@@ -76,7 +91,7 @@ theorem built_in_truncation {m : ℕ} (w : Fin m → ℂ) {L δ : ℝ} {K : ℕ}
     (hδ : 0 ≤ δ) (hL : 0 ≤ L) (hL_ge : ∀ k : Fin m, 1 ≤ ‖w k‖ * L)
     (hK : (Finset.univ.filter (fun k : Fin m => δ ≤ ‖w k‖)).card = K) :
     (δ * L) ^ K ≤ ∏ k : Fin m, (‖w k‖ * L) := by
-  have hmax := built_in_truncation_max w hL hL_ge
+  have hmax := built_in_truncation_max w (δ := δ) hL hL_ge
   rw [hK] at hmax
   have hpow : (δ * L) ^ K ≤ (max (δ * L) 1) ^ K :=
     pow_le_pow_left₀ (mul_nonneg hδ hL) (le_max_left (δ * L) 1) K
@@ -119,7 +134,6 @@ theorem capacity_elimination_pow {n K : ℕ} (hn : 2 ≤ n) (w : Fin (n - 1) →
     have hlhs : (L / ((n : ℝ) * R)) * (δ * L) ^ K * ((n : ℝ) * R) = δ ^ K * L ^ (K + 1) := by
       rw [mul_pow, pow_succ']
       field_simp [ne_of_gt hnR_pos]
-      ring
     linarith
   -- Step 2: Multiply by `M ^ (K + 1)` and insert `(n * R) ^ (K + 1) ≤ (M * L) ^ (K + 1)`:
   have hstep3 : δ ^ K * (M * L) ^ (K + 1) ≤ (4 : ℝ) ^ n * ((n : ℝ) * R) * M ^ (K + 1) := by

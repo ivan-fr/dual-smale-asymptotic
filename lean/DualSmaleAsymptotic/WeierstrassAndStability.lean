@@ -61,10 +61,17 @@ theorem norm_prod_one_add_sub_one_le {ι : Type*} (s : Finset ι) (a : ι → �
 theorem prod_one_add_le_exp_sum {ι : Type*} (s : Finset ι) (r : ι → ℝ)
     (hr : ∀ k ∈ s, 0 ≤ r k) :
     ∏ k ∈ s, (1 + r k) ≤ Real.exp (∑ k ∈ s, r k) := by
-  rw [Real.exp_sum]
-  apply Finset.prod_le_prod
-  · intro k hk; linarith [hr k hk]
-  · intro k _; linarith [Real.add_one_le_exp (r k)]
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.sum_insert ha, Real.exp_add]
+    have hra : 0 ≤ r a := hr a (Finset.mem_insert_self a s)
+    have h1a : 1 + r a ≤ Real.exp (r a) := by linarith [Real.add_one_le_exp (r a)]
+    have hps : 0 ≤ ∏ k ∈ s, (1 + r k) :=
+      Finset.prod_nonneg (fun k hk => by linarith [hr k (Finset.mem_insert_of_mem hk)])
+    have hih := ih (fun k hk => hr k (Finset.mem_insert_of_mem hk))
+    exact mul_le_mul h1a hih hps (le_of_lt (Real.exp_pos (r a)))
 
 /-- Combined product-to-exponential perturbation bound:
     `‖∏ k ∈ s, (1 + a k) - 1‖ ≤ Real.exp (∑ k ∈ s, ‖a k‖) - 1`. -/
@@ -126,26 +133,26 @@ theorem weierstrass_canonical_factor_bound (z : ℂ) :
     have hu : ∀ t : ℝ, HasDerivAt u (u' t) t := by
       intro t
       have he : HasDerivAt (fun s : ℝ => Real.exp (s * (-x))) (Real.exp (t * (-x)) * (-x)) t := by
-        convert ((hasDerivAt_id t).mul_const (-x)).exp using 1; ring
+        simpa [one_mul] using ((hasDerivAt_id' t).mul_const (-x)).exp
       have h1x : HasDerivAt (fun s : ℝ => 1 + s * x) x t := by
-        convert (hasDerivAt_const t (1 : ℝ)).add ((hasDerivAt_id t).mul_const x) using 1; ring
+        simpa [zero_add, one_mul] using (hasDerivAt_const t (1 : ℝ)).add ((hasDerivAt_id' t).mul_const x)
       have hy : HasDerivAt (fun s : ℝ => s * y) y t := by
-        convert (hasDerivAt_id t).mul_const y using 1; ring
+        simpa [one_mul] using (hasDerivAt_id' t).mul_const y
       have hcos : HasDerivAt (fun s : ℝ => Real.cos (s * y)) (-Real.sin (t * y) * y) t := hy.cos
       have hsin : HasDerivAt (fun s : ℝ => Real.sin (s * y)) (Real.cos (t * y) * y) t := hy.sin
-      convert he.mul ((h1x.mul hcos).add (hy.mul hsin)) using 1
+      refine (he.mul ((h1x.mul hcos).add (hy.mul hsin))).congr_deriv ?_
       dsimp only [u']; ring
     have hv : ∀ t : ℝ, HasDerivAt v (v' t) t := by
       intro t
       have he : HasDerivAt (fun s : ℝ => Real.exp (s * (-x))) (Real.exp (t * (-x)) * (-x)) t := by
-        convert ((hasDerivAt_id t).mul_const (-x)).exp using 1; ring
+        simpa [one_mul] using ((hasDerivAt_id' t).mul_const (-x)).exp
       have h1x : HasDerivAt (fun s : ℝ => 1 + s * x) x t := by
-        convert (hasDerivAt_const t (1 : ℝ)).add ((hasDerivAt_id t).mul_const x) using 1; ring
+        simpa [zero_add, one_mul] using (hasDerivAt_const t (1 : ℝ)).add ((hasDerivAt_id' t).mul_const x)
       have hy : HasDerivAt (fun s : ℝ => s * y) y t := by
-        convert (hasDerivAt_id t).mul_const y using 1; ring
+        simpa [one_mul] using (hasDerivAt_id' t).mul_const y
       have hcos : HasDerivAt (fun s : ℝ => Real.cos (s * y)) (-Real.sin (t * y) * y) t := hy.cos
       have hsin : HasDerivAt (fun s : ℝ => Real.sin (s * y)) (Real.cos (t * y) * y) t := hy.sin
-      convert he.mul ((hy.mul hcos).sub (h1x.mul hsin)) using 1
+      refine (he.mul ((hy.mul hcos).sub (h1x.mul hsin))).congr_deriv ?_
       dsimp only [v']; ring
     let ψ : ℝ → ℝ := fun t =>
       (1 / 2 : ℝ) * Real.exp ‖z‖ * ‖z‖ ^ 2 * t ^ 2 - (a * u t + b * v t)
@@ -156,7 +163,7 @@ theorem weierstrass_canonical_factor_bound (z : ℂ) :
       have hquad : HasDerivAt
           (fun s : ℝ => (1 / 2 : ℝ) * Real.exp ‖z‖ * ‖z‖ ^ 2 * s ^ 2)
           (Real.exp ‖z‖ * ‖z‖ ^ 2 * t) t := by
-        convert ((hasDerivAt_id t).pow 2).const_mul ((1 / 2 : ℝ) * Real.exp ‖z‖ * ‖z‖ ^ 2) using 1
+        refine (((hasDerivAt_id' t).pow 2).const_mul ((1 / 2 : ℝ) * Real.exp ‖z‖ * ‖z‖ ^ 2)).congr_deriv ?_
         simp; ring
       have hφ : HasDerivAt (fun s : ℝ => a * u s + b * v s) (a * u' t + b * v' t) t :=
         ((hu t).const_mul a).add ((hv t).const_mul b)
@@ -177,24 +184,24 @@ theorem weierstrass_canonical_factor_bound (z : ℂ) :
           have hid : (a * u' t + b * v' t) ^ 2 + (a * v' t - b * u' t) ^ 2 =
               (a ^ 2 + b ^ 2) * ((u' t) ^ 2 + (v' t) ^ 2) := by ring
           rw [hab_sq, one_mul, huv'_sq] at hid
-          nlinarith [sq_nonneg (a * v' t - b * u' t)]
-        have hrhs_nn : 0 ≤ t * Real.exp (t * (-x)) * ‖z‖ ^ 2 := by
-          have := Real.exp_pos (t * (-x))
-          have := ht.1
-          positivity
-        nlinarith
+          linarith [sq_nonneg (a * v' t - b * u' t)]
+        have hrhs_nn : 0 ≤ t * Real.exp (t * (-x)) * ‖z‖ ^ 2 :=
+          mul_nonneg (mul_nonneg ht.1 (le_of_lt (Real.exp_pos _))) (sq_nonneg _)
+        exact le_of_sq_le_sq hsq hrhs_nn
       have hnegx : -x ≤ ‖z‖ := by
         have h1 := (abs_le.mp (Complex.abs_re_le_norm z)).1
         dsimp only [x]; linarith
       have hexp_le : Real.exp (t * (-x)) ≤ Real.exp ‖z‖ := by
         apply Real.exp_le_exp.mpr
-        nlinarith [ht.1, ht.2, norm_nonneg z]
+        calc t * (-x) ≤ t * ‖z‖ := mul_le_mul_of_nonneg_left hnegx ht.1
+          _ ≤ 1 * ‖z‖ := mul_le_mul_of_nonneg_right ht.2 (norm_nonneg z)
+          _ = ‖z‖ := one_mul _
       have hbound : t * Real.exp (t * (-x)) * ‖z‖ ^ 2 ≤ Real.exp ‖z‖ * ‖z‖ ^ 2 * t := by
-        have ht0 : 0 ≤ t := ht.1
-        have hsq_nn : 0 ≤ ‖z‖ ^ 2 := sq_nonneg ‖z‖
-        nlinarith
-      dsimp only [ψ']
-      linarith
+        calc t * Real.exp (t * (-x)) * ‖z‖ ^ 2
+            ≤ t * Real.exp ‖z‖ * ‖z‖ ^ 2 :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp_le ht.1) (sq_nonneg _)
+          _ = Real.exp ‖z‖ * ‖z‖ ^ 2 * t := by ring
+      exact sub_nonneg.mpr (le_trans hdot_le hbound)
     have hcont : Continuous ψ' := by dsimp only [ψ', u', v']; fun_prop
     have hftc : ∫ t in (0 : ℝ)..1, ψ' t = ψ 1 - ψ 0 :=
       intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hψ t) (hcont.intervalIntegrable 0 1)
@@ -295,7 +302,6 @@ theorem amgm_tail_decay_avg {m : ℕ} (hm : 1 ≤ m) (w : Fin m → ℂ) (t : �
     rw [meanW_re]
     unfold moment2
     field_simp [hm_ne]
-    ring
   rw [hlhs, hrhs] at hamgm
   exact hamgm
 
@@ -428,7 +434,6 @@ theorem overlap_w2Sq_le_of_w1Dist {m : ℕ} (hm : 1 ≤ m) (w : Fin m → ℂ) {
     have hrhs : (‖1 - z‖ ^ 2 + 6 * ((∑ k : Fin m, ‖w k - z‖) / (m : ℝ))) * (m : ℝ) =
         (m : ℝ) * ‖1 - z‖ ^ 2 + 6 * ∑ k : Fin m, ‖w k - z‖ := by
       field_simp [hm_ne]
-      ring
     linarith
   have h1z : ‖1 - z‖ ^ 2 ≤ 1 - (1 / 2 : ℝ) * r₀ ^ 2 := by
     have h1 := overlap_lens_le_of_disk hdisk
