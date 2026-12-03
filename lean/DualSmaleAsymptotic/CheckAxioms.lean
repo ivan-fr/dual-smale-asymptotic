@@ -197,3 +197,57 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.lock3_capacity_exceeds_one
 #print axioms DualSmaleAsymptotic.effective_lock1_threshold_monotone
 #print axioms DualSmaleAsymptotic.effective_main_theorem_with_lock3_capacity
+
+-- Module 13: N0CrusherCore.lean (27 theorems)
+#print axioms DualSmaleAsymptotic.log_five_gt_eight_fifths
+#print axioms DualSmaleAsymptotic.tangentLine_zero_gap_pos
+#print axioms DualSmaleAsymptotic.universal_tangent_line_le
+#print axioms DualSmaleAsymptotic.universal_tangent_line_gap
+#print axioms DualSmaleAsymptotic.segment2_vertical_identity
+#print axioms DualSmaleAsymptotic.segment2_strip_bound
+#print axioms DualSmaleAsymptotic.split_step1_const_bound
+#print axioms DualSmaleAsymptotic.split_step1_near_origin_psi_bound
+#print axioms DualSmaleAsymptotic.split_step1_outer_tail_const
+#print axioms DualSmaleAsymptotic.split_step1_outer_integral_bound
+#print axioms DualSmaleAsymptotic.split_step1_delta_margin
+#print axioms DualSmaleAsymptotic.exterior_containment_kappa_identity
+#print axioms DualSmaleAsymptotic.exterior_cap_margin_pos
+#print axioms DualSmaleAsymptotic.r1_ge_235_div_100
+#print axioms DualSmaleAsymptotic.r0_wave7_eval_half_half
+#print axioms DualSmaleAsymptotic.high_b_acf_tail_integral_bound
+#print axioms DualSmaleAsymptotic.log_two_gt_6931_div_10000
+#print axioms DualSmaleAsymptotic.high_b_acf_mf_hi_lower_bound
+#print axioms DualSmaleAsymptotic.variance_modulus_miracle
+#print axioms DualSmaleAsymptotic.decoupled_lock2_chebyshev_p_ge
+#print axioms DualSmaleAsymptotic.decoupled_lock2_amgm_decay
+#print axioms DualSmaleAsymptotic.decoupled_lock2_branch1_w2_bound
+#print axioms DualSmaleAsymptotic.n0_wave7_half_half_lt_4_4e18
+#print axioms DualSmaleAsymptotic.telescoping_step_identity
+#print axioms DualSmaleAsymptotic.lemma_w7b_telescoping_identity
+#print axioms DualSmaleAsymptotic.half_plane_cone_sum_ineq
+#print axioms DualSmaleAsymptotic.genus1_universal_log_bound
+
+-- Module 14: RGCascadeAndU0Core.lean (23 theorems)
+#print axioms DualSmaleAsymptotic.rgU0_norm_sq
+#print axioms DualSmaleAsymptotic.rgGamma_eq_one_add
+#print axioms DualSmaleAsymptotic.rgGamma_gt_one
+#print axioms DualSmaleAsymptotic.rgGamma_inv_bounds
+#print axioms DualSmaleAsymptotic.rg_decay_shatters_two_fifths
+#print axioms DualSmaleAsymptotic.rg_single_level_linear_coeff
+#print axioms DualSmaleAsymptotic.rg_telescoping_identity
+#print axioms DualSmaleAsymptotic.rg_telescoping_perturbation_invariance
+#print axioms DualSmaleAsymptotic.rg_quadratic_factor_pos
+#print axioms DualSmaleAsymptotic.amgm_deriv_bound
+#print axioms DualSmaleAsymptotic.rg_level_deriv_upper_bound
+#print axioms DualSmaleAsymptotic.rg_phi_real_deriv_le_neg_third
+#print axioms DualSmaleAsymptotic.rgSaddle_quad_eq
+#print axioms DualSmaleAsymptotic.rgSaddle_quad_normSq_eq_nine
+#print axioms DualSmaleAsymptotic.rgSaddle_phi_deriv_eq_zero
+#print axioms DualSmaleAsymptotic.rgSaddle_phi_second_deriv_eq
+#print axioms DualSmaleAsymptotic.rgSaddle_phi_second_deriv_ne_zero
+#print axioms DualSmaleAsymptotic.monotonicity_criterion_strictMono
+#print axioms DualSmaleAsymptotic.monotonicity_criterion_pos_at_one
+#print axioms DualSmaleAsymptotic.real_part_radius_boost
+#print axioms DualSmaleAsymptotic.acf_exponent_collapse_u0
+#print axioms DualSmaleAsymptotic.acf_exponent_collapse_u0_nat
+#print axioms DualSmaleAsymptotic.sharp_n2_extremal_lt_sqrt_two
