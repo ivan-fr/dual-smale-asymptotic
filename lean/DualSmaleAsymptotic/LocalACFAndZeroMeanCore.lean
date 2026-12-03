@@ -498,7 +498,7 @@ theorem lhp_explosion_taylor_window {b₁ Km s : ℝ} (hKm : 0 < Km) (hlt : Km <
     have h2 : ((1 - Km / b₁ - s) * b₁ / Km) * Km = (1 - Km / b₁ - s) * b₁ :=
       div_mul_cancel₀ _ hKm_ne
     calc (1 - s) * b₁
-        = Km + (1 - Km / b₁ - s) * b₁ := by linear_combination -h1
+        = Km + (1 - Km / b₁ - s) * b₁ := by linear_combination h1
       _ = Km + ((1 - Km / b₁ - s) * b₁ / Km) * Km := by linear_combination -h2
       _ = Km * (1 + (1 - Km / b₁ - s) * b₁ / Km) := by ring
       _ = (Km / b₁) * (1 + (1 - Km / b₁ - s) * b₁ / Km) * b₁ := by
