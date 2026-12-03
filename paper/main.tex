@@ -825,8 +825,194 @@ applying Schwarz--Pick $|\widetilde B'(-u_0)| \le \frac{1 - s^2}{1 - r^2}$
 yields \eqref{eq:blaschke-sp}.
 \end{proof}
 
-% ============================================================================
-\section{Lock~2: Quantitative Near-Dirac, Lens-Boundary, and Partial $\delta_0$ Closure}
+% ----------------------------------------------------------------------------
+\subsection{Polynomial Decay of $n r_n / |\zeta_*|$ and Universal Bounds on $U_0(r_n)$}
+\label{subsec:rg-cascade-u0}
+% ----------------------------------------------------------------------------
+
+Theorem~\ref{thm:univalence-sharp}(1) proves $n r_n / |\zeta_0| > 1 - e^{-\pi}
+\approx 0.95679$ for the \emph{closest} critical point $\zeta_0$ and
+$n r_n / |\zeta_*| \ge 1/n$ for the \emph{principal} critical point $\zeta_* \in
+\partial U_0(r_n)$ achieving $|P(\zeta_*)| = r_n$. A natural question is
+whether $n r_n / |\zeta_*|$ itself admits a positive universal lower bound
+$c_* > 0$ (in particular $c_* > 2/5$, which would immediately improve Goel's
+all-$n$ bound $M_n \ge 2/5$). We settle this question completely in the
+negative—showing polynomial decay to $0$ via a self-similar real-polynomial
+cascade—while establishing two sharp elementary universal inequalities on the
+principal univalent domain $U_0(r_n)$ that explain the exact non-convex
+pinching mechanism behind this decay.
+
+\begin{theorem}[Self-Similar RG Cascade Disproof of $n r_n / |\zeta_*| \ge c_* > 0$]\label{thm:rg-cascade}
+Fix $u_0 := 1 + \frac{3}{2}i$ ($|u_0|^2 = \frac{13}{4}$) and
+$\gamma := 1 + \frac{2}{|u_0|^2} = \frac{21}{13}$. For every sufficiently large
+integer scale ratio $R \ge R_0$ and every cascade depth $M \ge 1$, there exists
+a real polynomial $P \in \cP_n$ of degree $n = \Theta(R^M)$ satisfying
+$P'(t) > 0$ on $[0, 1)$, $P'(1) = 0$, and $|P(\zeta)| > P(1)$ at every other
+critical point $\zeta \neq 1$, such that $r_n = P(1)$, $\zeta_* = 1$, and
+\begin{equation}\label{eq:rg-cascade-decay}
+  n\,\frac{r_n}{|\zeta_*|}
+  = \big(1 + O(R^{-1})\big)\left(\frac{13}{21}\right)^{\!M}
+  \le C\,n^{-\eta} \longrightarrow 0
+  \qquad \left(\eta := \frac{\log(21/13)}{\log R} > 0\right).
+\end{equation}
+On every polynomial of this family, the full Dual Smale quantity satisfies
+$M_n(P) \ge n r_n / |\zeta_0| = \Theta(n) \to +\infty$ (Case~1a).
+\end{theorem}
+
+\begin{proof}
+First observe a 2-line monotonicity--monodromy criterion: if $P \in \cP_n$ is
+real with $P'(t) > 0$ on $[0, 1)$, $P'(1) = 0$, and $|P(\zeta)| \ge P(1)$ at
+every critical point $\zeta$ of $P$, then $P$ maps $[0, 1]$ bijectively onto
+$[0, P(1)]$ (so $r_n \le P(1)$), while the absence of critical values in
+$D(0, P(1))$ allows analytic continuation of $P_0^{-1}$ to $D(0, P(1))$ by the
+Monodromy Theorem (so $r_n \ge P(1)$); hence $r_n = P(1)$ and $\zeta_* = 1$.
+
+For fixed $M \ge 1$, large integer $R \ge R_0$, and base integer
+$m_{\mathrm{base}} \ge 5$, set $m_j^{(0)} := m_{\mathrm{base}} R^{M-j}$
+($1 \le j \le M$) and $m_0 := 2 R m_1^{(0)} = 2 m_{\mathrm{base}} R^M$. For any
+choice of integers $m_j \in \{m_j^{(0)}, \dots, m_j^{(0)} + 23\}$, define
+$\Lambda_j := \gamma^j m_0$ ($0 \le j \le M$),
+$\zeta_j := \frac{m_j}{\Lambda_{j-1}} u_0 = x_j + i y_j$, and
+\[
+  P'(z) := (1 - z)^{m_0} \prod_{j=1}^M
+  \left[\left(1 - \frac{z}{\zeta_j}\right)\left(1 - \frac{z}{\bar\zeta_j}\right)\right]^{m_j},
+  \qquad P(0) = 0,
+\]
+of degree $n = 1 + m_0 + 2\sum_{j=1}^M m_j = m_0(1 + O(R^{-1}))$. Clearly
+$P'(t) > 0$ on $[0, 1)$. Moreover, the linear logarithmic decay rate obeys the
+\emph{exact telescoping identity}, completely independent of the integer shifts
+$m_i - m_i^{(0)} \in [0, 23]$:
+\[
+  m_0 + \sum_{i=1}^j m_i\,\frac{2 x_i}{|\zeta_i|^2}
+  = m_0 + (\gamma - 1)\sum_{i=1}^j \gamma^{i-1} m_0
+  = \gamma^j m_0 = \Lambda_j \qquad (0 \le j \le M).
+\]
+By AM--GM, $\frac{2(t - x_i)}{(t - x_i)^2 + y_i^2} \le \frac{1}{y_i}
+= \frac{2}{3}\frac{\Lambda_{i-1}}{m_i}$ on $[0, 1)$. On every scale zone
+$x_j \in [R^{-1/2} t, R^{1/2} t]$ ($t \in [10/\Lambda_M, 1)$), outer levels
+$i < j$ sum to $-\Lambda_{j-1}(1 - O(R^{-1/2}))$, level $j$ contributes at most
+$+\frac{2}{3}\Lambda_{j-1}$, and inner levels $i > j$ contribute
+$O(R^{-1/2})\Lambda_{j-1}$, giving $\frac{d}{dt}\log P'(t) \le -\frac{1}{4}
+\Lambda_{j-1} < 0$ on $[0, 1)$. Combining Taylor expansion on $[0, 10/\Lambda_M]$
+with the exponentially small tail $[10/\Lambda_M, 1]$ yields
+$P(1) = (1 + O(m_{\mathrm{base}}^{-1} + R^{-1}))/\Lambda_M$, and hence
+$n P(1) = (1 + O(m_{\mathrm{base}}^{-1} + R^{-1}))(13/21)^M$.
+
+To guarantee $|P(\zeta_j)| > P(1)$ for every $j = 1, \dots, M$, rescale
+$z = \frac{m_j}{\Lambda_{j-1}} s$ in $P(\zeta_j) - P(1) = -\int_{\zeta_j}^1
+P'(z)\,dz$. Pulling out the strictly positive inner constant
+$C_j := \prod_{i > j}\big(\frac{m_j}{\Lambda_{j-1}|\zeta_i|}\big)^{2 m_i} > 0$
+and using exact telescoping on outer levels $i < j$ yields
+$P'(z) = C_j\,s^{2 D_j}\exp(m_j \Phi_j(s))$, where
+$D_j := \sum_{i > j} m_i = O(m_j/R)$ and $\Phi_j(s) = \phi(s) + O(R^{-1})$
+uniformly on compact subsets of $\C \setminus \{0\}$ with
+\[
+  \phi(s) := -s + \log\!\left(\frac{(s - 1)^2 + \frac{9}{4}}{\frac{13}{4}}\right).
+\]
+The phase $\phi$ has a unique upper-half-plane saddle
+$s_+ = 2 + i\frac{\sqrt{5}}{2}$, where $\phi'(s_+) = 0$,
+$\phi''(s_+) = -\frac{5}{9} - i\frac{2\sqrt{5}}{9} \neq 0$, and
+$\im\phi(s_+) = -\frac{\sqrt{5}}{2} + \arctan\frac{\sqrt{5}}{2}
+= -0.276965\dots \neq 0$. Along the explicit 3-segment polygonal contour
+$\Gamma := [u_0 \to s_+] \cup [s_+ \to 4] \cup [4 \to +\infty)$,
+$\re\phi(s) < \re\phi(s_+)$ holds strictly on $\Gamma \setminus \{s_+\}$ (with
+$\phi'(x) \le -1/3$ on $[4, +\infty)$). By steepest descent,
+\[
+  P(\zeta_j) - P(1)
+  = -C_j\,\frac{m_j}{\Lambda_{j-1}}
+  \sqrt{\frac{2\pi}{-m_j \Phi_j''(s_+(j))}}\,
+  \exp\!\big(m_j \Phi_j(s_+(j))\big)\big(1 + O(m_j^{-1})\big),
+\]
+with $s_+(j) = s_+ + O(R^{-1})$. Selecting $m_M, m_{M-1}, \dots, m_1$ in
+reverse order: because $\Lambda_{j-1}$ is invariant under outer shifts
+$\Delta_i \in [0, 23]$ ($i < j$), the quadratic-and-higher outer perturbation
+of $m_j\Phi_j$ at $s_+(j)$ is $O\big(\sum_{i < j} (m_j/m_i)^2 \gamma^{-2(j-i)}\big)
+= O((R\gamma)^{-2})$, independent of $m_j$ and $M$. Incrementing
+$m_j \mapsto m_j + 1$ rotates $\arg(P(\zeta_j) - P(1))$ by
+$\im\phi(s_+) + O(R^{-1}) \in [-0.33, -0.22]\text{ rad}$ ($< 19^\circ$), so
+among the 24 consecutive integers in $[m_j^{(0)}, m_j^{(0)} + 23]$ at least one
+lands inside $|\arg(P(\zeta_j) - P(1))| < \frac{\pi}{6}$, forcing
+$\re(P(\zeta_j) - P(1)) > 0$ and hence $|P(\zeta_j)| > P(1)$ strictly. By the
+2-line criterion, $r_n = P(1)$ and $\zeta_* = 1$, proving
+\eqref{eq:rg-cascade-decay}. (At $R = 8$, direct 80-digit \texttt{mpmath}
+verification confirms $M = 1..5$, $n = 91, 735, 5{,}865, 46{,}847, 374{,}495$,
+achieving $n r_n/|\zeta_*| = 0.7205, 0.4483, \mathbf{0.2769}, \mathbf{0.1711},
+\mathbf{0.1059}$; pinched-wedge real polynomials already reach $0.4195 < 1/2$
+at $n = 80$ and $0.3158 < 2/5$ at $n = 50{,}022$.)
+\end{proof}
+
+\begin{theorem}[Universal 2D ACF Distortion and Equilibrium-Measure Domination on $U_0(r_n)$]\label{thm:u0-universal}
+For every $n \ge 2$ and every polynomial $P \in \cP_n$:
+\begin{enumerate}
+  \item \textbf{(5-Line 2D ACF Logarithmic-Derivative Bound)} Every
+    $z \in \overline{U_0(r_n)}$ satisfies
+    \begin{equation}\label{eq:u0-acf-bound}
+      \left|\frac{z P'(z)}{P(z)}\right| \le \sqrt{n};
+    \end{equation}
+    equivalently, the normalized principal inverse
+    $f(u) := P_0^{-1}(r_n u)/r_n \in \mathcal{S}$ satisfies
+    $|f(u)/(u f'(u))| \le \sqrt{n}$ for all $u \in \D$ (quantifying the
+    polynomial-degree obstruction to the unbounded Koebe function).
+  \item \textbf{(4-Line Equilibrium-Measure Domination)} For every Borel set
+    $E \subset \partial U_0(r_n)$,
+    \begin{equation}\label{eq:u0-eq-dom}
+      \omega\big(0, E, U_0(r_n)\big) \le n\,\mu_{\overline{U_0(r_n)}}(E),
+    \end{equation}
+    where $\omega(0, \cdot, U_0(r_n))$ is harmonic measure from $0$ in
+    $U_0(r_n)$ and $\mu_{\overline{U_0(r_n)}} =
+    \omega(\infty, \cdot, \C \setminus \overline{U_0(r_n)})$ is the equilibrium
+    measure of $\overline{U_0(r_n)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Fix a regular boundary point $z_0 \in \partial U_0(r_n)$ ($P'(z_0) \neq 0$,
+$|P(z_0)| = r_n$) and pull back via the $2\pi i n$-periodic covering
+$z(w) := z_0 e^{-w/n}$ ($z(0) = z_0$, $z'(0) = -z_0/n$, $z(w) \neq 0$ on $\C$).
+Define $u_1(w) := -\log|P(z(w))/r_n|$ for $z(w) \in U_0(r_n)$ ($0$ otherwise)
+and $u_2(w) := \max(\log|P(z(w))/r_n|, 0)$. Since $P : U_0(r_n) \to D(0, r_n)$
+is univalent with $P(0) = 0$ and $z(w) \neq 0$, both $u_1, u_2$ are continuous,
+nonnegative, subharmonic on $\C$, harmonic on $\{u_j > 0\}$, with
+$u_1 u_2 \equiv 0$. As $\re(w) \to +\infty$, $u_1(w) = \frac{1}{n}\re(w) + O(1)$
+($|\nabla u_1| \to 1/n$); as $\re(w) \to -\infty$, $u_2(w) = -\re(w) + O(1)$
+($|\nabla u_2| \to 1$). By $2\pi i n$-periodicity, $\Phi(+\infty) =
+\frac{\pi^2}{4 n^2}$, while at $w = 0$,
+$|\nabla u_1(0)| = |\nabla u_2(0)| = \frac{|z_0 P'(z_0)|}{n r_n}$, giving
+$\Phi(0^+) = \frac{\pi^2}{4}\big(\frac{|z_0 P'(z_0)|}{n r_n}\big)^4$. By 2D ACF
+monotonicity (Lemma~\ref{lem:acf}), $|z_0 P'(z_0)|/r_n \le \sqrt{n}$. Since
+critical points on $\partial U_0(r_n)$ have $P'(z_0) = 0$ and $z P'(z)/P(z)$ is
+holomorphic on $U_0(r_n)$ (taking value $1$ at $0$), the Maximum Modulus
+Principle extends \eqref{eq:u0-acf-bound} to $\overline{U_0(r_n)}$.
+Differentiating $P(r_n f(u)) = r_n u$ yields $z P'(z)/P(z) = f(u)/(u f'(u))$.
+
+(2) First note that $\Omega_\infty := \C \setminus \overline{U_0(r_n)}$ is
+connected: if $\C \setminus \overline{U_0(r_n)}$ had a bounded component $V$,
+then $|P| = r_n$ on $\partial V \subset \partial U_0(r_n)$ would force $|P| < r_n$
+throughout $V$ by the Maximum Modulus Principle, contradicting $P'(z_0) \neq 0$
+at any regular point $z_0 \in \partial V \subset \partial U_0(r_n)$ (where $|P|$
+must strictly exceed $r_n$ on one side). On $\Omega_\infty$, the subharmonic
+function $v(z) := \log|P(z)/r_n|$ vanishes on $\partial\Omega_\infty =
+\partial U_0(r_n)$ and satisfies $v(z) = n\log|z| + O(1)$ as $z \to \infty$, so
+$v \le n\,G_{\Omega_\infty}(\cdot, \infty)$ on $\Omega_\infty$ by the Maximum
+Principle. At every regular boundary point $z_0 \in \partial U_0(r_n)$,
+analyticity of $P$ gives $\frac{\partial G_{U_0}(z_0, 0)}{\partial\nu_{\mathrm{in}}}
+= \frac{|P'(z_0)|}{r_n} = \frac{\partial v}{\partial\nu_{\mathrm{out}}}(z_0)
+\le n\,\frac{\partial G_{\Omega_\infty}(z_0, \infty)}{\partial\nu_{\mathrm{out}}}$.
+Integrating $\frac{1}{2\pi}\frac{\partial G_{U_0}}{\partial\nu_{\mathrm{in}}}\,ds$
+over any Borel $E \subset \partial U_0(r_n)$ proves \eqref{eq:u0-eq-dom}.
+\end{proof}
+
+\noindent\textbf{Geometric explanation of Theorem~\ref{thm:rg-cascade}:} When
+$U_0(r_n)$ is convex, the tip $E = B(0, 2\delta) \cap \partial U_0$
+($\delta \asymp r_n$) carries $\omega(0, E, U_0) \asymp 1$ and
+$\mu_{\overline{U_0}}(E) \lesssim \delta/|\zeta_*|$, so \eqref{eq:u0-eq-dom}
+forces $n r_n/|\zeta_*| \gtrsim 1$. In Theorem~\ref{thm:rg-cascade}, the nested
+conjugate pairs pinch $U_0(r_n)$ into a non-convex needle of exterior angle
+$(2 - \alpha)\pi > \pi$, boosting $\mu_{\overline{U_0}}(E) \asymp
+(\delta/|\zeta_*|)^{1/(2-\alpha)}$ and allowing $n r_n/|\zeta_*| \asymp
+n^{-\eta} \to 0$. Consequently, any unconditional all-$n$ proof improving
+Goel's $2/(5n)$ must couple \emph{all} secondary components of $\{|P| < r_n\}$
+in Case~2 rather than relying on $U_0(r_n)$ alone.
 \label{sec:lock2}
 % ============================================================================
 
@@ -2746,6 +2932,11 @@ Script & Target & Scope \& Precision & Result \\
   telescoping ($1.17\times 10^{-79}$), Szeg\H{o} flat-potential realization,
   wide half-plane ($|\arg| \le \frac{\pi}{2} - \eta_0$), $360^\circ$ opposing
   drift, order-2 Gaussian barrier ($2.37\times 10^{-77}$), and genus-1 clouds. & \textbf{PASS} \\
+\texttt{verify\_rn\_zetastar\_all\_n.py} & Thms.~\ref{thm:rg-cascade}--\ref{thm:u0-universal} &
+  60--140-digit \texttt{mpmath}: 3-segment RG steepest-descent contour,
+  80-digit RG Cascade $M = 1..5$ ($n = 91..374{,}495$, reaching $0.1059 < 2/5$),
+  pinched-wedge records ($n = 80 \implies 0.4195$; $n = 50{,}022 \implies 0.3158$),
+  and $|z P'/P| \le \sqrt{n}$ on $U_0(r_n)$ across 219 polynomials ($0$ violations). & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
