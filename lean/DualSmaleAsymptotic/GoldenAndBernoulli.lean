@@ -137,22 +137,19 @@ theorem bernoulli_rpow_le {w t : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (ht0 : 0 �
     intro k _; dsimp only [wt]; split_ifs <;> linarith
   have hf_nn : ∀ k ∈ (Finset.univ : Finset (Fin 2)), 0 ≤ f k := by
     intro k _; dsimp only [f]; split_ifs <;> linarith
-  have h0 : (Fin.last 0 : Fin 1).castSucc = (0 : Fin 2) := by decide
-  have h1 : (Fin.last 1 : Fin 2) ≠ (0 : Fin 2) := by decide
   have hwt_sum : ∑ k : Fin 2, wt k = 1 := by
-    rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc, Fin.sum_univ_zero, zero_add]
+    rw [Fin.sum_univ_two]
     dsimp only [wt]
-    rw [h0, if_pos rfl, if_neg h1]
-    ring
+    simp
   have hamgm := Real.geom_mean_le_arith_mean_weighted Finset.univ wt f hwt_nn hwt_sum hf_nn
   have hlhs : ∏ k : Fin 2, (f k) ^ (wt k) = (1 - t) ^ w := by
-    rw [Fin.prod_univ_castSucc, Fin.prod_univ_castSucc, Fin.prod_univ_zero, one_mul]
+    rw [Fin.prod_univ_two]
     dsimp only [f, wt]
-    rw [h0, if_pos rfl, if_neg h1, Real.one_rpow, mul_one]
+    simp [Real.one_rpow]
   have hrhs : ∑ k : Fin 2, wt k * f k = 1 - w * t := by
-    rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc, Fin.sum_univ_zero, zero_add]
+    rw [Fin.sum_univ_two]
     dsimp only [f, wt]
-    rw [h0, if_pos rfl, if_neg h1]
+    simp
     ring
   rw [hlhs, hrhs] at hamgm
   exact hamgm
@@ -254,9 +251,8 @@ theorem real_positive_bernoulli_bound {n : ℕ} (w : Fin (n - 1) → ℝ)
   have hD_nn : 0 ≤ D := Finset.sum_nonneg (fun k _ => le_of_lt (hw k).1)
   have hcont_lhs : Continuous (fun t : ℝ => (1 - t) ^ D) :=
     (continuous_const.sub continuous_id).rpow_const (fun _ => Or.inr hD_nn)
-  have hcont_rhs : Continuous (fun t : ℝ => ∏ k : Fin (n - 1), (1 - w k * t)) :=
-    continuous_finset_prod Finset.univ
-      (fun k _ => continuous_const.sub (continuous_const.mul continuous_id))
+  have hcont_rhs : Continuous (fun t : ℝ => ∏ k : Fin (n - 1), (1 - w k * t)) := by
+    fun_prop
   have hmono : ∫ t in (0 : ℝ)..1, (1 - t) ^ D ≤
       ∫ t in (0 : ℝ)..1, ∏ k : Fin (n - 1), (1 - w k * t) :=
     intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1)

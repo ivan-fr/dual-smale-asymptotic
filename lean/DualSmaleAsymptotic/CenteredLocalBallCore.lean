@@ -368,8 +368,8 @@ lemma elemSym_norm_quad_bound :
         have hpasc : (Nat.choose (m - 1) k : ℝ) + (Nat.choose (m - 1) (k - 1) : ℝ) =
             (Nat.choose m k : ℝ) := by
           have hnat : Nat.choose m k = Nat.choose (m - 1) (k - 1) + Nat.choose (m - 1) k := by
-            conv_lhs => rw [show m = (m - 1) + 1 by omega, show k = (k - 1) + 1 by omega]
-            exact Nat.choose_succ_succ (m - 1) (k - 1)
+            have h1 := Nat.choose_succ_succ (m - 1) (k - 1)
+            rwa [show (m - 1).succ = m by omega, show (k - 1).succ = k by omega] at h1
           rw [hnat, Nat.cast_add]
           ring
         have habs : (m : ℝ) * (Nat.choose (m - 1) (k - 1) : ℝ) =
@@ -407,7 +407,7 @@ lemma elemSym_norm_quad_bound :
               R ^ (k - 1) * ‖x‖ ^ 2 * habs
           linarith
         have hres := le_of_mul_le_mul_left htotal hk_pos
-        rw [hr_eq, show m + 1 - 1 = m by omega, show k + 1 - 1 = k by omega,
+        rw [hr_eq, show m + 1 - 1 = m by omega,
           show k + 1 - 2 = k - 1 by omega, hS_split]
         exact hres
 
@@ -609,7 +609,7 @@ theorem centeredCoreFactor_sub_one_norm_le {n : ℕ} (hn : 15 ≤ n)
         rw [Finset.mem_Icc] at hr
         exact ⟨r - 3, Finset.mem_range.mpr (by omega), by omega⟩
       · intro k _
-        congr 1; omega
+        rfl
     have hgeom : ∑ r ∈ Finset.Icc 3 (n - 1), (1 / 4 : ℝ) ^ (r - 2) ≤ 1 / 3 := by
       rw [hreindex]
       exact geom_quarter_sum_le (n - 3)
@@ -784,7 +784,10 @@ theorem centered_local_ball_mean_sq_gt_one {n : ℕ} (hn : 15 ≤ n)
   have hC_bounds := centeredCoreFactor_norm_bounds hn d hsum hd
   have hC_ub : ‖C‖ ≤ 40 / 39 := hC_bounds.1
   have hC_sq_lb : 1 - (32 / 39 : ℝ) * v ≤ ‖C‖ ^ 2 := hC_bounds.2
-  have hα_lt : 10 * α < 1 := ten_mul_n_mul_two_thirds_pow_lt_one hn
+  have hα_lt : 10 * α < 1 := by
+    dsimp only [α]
+    rw [← mul_assoc]
+    exact ten_mul_n_mul_two_thirds_pow_lt_one hn
   -- Exact sum `∑ j, ‖1 + d j‖ ^ 2 = (n - 1) + V`:
   have hsum_1d : ∑ j : Fin (n - 1), ‖(1 : ℂ) + d j‖ ^ 2 = ((n - 1 : ℕ) : ℝ) + V := by
     have hterm : ∀ j : Fin (n - 1), ‖(1 : ℂ) + d j‖ ^ 2 = 1 + 2 * (d j).re + ‖d j‖ ^ 2 := by

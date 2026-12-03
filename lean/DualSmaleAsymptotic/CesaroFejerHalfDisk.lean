@@ -49,8 +49,7 @@ lemma single_hockey_stick_rev :
     rw [hcongr, ← ih k]
     have harg1 : d + 1 + k + 1 = (d + k + 1) + 1 := by omega
     have harg2 : d + 1 - 0 + k = d + k + 1 := by omega
-    rw [harg1, harg2, Nat.choose_succ_succ]
-    omega
+    rw [harg1, harg2, Nat.choose_succ_succ (d + k + 1) k, add_comm]
 
 /-- Reversed double hockey-stick identity:
     `choose (d + k + 2) (k + 2) = ∑ m ∈ range (d + 1), choose (d - m + k) k * (m + 1)`. -/
@@ -76,16 +75,11 @@ lemma double_hockey_stick_rev :
     rw [hcongr, Finset.sum_add_distrib, ← ih k, ← single_hockey_stick_rev d k]
     have harg0 : d + 1 - 0 + k = d + k + 1 := by omega
     have harg1 : d + 1 + k + 2 = (d + k + 2) + 1 := by omega
-    have hstep1 : Nat.choose (d + k + 1) (k + 1) + Nat.choose (d + k + 1) k =
-        Nat.choose (d + k + 2) (k + 1) := by
-      rw [show d + k + 2 = (d + k + 1) + 1 by omega, Nat.choose_succ_succ]
-      omega
-    have hstep2 : Nat.choose (d + k + 2) (k + 2) + Nat.choose (d + k + 2) (k + 1) =
-        Nat.choose ((d + k + 2) + 1) (k + 2) := by
-      rw [Nat.choose_succ_succ]
-      omega
-    rw [harg0, harg1, mul_one]
-    omega
+    have harg2 : d + k + 2 = (d + k + 1) + 1 := by omega
+    rw [harg0, harg1, zero_add, mul_one,
+      Nat.choose_succ_succ (d + k + 2) (k + 1),
+      harg2, Nat.choose_succ_succ (d + k + 1) k]
+    ring
 
 /-- **Exact Hockey-Stick Identity** (Theorem 6.4(4)):
     For all `N K j : ℕ` with `2 ≤ K` and `j ≤ N`,
@@ -226,7 +220,7 @@ theorem oneOutlierF_eq_fejer_poly (M : ℕ) {u : ℂ} (hu1 : u ≠ 1) :
     rw [Finset.sum_mul, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j _
-    rw [Complex.ofReal_div, Complex.ofReal_natCast, Complex.ofReal_natCast]
+    simp only [Complex.ofReal_natCast]
     have hmul : (((M + 1 - j : ℕ) : ℂ) / ((M + 1 : ℕ) : ℂ) * u ^ j) *
         (((M + 1 : ℕ) : ℂ) * (1 - u) ^ 2) =
         (((M + 1 - j : ℕ) : ℂ) / ((M + 1 : ℕ) : ℂ) * ((M + 1 : ℕ) : ℂ)) *
@@ -294,22 +288,19 @@ theorem coincidingQ0_eq_cesaro_convex_comb {K : ℕ} (hK : 2 ≤ K) (N : ℕ) {u
     apply Finset.sum_congr rfl
     intro j _
     unfold cesaroWeight
-    have hreal :
-        (((Nat.choose (N - M + K - 2) (K - 2) * (M + 1) : ℕ) : ℝ) / (Nat.choose (N + K) K : ℝ)) *
-          (((M + 1 - j : ℕ) : ℝ) / ((M + 1 : ℕ) : ℝ)) =
-        ((Nat.choose (N - M + K - 2) (K - 2) * (M + 1 - j) : ℕ) : ℝ) /
-          (Nat.choose (N + K) K : ℝ) := by
-      push_cast
-      have h1 :
-          ((Nat.choose (N - M + K - 2) (K - 2) : ℝ) * ((M : ℝ) + 1) /
-              (Nat.choose (N + K) K : ℝ)) *
-            (((M + 1 - j : ℕ) : ℝ) / ((M : ℝ) + 1)) =
-          ((Nat.choose (N - M + K - 2) (K - 2) : ℝ) * ((M + 1 - j : ℕ) : ℝ) /
-              (Nat.choose (N + K) K : ℝ)) *
-            (((M : ℝ) + 1) / ((M : ℝ) + 1)) := by ring
-      have hm_ne_r : (M : ℝ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero M
-      rw [h1, div_self hm_ne_r, mul_one]
-    rw [← mul_assoc, ← Complex.ofReal_mul, hreal]
+    rw [← mul_assoc]
+    congr 1
+    simp only [Complex.ofReal_div, Complex.ofReal_natCast]
+    push_cast
+    have hm_ne_c : (M : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero M
+    have h1 :
+        ((Nat.choose (N - M + K - 2) (K - 2) : ℂ) * ((M : ℂ) + 1) /
+            (Nat.choose (N + K) K : ℂ)) *
+          (((M + 1 - j : ℕ) : ℂ) / ((M : ℂ) + 1)) =
+        ((Nat.choose (N - M + K - 2) (K - 2) : ℂ) * ((M + 1 - j : ℕ) : ℂ) /
+            (Nat.choose (N + K) K : ℂ)) *
+          (((M : ℂ) + 1) / ((M : ℂ) + 1)) := by ring
+    rw [h1, div_self hm_ne_c, mul_one]
   rw [hstep1, sum_range_triangle_comm]
   unfold coincidingQ0
   apply Finset.sum_congr rfl
@@ -317,21 +308,8 @@ theorem coincidingQ0_eq_cesaro_convex_comb {K : ℕ} (hK : 2 ≤ K) (N : ℕ) {u
   rw [Finset.mem_range] at hj
   rw [← Finset.sum_mul]
   congr 1
-  have hreal_sum :
-      ∑ M ∈ Finset.Icc j N,
-        ((Nat.choose (N - M + K - 2) (K - 2) * (M + 1 - j) : ℕ) : ℝ) /
-          (Nat.choose (N + K) K : ℝ) =
-      (Nat.choose (N + K - j) K : ℝ) / (Nat.choose (N + K) K : ℝ) := by
-    rw [← Finset.sum_div, ← Nat.cast_sum, ← hockey_stick_identity N K j hK (by omega)]
-  have hcast :
-      ∑ M ∈ Finset.Icc j N,
-        ((((Nat.choose (N - M + K - 2) (K - 2) * (M + 1 - j) : ℕ) : ℝ) /
-          (Nat.choose (N + K) K : ℝ)) : ℂ) =
-      ((∑ M ∈ Finset.Icc j N,
-        ((Nat.choose (N - M + K - 2) (K - 2) * (M + 1 - j) : ℕ) : ℝ) /
-          (Nat.choose (N + K) K : ℝ) : ℝ) : ℂ) := by
-    rw [Complex.ofReal_sum]
-  rw [hcast, hreal_sum]
+  simp only [Complex.ofReal_natCast]
+  rw [← Finset.sum_div, ← Nat.cast_sum, ← hockey_stick_identity N K j hK (by omega)]
 
 /-! ### Part 3: All-n, All-K Coinciding Half-Disk Theorem (Theorem 6.4(4)) -/
 
