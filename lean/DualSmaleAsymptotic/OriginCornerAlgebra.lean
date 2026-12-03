@@ -73,7 +73,7 @@ theorem small_l1_integral_exact {L : ℝ} (hL : 0 < L) :
     have hpart2 : HasDerivAt (fun s : ℝ => s - s ^ 2 / 2) (1 - t) t := by
       have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
         refine (((hasDerivAt_id' t).pow 2).div_const (2 : ℝ)).congr_deriv ?_
-        simp; ring
+        simp
       exact (hasDerivAt_id' t).sub hsq
     exact (hpart1.sub hpart2).congr_deriv (by ring)
   have hcont : Continuous (fun t : ℝ => (1 - t) * (Real.exp (t * L) - 1)) := by fun_prop
@@ -121,7 +121,6 @@ theorem oneOutlierF_eq_geom_sum {n : ℕ} (hn : 2 ≤ n) {u : ℂ} (hu1 : u ≠ 
   simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
   rw [← hnum]
   field_simp [hm_ne, h1u_ne]
-  any_goals ring
 
 /-- **Exact 1-Outlier Fejér Boundary Identity** on `∂B(1/2, 1/2) \ {0, 1}` (all `n ≥ 3`):
     For every `u : ℂ` with `‖u - 1 / 2‖ = 1 / 2`, `u ≠ 0`, and `u ≠ 1`,
@@ -201,7 +200,7 @@ theorem oneOutlierF_re_sub_one_eq_on_circle {n : ℕ} (hn : 3 ≤ n) {u : ℂ}
     rw [hn_eq, pow_succ']
     simp only [Nat.cast_add, Nat.cast_one]
     field_simp [hm_ne_c, h1u_ne]
-    any_goals ring
+    ring
   rw [hsplit, Complex.add_re, hre_lead, zero_add, hinv_sq]
   have hcomb :
       (starRingEnd ℂ u / ((‖1 - u‖ ^ 2 : ℝ) : ℂ)) * ((1 - u ^ m) / (m : ℂ)) =
