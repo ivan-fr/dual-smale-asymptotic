@@ -425,7 +425,8 @@ theorem sub_one_sub_log_pos {x : ℝ} (hx : 1 < x) :
     · refine ContinuousOn.div (continuousOn_id.sub continuousOn_const) continuousOn_id ?_
       intro t ht
       rw [Set.uIcc_of_le (le_of_lt hx)] at ht
-      exact ne_of_gt (by linarith [ht.1])
+      have ht_pos : 0 < t := by linarith [ht.1]
+      exact ne_of_gt ht_pos
     · exact (continuousOn_id.sub continuousOn_const).div_const x
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable
   have hnn : 0 ≤ ∫ t in (1 : ℝ)..x, ((t - 1) / t - (t - 1) / x) := by

@@ -304,7 +304,8 @@ theorem log_one_sub_add_linear_quad_nonneg {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x �
       exact hc.continuousOn
     · intro t ht
       rw [Set.uIcc_of_le hx0] at ht
-      exact ne_of_gt (by linarith [ht.2])
+      have hpos : 0 < 1 - t := by linarith [ht.2]
+      exact ne_of_gt hpos
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable
   have hnn : 0 ≤ ∫ t in (0 : ℝ)..x, (t * (1 - 2 * t) / (1 - t)) := by
     refine intervalIntegral.integral_nonneg hx0 ?_
@@ -343,7 +344,8 @@ theorem log_one_add_ge_sub_half_sq {y : ℝ} (hy : 0 ≤ y) :
     refine ContinuousOn.div (continuousOn_id.pow 2) (continuousOn_const.add continuousOn_id) ?_
     intro t ht
     rw [Set.uIcc_of_le hy] at ht
-    exact ne_of_gt (by linarith [ht.1])
+    have hpos : 0 < 1 + t := by linarith [ht.1]
+    exact ne_of_gt hpos
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable
   have hnn : 0 ≤ ∫ t in (0 : ℝ)..y, (t ^ 2 / (1 + t)) := by
     refine intervalIntegral.integral_nonneg hy ?_
@@ -385,7 +387,6 @@ theorem real_inner_core_log_sum_lower_bound {p q : ℕ} (a : Fin p → ℝ) (b :
       rw [div_eq_mul_inv]
       ring
     simp_rw [h1, Finset.sum_sub_distrib, ← Finset.sum_mul, Finset.sum_neg_distrib]
-    ring
   have hrew_neg : ∑ l : Fin q, (t / b l - (t / b l) ^ 2 / 2) =
       (∑ l : Fin q, (b l)⁻¹) * t - (1 / 2 : ℝ) * ((∑ l : Fin q, (b l)⁻¹ ^ 2) * t ^ 2) := by
     have h1 : ∀ l : Fin q, t / b l - (t / b l) ^ 2 / 2 =
@@ -404,19 +405,19 @@ theorem real_inner_core_log_sum_lower_bound {p q : ℕ} (a : Fin p → ℝ) (b :
 /-- **Pointwise Gaussian Core Lower Bound** (Report 32, Theorem W11-1A(2)):
     Whenever `Σ₂ ≥ 0`, `T ≥ 0`, `Σ₂ * T ^ 2 ≤ 1`, and `t ∈ [0, T]`,
       `Real.exp (-1) ≤ Real.exp (-Σ₂ * t ^ 2)`. -/
-theorem exp_neg_quad_pointwise_lower_bound {Σ₂ T t : ℝ}
-    (hΣ : 0 ≤ Σ₂) (hbound : Σ₂ * T ^ 2 ≤ 1) (ht0 : 0 ≤ t) (htT : t ≤ T) :
-    Real.exp (-1) ≤ Real.exp (-Σ₂ * t ^ 2) := by
+theorem exp_neg_quad_pointwise_lower_bound {S₂ T t : ℝ}
+    (hS : 0 ≤ S₂) (hbound : S₂ * T ^ 2 ≤ 1) (ht0 : 0 ≤ t) (htT : t ≤ T) :
+    Real.exp (-1) ≤ Real.exp (-S₂ * t ^ 2) := by
   have hsq : t ^ 2 ≤ T ^ 2 := pow_le_pow_left₀ ht0 htT 2
-  have hmul : Σ₂ * t ^ 2 ≤ Σ₂ * T ^ 2 := mul_le_mul_of_nonneg_left hsq hΣ
+  have hmul : S₂ * t ^ 2 ≤ S₂ * T ^ 2 := mul_le_mul_of_nonneg_left hsq hS
   exact Real.exp_le_exp.mpr (by linarith)
 
 /-- **Integrated Gaussian Core Lower Bound** (Report 32, Theorem W11-1A(2)):
-    Whenever `Σ₂ ≥ 0`, `T ≥ 0`, and `Σ₂ * T ^ 2 ≤ 1`,
-      `T * Real.exp (-1) ≤ ∫ t in (0 : ℝ)..T, Real.exp (-Σ₂ * t ^ 2)`. -/
-theorem exp_neg_quad_integral_lower_bound {Σ₂ T : ℝ}
-    (hΣ : 0 ≤ Σ₂) (hT : 0 ≤ T) (hbound : Σ₂ * T ^ 2 ≤ 1) :
-    T * Real.exp (-1) ≤ ∫ t in (0 : ℝ)..T, Real.exp (-Σ₂ * t ^ 2) := by
+    Whenever `S₂ ≥ 0`, `T ≥ 0`, and `S₂ * T ^ 2 ≤ 1`,
+      `T * Real.exp (-1) ≤ ∫ t in (0 : ℝ)..T, Real.exp (-S₂ * t ^ 2)`. -/
+theorem exp_neg_quad_integral_lower_bound {S₂ T : ℝ}
+    (hS : 0 ≤ S₂) (hT : 0 ≤ T) (hbound : S₂ * T ^ 2 ≤ 1) :
+    T * Real.exp (-1) ≤ ∫ t in (0 : ℝ)..T, Real.exp (-S₂ * t ^ 2) := by
   have hconst_int : ∫ _t in (0 : ℝ)..T, Real.exp (-1) = T * Real.exp (-1) := by
     have hd : ∀ t ∈ Set.uIcc (0 : ℝ) T,
         HasDerivAt (fun s : ℝ => s * Real.exp (-1)) (Real.exp (-1)) t := by
@@ -426,12 +427,12 @@ theorem exp_neg_quad_integral_lower_bound {Σ₂ T : ℝ}
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable 0 T)]
     ring
   have hcont1 : Continuous (fun _t : ℝ => Real.exp (-1)) := continuous_const
-  have hcont2 : Continuous (fun t : ℝ => Real.exp (-Σ₂ * t ^ 2)) := by fun_prop
+  have hcont2 : Continuous (fun t : ℝ => Real.exp (-S₂ * t ^ 2)) := by fun_prop
   have hmono : ∫ _t in (0 : ℝ)..T, Real.exp (-1) ≤
-      ∫ t in (0 : ℝ)..T, Real.exp (-Σ₂ * t ^ 2) :=
+      ∫ t in (0 : ℝ)..T, Real.exp (-S₂ * t ^ 2) :=
     intervalIntegral.integral_mono_on hT
       (hcont1.intervalIntegrable 0 T) (hcont2.intervalIntegrable 0 T)
-      (fun t ht => exp_neg_quad_pointwise_lower_bound hΣ hbound ht.1 ht.2)
+      (fun t ht => exp_neg_quad_pointwise_lower_bound hS hbound ht.1 ht.2)
   linarith
 
 /-! ### Part 3: Universal `k`-Star Real-Ray Telescoping Product, Bernoulli Integral, Quadrupole Max, & V-Shape Exponent (`Theorem W11-1B`) -/
