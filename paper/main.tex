@@ -169,11 +169,20 @@ $w = \mathbf{1} := (1, \dots, 1)$ (corresponding to $P_{n,1}(z) =
 
 Previously, Conjecture~\ref{conj:dual-smale} was known unconditionally for
 $n \le 4$~\cite{DubininSugawa2009}, $n = 5, 6, 7$~\cite{HKK2019,HKK2025},
-$n = 8$ via global weighted-$L^2$ sum-of-squares (with the Kayumov--Khammatova
-functional $F_n \ge 0$~\cite{KK2026} failing for all $n \ge 9$), and for all
-odd polynomials of arbitrary degree~\cite{Tang2025}. For general $n$, the
-unconditional lower bound improved successively from $4^{-n}/n$%
-~\cite{DubininSugawa2009} to $4^{-n}$~\cite{NgZhang2016},
+$n = 8$ via exact sum-of-squares (together with the sharp classification
+$F_n \ge 0 \iff n \le 8$ for the Kayumov--Khammatova weighted-$L^2$
+functional~\cite{KK2026}, and the $L^p$ phase transition
+$p_c(n) = \frac{n}{n-2}$~\cite{Besevic2026Deg8,Besevic2026Lp}),
+$n = 9$ and $n = 10$ via pure-kernel Lean~4 formal
+proofs~\cite{Besevic2026N9,Besevic2026N10} (breaking the $P(\zeta_1) = 0$
+interior-zero barrier), and for all odd polynomials of arbitrary
+degree~\cite{Tang2025}. In particular, the exact order-$n$ factorization and
+uniform centered local-ball analysis developed in the author's all-degree
+Lean~4 Stage-0 foundation~\cite{Besevic2026N11} directly motivated the
+self-contained centered local ball (Lemma~\ref{lem:local-ball}) and
+near-Dirac stability architecture used in Section~\ref{sec:lock2} below.
+For general $n$, the unconditional lower bound improved successively from
+$4^{-n}/n$~\cite{DubininSugawa2009} to $4^{-n}$~\cite{NgZhang2016},
 $\frac{1}{n}\tan(\frac{\pi}{4n}) \sim \frac{\pi}{4n^2}$~\cite{Dubinin2019},
 and $\frac{\pi}{2n(n+1)}$~\cite{JatarNg2026a}.
 
@@ -1758,6 +1767,42 @@ arXiv:2610.36158 (2026).
 H.~W.~Alt, L.~A.~Caffarelli, and A.~Friedman,
 \emph{Variational problems with two phases and their free boundaries},
 Trans.\ Amer.\ Math.\ Soc.\ \textbf{282} (1984), no.~2, 431--461.
+
+\bibitem{Besevic2026Deg8}
+I.~Besevic,
+\emph{Complete classification of the Kayumov--Khammatova inequality
+($F_n \ge 0 \iff n \le 8$) and pure-kernel Lean~4 sum-of-squares proof of the
+degree-$8$ Dual Smale mean value conjecture},
+preprint and Lean~4 formalization (2026),
+\url{https://github.com/ivan-fr/dual-smale-degree8-sos}.
+
+\bibitem{Besevic2026Lp}
+I.~Besevic,
+\emph{The all-$(n, p)$ Dual Smale $L^p$ phase transition $p_c(n) = n/(n-2)$
+and algebraic sum-of-squares certificates in Lean~4},
+preprint and Lean~4 formalization (2026),
+\url{https://github.com/ivan-fr/dual-smale-lp-sos}.
+
+\bibitem{Besevic2026N9}
+I.~Besevic,
+\emph{Unconditional proof of the Dual Smale mean value conjecture for degree
+$n = 9$ via Lean~4 and outward-rounded certification},
+preprint and formalization (2026),
+\url{https://github.com/ivan-fr/dual-smale-n9}.
+
+\bibitem{Besevic2026N10}
+I.~Besevic,
+\emph{A pure-kernel Lean~4 proof of the Dual Smale mean value conjecture for
+degree $n = 10$},
+preprint and Lean~4 formalization (2026),
+\url{https://github.com/ivan-fr/dual-smale-n10-v2}.
+
+\bibitem{Besevic2026N11}
+I.~Besevic,
+\emph{Pure-kernel Lean~4 all-degree Stage-0 analytic foundation and
+degree-$11$ architecture for the Dual Smale mean value conjecture},
+Lean~4 formalization (2026),
+\url{https://github.com/ivan-fr/dual-smale-n11}.
 
 \bibitem{Dubinin2019}
 V.~N.~Dubinin,
