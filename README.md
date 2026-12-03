@@ -3,11 +3,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Author:** Ivan Besevic (ESIEE-IT, France; ORCID: `0009-0004-4124-1465`)  
-**Preprint (`v1.1`, December 3, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)
+**Preprint (`v1.2`, December 3, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)
 
 ---
 
-## Main Results (`v1.1`)
+## Main Results (`v1.2`)
 
 For any normalized complex polynomial $P(z) = z + a_2 z^2 + \dots + a_n z^n \in \mathbb{C}[z]$ ($a_n \neq 0$, $n \ge 2$) with inverse critical points $w_0 = 1, w_1, \dots, w_{n-2} \in \overline{\mathbb{D}} \setminus \{0\}$ ($\zeta_k = 1/w_k$), the **Dual Smale Mean Value Conjecture** (Dubinin–Sugawa 2009; Ng 2007) asserts that
 
@@ -64,6 +64,7 @@ python3 scripts/verify_multiscale_delta0.py
 ## Roadmap
 
 - **`v1`:** Complete self-contained proof of Main Theorems 1–4 (`mu != delta_0` completely closed).
-- **`v1.1` (current):** All-$K$ Speiser entire-function closure via 2D ACF, complete fixed-$K$ all-scale closure, unconditional sub-exponential no-escape $L_n = e^{o(n)}$, and rescaled zero-excess compactness (compressing $\delta_0$ to two micro-residuals R2 & R3).
-- **`v2` (in progress):** Closure of R2 & R3 toward 100% unconditional Dual Smale for all $n \ge N_0$.
+- **`v1.1`:** All-$K$ Speiser entire-function closure via 2D ACF, complete fixed-$K$ all-scale closure, unconditional sub-exponential no-escape $L_n = e^{o(n)}$, and rescaled zero-excess compactness (compressing $\delta_0$ to two micro-residuals R2 & R3).
+- **`v1.2` (current):** Added complete literature context and citations to Goel (Nov. 2026, Hexagon Mathematics) and our prior finite-degree Lean 4 works ($n = 8, 9, 10$, $L^p$ transition, and all-degree Stage-0 foundation), highlighting our independent 2D ACF potential-theoretic & harmonic theorems (USGC, Conjecture P1, UHRC, all-$K$ Speiser contraction) and explicit finite-$n$ bounds.
+- **`v2` (in progress):** Closure of R2 & R3 toward 100% unconditional Dual Smale for all $n \ge N_0$ (and quantitative effective-$N_0$ investigation).
 - **`v3+` (planned):** Pure-kernel Lean 4 / Mathlib4 formalization.
