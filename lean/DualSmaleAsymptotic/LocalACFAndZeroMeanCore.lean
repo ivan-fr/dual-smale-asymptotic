@@ -175,14 +175,8 @@ private lemma acf_star_mul_self (z : ℂ) :
 
 private lemma acf_mul_prod_erase {α : Type*} [CommMonoid α] {m : ℕ}
     (f : Fin m → α) (j : Fin m) :
-    f j * ∏ k ∈ Finset.univ.erase j, f k = ∏ k : Fin m, f k := by
-  have hnot : j ∉ Finset.univ.erase j := by simp
-  have hset : insert j (Finset.univ.erase j) = (Finset.univ : Finset (Fin m)) := by
-    ext k
-    by_cases hkj : k = j
-    · subst hkj; simp
-    · simp [hkj]
-  rw [← hset, Finset.prod_insert hnot]
+    f j * ∏ k ∈ Finset.univ.erase j, f k = ∏ k : Fin m, f k :=
+  Finset.mul_prod_erase Finset.univ f (Finset.mem_univ j)
 
 private lemma acf_prod_le_one {ι : Type*} [DecidableEq ι] (s : Finset ι) (f : ι → ℝ)
     (hf0 : ∀ k ∈ s, 0 ≤ f k) (hf1 : ∀ k ∈ s, f k ≤ 1) :
@@ -504,11 +498,11 @@ theorem lhp_explosion_taylor_window {b₁ Km s : ℝ} (hKm : 0 < Km) (hlt : Km <
     have h2 : ((1 - Km / b₁ - s) * b₁ / Km) * Km = (1 - Km / b₁ - s) * b₁ :=
       div_mul_cancel₀ _ hKm_ne
     calc (1 - s) * b₁
-        = (Km / b₁) * b₁ + (1 - Km / b₁ - s) * b₁ := by ring
-      _ = Km + ((1 - Km / b₁ - s) * b₁ / Km) * Km := by rw [h1, ← h2]
+        = Km + (1 - Km / b₁ - s) * b₁ := by linear_combination -h1
+      _ = Km + ((1 - Km / b₁ - s) * b₁ / Km) * Km := by linear_combination -h2
       _ = Km * (1 + (1 - Km / b₁ - s) * b₁ / Km) := by ring
-      _ = ((Km / b₁) * b₁) * (1 + (1 - Km / b₁ - s) * b₁ / Km) := by rw [← h1]
-      _ = (Km / b₁) * (1 + (1 - Km / b₁ - s) * b₁ / Km) * b₁ := by ring
+      _ = (Km / b₁) * (1 + (1 - Km / b₁ - s) * b₁ / Km) * b₁ := by
+          linear_combination -(1 + (1 - Km / b₁ - s) * b₁ / Km) * h1
   have hlog_eq : Real.log (1 - s) = Real.log (1 - s_star) + Real.log (1 + y) := by
     rw [h1ms_eq, h1ms_star,
       Real.log_mul (ne_of_gt (div_pos hKm hb₁_pos)) (ne_of_gt (by linarith : 0 < 1 + y))]
@@ -873,11 +867,12 @@ theorem arctan_lt_self_of_pos {u : ℝ} (hu : 0 < u) :
     linear_combination -hinv - t ^ 2 * hinv
   have hcont : ContinuousOn (fun t : ℝ => t ^ 2 / (1 + t ^ 2) - t ^ 2 / (1 + u ^ 2))
       (Set.uIcc (0 : ℝ) u) := by
-    refine ContinuousOn.sub ?_ ((continuousOn_id.pow 2).div_const (1 + u ^ 2))
-    refine ContinuousOn.div (continuousOn_id.pow 2)
-      (continuousOn_const.add (continuousOn_id.pow 2)) ?_
-    intro t _
-    exact ne_of_gt (by positivity : (0 : ℝ) < 1 + t ^ 2)
+    have hc1 : Continuous (fun t : ℝ => t ^ 2 / (1 + t ^ 2)) :=
+      (continuous_pow 2).div (continuous_const.add (continuous_pow 2))
+        (fun t => ne_of_gt (by positivity : (0 : ℝ) < 1 + t ^ 2))
+    have hc2 : Continuous (fun t : ℝ => t ^ 2 / (1 + u ^ 2)) :=
+      (continuous_pow 2).div_const (1 + u ^ 2)
+    exact (hc1.sub hc2).continuousOn
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable
   have hnn : 0 ≤ ∫ t in (0 : ℝ)..u, (t ^ 2 / (1 + t ^ 2) - t ^ 2 / (1 + u ^ 2)) := by
     refine intervalIntegral.integral_nonneg (le_of_lt hu) ?_
@@ -947,12 +942,13 @@ theorem div_one_add_sq_lt_arctan_of_pos {u : ℝ} (hu : 0 < u) :
     linear_combination hinv1 - (1 + t ^ 2 - t * (2 * t)) * hinv2 - (2 * t ^ 2) * hinv2
   have hcont : ContinuousOn (fun t : ℝ => 2 * t ^ 2 / (1 + t ^ 2) ^ 2 - 2 * t ^ 2 / (1 + u ^ 2) ^ 2)
       (Set.uIcc (0 : ℝ) u) := by
-    refine ContinuousOn.sub ?_
-      ((continuousOn_const.mul (continuousOn_id.pow 2)).div_const ((1 + u ^ 2) ^ 2))
-    refine ContinuousOn.div (continuousOn_const.mul (continuousOn_id.pow 2))
-      ((continuousOn_const.add (continuousOn_id.pow 2)).pow 2) ?_
-    intro t _
-    exact pow_ne_zero 2 (ne_of_gt (by positivity : (0 : ℝ) < 1 + t ^ 2))
+    have hnum : Continuous (fun t : ℝ => 2 * t ^ 2) := continuous_const.mul (continuous_pow 2)
+    have hc1 : Continuous (fun t : ℝ => 2 * t ^ 2 / (1 + t ^ 2) ^ 2) :=
+      hnum.div ((continuous_const.add (continuous_pow 2)).pow 2)
+        (fun t => pow_ne_zero 2 (ne_of_gt (by positivity : (0 : ℝ) < 1 + t ^ 2)))
+    have hc2 : Continuous (fun t : ℝ => 2 * t ^ 2 / (1 + u ^ 2) ^ 2) :=
+      hnum.div_const ((1 + u ^ 2) ^ 2)
+    exact (hc1.sub hc2).continuousOn
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable
   have hnn : 0 ≤ ∫ t in (0 : ℝ)..u,
       (2 * t ^ 2 / (1 + t ^ 2) ^ 2 - 2 * t ^ 2 / (1 + u ^ 2) ^ 2) := by
@@ -1032,10 +1028,11 @@ theorem zero_mean_phase_second_deriv_neg {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
       have hsq : t ^ 2 < c ^ 2 := by rw [hc2]; linarith
       by_contra hle
       push Not at hle
-      have hsq_le : c ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (le_of_lt hc_pos) hle 2
+      have hle' : c ≤ t := by linarith
+      have hsq_le : c ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (le_of_lt hc_pos) hle' 2
       linarith
     have hs_lt_c : s < c := by
-      have hsq : s ^ 2 < c ^ 2 := by rw [hs2, hc2]; linarith
+      have hsq : s ^ 2 < c ^ 2 := by rw [hs2, hc2]; linarith [sq_pos_of_pos ht0]
       by_contra hle
       push Not at hle
       have hsq_le : c ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ (le_of_lt hc_pos) hle 2
@@ -1136,9 +1133,11 @@ theorem zero_mean_lock3_n15_certificate :
   have hprod_nn : 0 ≤ (1 / 4 : ℝ) * U ^ ((14 : ℝ) / 15) :=
     mul_nonneg (by norm_num) (Real.rpow_nonneg (le_of_lt hU_pos) _)
   have hpow15 : ((1 / 4 : ℝ) * U ^ ((14 : ℝ) / 15)) ^ 15 = U ^ 14 / (4 : ℝ) ^ 15 := by
-    rw [mul_pow, div_pow, one_pow, ← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hU_pos)]
-    have hexp : ((14 : ℝ) / 15) * ((15 : ℕ) : ℝ) = ((14 : ℕ) : ℝ) := by norm_num
-    rw [hexp, Real.rpow_natCast]
+    have hUr : (U ^ ((14 : ℝ) / 15)) ^ (15 : ℕ) = U ^ (14 : ℕ) := by
+      rw [← Real.rpow_natCast (U ^ ((14 : ℝ) / 15)) 15, ← Real.rpow_mul (le_of_lt hU_pos)]
+      have hexp : ((14 : ℝ) / 15) * ((15 : ℕ) : ℝ) = ((14 : ℕ) : ℝ) := by norm_num
+      rw [hexp, Real.rpow_natCast]
+    rw [mul_pow, div_pow, one_pow, hUr]
     ring
   have hgt1_pow15 : (1 : ℝ) < ((1 / 4 : ℝ) * U ^ ((14 : ℝ) / 15)) ^ 15 := by
     rw [hpow15, one_lt_div (by norm_num : (0 : ℝ) < (4 : ℝ) ^ 15)]
@@ -1172,9 +1171,11 @@ theorem zero_mean_caratheodory_n6_certificate :
     mul_nonneg (div_nonneg (le_of_lt hsqrt3_pos) (by norm_num))
       (Real.rpow_nonneg (le_of_lt hU_pos) _)
   have hpow6 : ((Real.sqrt 3 / 4) * U ^ ((5 : ℝ) / 6)) ^ 6 = 27 * U ^ 5 / (4 : ℝ) ^ 6 := by
-    rw [mul_pow, div_pow, hsqrt3_6, ← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hU_pos)]
-    have hexp : ((5 : ℝ) / 6) * ((6 : ℕ) : ℝ) = ((5 : ℕ) : ℝ) := by norm_num
-    rw [hexp, Real.rpow_natCast]
+    have hUr : (U ^ ((5 : ℝ) / 6)) ^ (6 : ℕ) = U ^ (5 : ℕ) := by
+      rw [← Real.rpow_natCast (U ^ ((5 : ℝ) / 6)) 6, ← Real.rpow_mul (le_of_lt hU_pos)]
+      have hexp : ((5 : ℝ) / 6) * ((6 : ℕ) : ℝ) = ((5 : ℕ) : ℝ) := by norm_num
+      rw [hexp, Real.rpow_natCast]
+    rw [mul_pow, div_pow, hsqrt3_6, hUr]
     ring
   have hgt1_pow6 : (1 : ℝ) < ((Real.sqrt 3 / 4) * U ^ ((5 : ℝ) / 6)) ^ 6 := by
     rw [hpow6, one_lt_div (by norm_num : (0 : ℝ) < (4 : ℝ) ^ 6)]
@@ -1286,13 +1287,14 @@ theorem elemSym_top_and_sub_one :
       have hih : elemSym (m' + 1) (fun i => w i.castSucc) m' =
           ∑ j : Fin (m' + 1), ∏ k ∈ Finset.univ.erase j, w k.castSucc := by
         simpa only [Nat.add_sub_cancel] using ih (by omega) (fun i => w i.castSucc)
-      rw [elemSym, htop (m' + 1) (fun i => w i.castSucc), hih, Fin.sum_univ_castSucc,
-        acf_prod_erase_last (m' + 1) w, add_comm]
+      rw [elemSym, htop (m' + 1) (fun i => w i.castSucc), hih]
+      symm
+      rw [Fin.sum_univ_castSucc, acf_prod_erase_last (m' + 1) w, add_comm]
       congr 1
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl ?_
       intro i _
-      exact (acf_prod_erase_castSucc (m' + 1) w i).symm
+      exact acf_prod_erase_castSucc (m' + 1) w i
 
 /-- **Full Complex Zero-Mean Elementary Symmetric Induction Bound** (Report 32, Theorem W11-3C Eq. (13)):
     For every `m ≥ 1` and `w : Fin m → ℂ` with `∑ j, w j = -1` and `∀ j, ‖w j‖ ≤ 1`:
