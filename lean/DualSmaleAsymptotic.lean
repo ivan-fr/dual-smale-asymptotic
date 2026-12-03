@@ -16,3 +16,5 @@ import DualSmaleAsymptotic.SuperCrusherCore
 import DualSmaleAsymptotic.FinalClosuresCore
 import DualSmaleAsymptotic.ValleyBridgeCore
 import DualSmaleAsymptotic.Case2AndMasterMeasureCore
+import DualSmaleAsymptotic.RealAndKStarCore
+import DualSmaleAsymptotic.LocalACFAndZeroMeanCore
