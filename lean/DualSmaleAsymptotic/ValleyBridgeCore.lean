@@ -869,11 +869,12 @@ theorem lock1_wave10_coupling_and_h1_margins {R Δ : ℝ}
   have hf_le : x / 2 - x ^ 2 / 6 + x ^ 3 / 24 ≤ c / 2 - c ^ 2 / 6 + c ^ 3 / 24 := by
     have hfac_pos : 0 ≤ 1 / 2 - (x + c) / 6 + (x ^ 2 + x * c + c ^ 2) / 24 := by
       have h1 : 0 ≤ (x ^ 2 + x * c + c ^ 2) / 24 := by positivity
-      have h2 : (x + c) / 6 ≤ 2 * c / 6 := by linarith [hx_le_c]
-      have h3 : 2 * c / 6 ≤ 1 / 2 := by dsimp only [c]; norm_num
+      have h2 : (x + c) / 6 ≤ (c + c) / 6 :=
+        div_le_div_of_nonneg_right (add_le_add_right hx_le_c c) (by norm_num)
+      have h3 : (c + c) / 6 ≤ 1 / 2 := by dsimp only [c]; norm_num
       linarith
     have hprod : 0 ≤ (c - x) * (1 / 2 - (x + c) / 6 + (x ^ 2 + x * c + c ^ 2) / 24) :=
-      mul_nonneg (by linarith [hx_le_c]) hfac_pos
+      mul_nonneg (sub_nonneg.mpr hx_le_c) hfac_pos
     have hid :
         (c / 2 - c ^ 2 / 6 + c ^ 3 / 24) - (x / 2 - x ^ 2 / 6 + x ^ 3 / 24) =
           (c - x) * (1 / 2 - (x + c) / 6 + (x ^ 2 + x * c + c ^ 2) / 24) := by ring
