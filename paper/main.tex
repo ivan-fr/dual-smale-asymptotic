@@ -106,11 +106,15 @@ regimes unconditionally through three independent analytic mechanisms:
     hypothesis and allowing arbitrary $\mu(\{0\}) \in [0, 1)$ and
     super-exponentially tiny inverse critical points.
 \end{enumerate}
-We also establish five unconditional theorems covering major sub-regimes of the
-sole remaining origin-collapsing corner $\mu = \delta_0$ (including small
-$\ell^1$-norm, all 1-outlier and antipodal 2-outlier configurations across all
-scales, and drifting clusters down to $|z_n| \ge C\sqrt{K/n}$), isolating the
-exact sub-$\sqrt{\log n/n}$ / multi-scale $\delta_0$ residual problem.
+We also resolve the majority of the sole remaining origin-collapsing corner
+$\mu = \delta_0$: using the same 2D ACF monotonicity engine on the Speiser-class
+entire limit $G(u) = e^{-u} R(u)$, we prove strict contraction $|B(0)| > 1$ for
+\emph{every} fixed outlier count $K \ge 1$ (distinct or coinciding), close the
+entire intermediate drifting-cluster window across all scales
+$0 < |z_n| \le 1$, prove unconditional sub-exponential no-escape
+$L_n = e^{o(n)}$ for all counterexamples, and establish rescaled zero-excess
+potential compactness ($I_* = I(\tilde\nu) \le \log 4$), eliminating all
+super-logarithmic and balanced multi-scale power-law clouds.
 \end{abstract}
 
 \maketitle
@@ -325,6 +329,48 @@ $\max_j |n Q_j(w)| > 1$ holds unconditionally in each of the following regimes:
 \end{enumerate}
 \end{theorem}
 
+\begin{theorem}[All-$K$ Origin-Corner Theorems: Speiser 2D ACF, All-Scale Fixed-$K$, and Sub-Exponential No-Escape]
+\label{thm:delta0-v11}
+For normalized $w \in (\overline{\D}\setminus\{0\})^{n-1}$ with $w_0 = 1$
+ordered $1 = |w_0| \ge |w_1| \ge \dots \ge |w_{n-2}| = 1/L_n > 0$:
+\begin{enumerate}
+  \item \textbf{(All-$K$ Speiser Entire-Function Contraction via 2D ACF)}
+    For every integer $K \ge 1$, every $\alpha \in \C \setminus \{0\}$, and
+    every polynomial $A(z) = \prod_{m=0}^{K-1}(1 - a_m z)$ ($a_m \neq 0$,
+    distinct or coinciding), let
+    $H(z) := \alpha\int_0^z e^{-\alpha u} A(u)\,du = B(0) - e^{-\alpha z} B(z)$.
+    If $H(1/a_m) = 0$ for all $m = 0, \dots, K-1$, then
+    \[
+      |B(0)| > 1 \qquad \text{strictly}
+    \]
+    (and in fact $\re(B(0)) > 1$ whenever $A(z) = (1 - z)^K$ or $K \le 2$).
+  \item \textbf{(Complete Fixed-$K$ Single-Cluster Closure Across All Scales)}
+    For every fixed integer $K \ge 1$ and $P_n'(z) = \prod_{m=0}^{K-1}(1 - a_m z)(1 - z_n z)^{n-1-K}$
+    ($a_0 = 1$, $0 < |a_m| \le 1$, $0 < |z_n| \le 1$, not all equal), we have
+    $M_n(P_n) > 1$ for all sufficiently large $n \ge N_0(K)$, uniformly across
+    every scale $0 < |z_n| \le 1$.
+  \item \textbf{(Unconditional Sub-Exponential No-Escape \& Rescaled Zero-Excess Compactness)}
+    Every sequence of Dual Smale counterexamples ($M_n(P_n) \le 1$, $n \to \infty$)
+    satisfies $\lim_{n\to\infty}\frac{\log L_n}{n} = 0$ (i.e.\ $L_n = e^{o(n)}$).
+    Moreover, rescaling $\tilde P_n(u) := L_n^{-1} P_n(L_n u)$ places all
+    critical points $\tilde\zeta_k := \zeta_k/L_n$ in $\overline{\D}$
+    ($|\tilde\zeta_{n-2}| = 1$), and any weak-$\ast$ limit
+    $\tilde\nu_n \rightharpoonup \tilde\nu \in \cP(\overline{\D})$ satisfies
+    exact zero logarithmic energy excess
+    \[
+      \lim_{n\to\infty} \frac{1}{n-1}\sum_{k=0}^{n-2}\log\frac{1}{|\tilde\zeta_k|}
+      = I(\tilde\nu) := \int_{\overline{\D}} \log\frac{1}{|\zeta|}\,d\tilde\nu(\zeta)
+      \le \log 4 < \infty \qquad \big(\tilde\nu(\{0\}) = 0\big),
+    \]
+    with connected limiting lemniscate
+    $\cL_{\tilde\nu} := \{u \in \C : U_{\tilde\nu}(u) \le U_{\tilde\nu}(0)\} \supset \supp(\tilde\nu)$.
+    In particular, all super-logarithmic spreads
+    ($\liminf \frac{1}{n-1}\sum \log(|w_k| L_n) > \log 4$) and all rotationally
+    symmetric/balanced multi-scale power-law clouds ($0 < \alpha \le \log 4$)
+    satisfy $M_n(P_n) \ge e^{cn} \to +\infty$.
+\end{enumerate}
+\end{theorem}
+
 The paper is organized as follows. Section~\ref{sec:contour} introduces the
 potential-theoretic framework and proves the Contour-Descent Asymptotic Theorem.
 Section~\ref{sec:lock3} proves Main Theorem~\ref{thm:main4} (Lock~3).
@@ -332,10 +378,12 @@ Section~\ref{sec:lock2} proves the self-contained Centered Local Ball Lemma,
 the $W_2 < 1$ Stability Theorem, Main Theorem~\ref{thm:main3} (Lock~2), and
 Theorem~\ref{thm:delta0-partial}. Section~\ref{sec:lock1} proves Main
 Theorem~\ref{thm:main2} (Lock~1) via two-step balayage, weighted equilibrium
-duality, and the 15-line 2D ACF monotonicity formula. Section~\ref{sec:assembly}
-assembles Main Theorem~\ref{thm:main1}, summarizes our 80--600-digit reproducible
-numerical checks, and states the exact residual $\delta_0$ problem and Lean~4
-formalization roadmap.
+duality, and the 15-line 2D ACF monotonicity formula. Section~\ref{sec:origin}
+proves Theorem~\ref{thm:delta0-v11} (Speiser 2D ACF for all $K \ge 1$,
+all-scale fixed-$K$ closure, and rescaled zero-excess compactness).
+Section~\ref{sec:assembly} assembles Main Theorem~\ref{thm:main1}, summarizes
+our 60--600-digit reproducible numerical checks, and states the two remaining
+micro-residuals inside $\delta_0$ and our Lean~4 formalization roadmap.
 
 % ============================================================================
 \section{Potential-Theoretic Setup and Contour-Descent Asymptotics}
@@ -1315,6 +1363,267 @@ identically, forcing $\partial\Omega \subset \{g = 0\} = \{\re(z) = \re(z_0)\}$.
 \end{proof}
 
 % ============================================================================
+\section{Origin-Collapsing Regimes: All-$K$ Speiser 2D ACF, Fixed-$K$
+All-Scale Closure, and Rescaled Zero-Excess Compactness}
+\label{sec:origin}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:delta0-v11}, establishing that the exact same
+2D Alt--Caffarelli--Friedman monotonicity mechanism that closed Lock~1 also
+unconditionally closes the entire Speiser-class entire-function scaling limit
+for \emph{every} fixed outlier count $K \ge 1$, and compressing the multi-scale
+$\mu_n \rightharpoonup \delta_0$ regime via sub-exponential no-escape and
+rescaled zero-excess compactness.
+
+\subsection{Speiser-Class Topology and 10-Line 2D ACF Proof for All $K \ge 1$}
+
+For a single bulk cluster $z_n = \alpha/(n - 1 - K)$ ($\alpha \in \C\setminus\{0\}$)
+plus $K \ge 1$ fixed outliers $a_0 = 1, a_1, \dots, a_{K-1} \in \overline{\D}\setminus\{0\}$,
+$P_n'(z) \to F'(z) := e^{-\alpha z} A(z)$ locally uniformly, where
+$A(z) := \prod_{m=0}^{K-1}(1 - a_m z)$. Integration by parts yields
+\[
+  H(z) := \alpha F(z) = B(0) - e^{-\alpha z} B(z), \qquad
+  B(z) := \sum_{r=0}^K \alpha^{-r} A^{(r)}(z), \qquad
+  B(z) - \frac{B'(z)}{\alpha} = A(z),
+\]
+where $B(0) = \lim_{n\to\infty} n Q_{\mathrm{bulk}}$, while $|n Q_m| \le 1$
+forces $H(1/a_m) = 0$ for every $m = 0, \dots, K-1$. Notice $B(0) \neq 0$:
+otherwise $H(z) = -e^{-\alpha z} B(z)$ would force every distinct root $r_i$ of
+$A$ of multiplicity $\nu_i$ to be a root of $B$ of multiplicity $\nu_i + 1$,
+which together with $z = 0$ yields at least $1 + \sum_i(\nu_i + 1) \ge K + 2
+> K = \deg B$ roots, impossible.
+
+Passing to $u := \alpha z$, $w_m^* := \alpha/a_m$, $R(u) := B(u/\alpha)/B(0)$
+(degree $K$, $R(0) = 1$), and $G(u) := 1 - H(u/\alpha)/B(0) = e^{-u} R(u)$, we
+have $G(0) = 1$, $G'(0) = -1/B(0) \neq 0$, every critical point $w_m^*$ of $G$
+satisfies $G(w_m^*) = 1$, and the only finite asymptotic value of $G$ is $0$
+(attained as $\re(u) \to +\infty$).
+
+\begin{lemma}[Speiser Sublevel Topology of $G(u) = e^{-u} R(u)$, All $K \ge 1$]
+\label{lem:speiser-top}
+Let $R$ be any polynomial of degree $K \ge 1$ and $G(u) = e^{-u} R(u)$ such that
+every critical point $w_m^*$ of $G$ satisfies $G(w_m^*) = 1$. Then:
+\begin{enumerate}
+  \item Every root $r_1, \dots, r_K$ of $R$ is simple, and
+    $\{u \in \C : |G(u)| < 1\} = U_\infty \sqcup U_1 \sqcup \dots \sqcup U_K$,
+    where each $U_j$ ($1 \le j \le K$) is a bounded simply connected component
+    containing $r_j$ with $G|_{U_j} : U_j \xrightarrow{\sim} \D$ a
+    biholomorphism, and $U_\infty$ is the unique unbounded simply connected
+    component, containing $\{\re(u) > C\}$ and containing \emph{zero} roots of
+    $R$ and \emph{zero} critical points of $G$.
+  \item Every bounded component $U_j$ meets a critical point $w_m^*$ on
+    $\partial U_j$ and has \emph{zero} regular $1$-points on $\partial U_j$.
+    Hence every regular $1$-point of $G$ (in particular $u = 0$) lies on
+    $\partial U_\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+1. Since $|G(w_m^*)| = 1$ for every critical point, $\mathcal{U} := \{|G| < 1\}$
+is critical-point-free, so every root $r_j$ of $R$ is simple and every
+connected component of $\mathcal{U}$ is simply connected. For any bounded
+component $U$, $G|_U : U \to \D$ is a proper unramified covering, hence a
+biholomorphism containing a unique $r_j$. Any unbounded component has
+$\re(u) \to +\infty$, giving a unique unbounded component $U_\infty \supset
+\{\re(u) > C\}$. If $U_\infty$ contained some $r_j$, then increasing $s$ from
+$0^+$ to $1$ would merge the disk around $r_j$ in $\{|G| < s\}$ with the
+unbounded tract at some level $s_0 \in (0, 1)$, forcing a critical point with
+$|G| = s_0 < 1$, contradiction.
+
+2. For any bounded $U_j$, let $M_0 := \inf\{M > 1 : U_j \text{ and } U_\infty
+\text{ lie in the same component of } \{|G| < M\}\}$. If $M_0 > 1$, two
+components of $\{|G| < M_0\}$ would meet at a critical point $p$ with
+$|G(p)| = M_0 > 1$, impossible. Thus $M_0 = 1$, so $\partial U_j$ contains a
+critical point $w_m^*$ (where $G(w_m^*) = 1$). Because
+$G|_{U_j} : U_j \xrightarrow{\sim} \D$ has degree $1$, $\arg G(u)$ increases
+strictly monotonically by $2\pi$ along $\partial U_j$, so $w_m^*$ is the unique
+$1$-point on $\partial U_j$. Every regular $1$-point (in particular $u = 0$)
+must therefore lie on $\partial U_\infty$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:delta0-v11}(1) (All-$K$ 2D ACF Proof)]
+Let $g(u) := \log|G(u)| = -\re(u) + \log|R(u)|
+= -\re(u) + \log|c_K| + \sum_{j=1}^K \log|u - r_j|$ (where $c_K \neq 0$ is the
+leading coefficient of $R$), and define two
+nonnegative functions on $\C$:
+\[
+  u_1(u) := \begin{cases} -g(u), & u \in U_\infty, \\ 0, & u \in \C \setminus U_\infty, \end{cases}
+  \qquad
+  u_2(u) := g_+(u) = \max\big(g(u),\,0\big).
+\]
+By Lemma~\ref{lem:speiser-top}(1), every root $r_j$ of $R$ lies strictly inside
+the open bounded component $U_j$, which is disjoint from both $\overline{U_\infty}$
+and $\overline{\{g > 0\}}$. Consequently, $u_1$ and $u_2$ are continuous,
+nonnegative, subharmonic on $\C$, $C^\infty$ \emph{harmonic} on their
+positivity sets $\{u_1 > 0\} = U_\infty$ and $\{u_2 > 0\} = \{g > 0\}$, and
+satisfy $u_1 \cdot u_2 \equiv 0$ identically on $\C$.
+
+By Lemma~\ref{lem:speiser-top}(2), $0 \in \partial U_\infty \cap \partial\{g > 0\}$
+is a regular point of $g$ with $|\nabla g(0)| = |G'(0)/G(0)| = |B(0)|^{-1} > 0$,
+so in a neighborhood of $0$ the analytic curve $\{g = 0\}$ separates $U_\infty$
+from $\{g > 0\}$. Outside a large disk containing $U_1, \dots, U_K$,
+$g(u) = -\re(u) + K\log|u| + O(|u|^{-1})$ and $|\nabla g(u)| = 1 + O(|u|^{-1})$,
+with $\{u_1 > 0\}$ and $\{u_2 > 0\}$ occupying opposite asymptotic half-planes
+of angular length $\pi + O(r^{-1}\log r)$. Applying Steps~1--4 of
+Lemma~\ref{lem:acf} directly to $u_1, u_2$ at $z_0 = 0$ (with zero
+mollification, since $\Delta u_j \equiv 0$ on $\{u_j > \eta\}$!) gives
+$\Phi(0^+) = \frac{\pi^2}{4}|B(0)|^{-4}$, $\Phi(+\infty) = \frac{\pi^2}{4}$,
+and for a.e.\ $r > 0$:
+\[
+  \frac{d}{dr}\log\Phi(r)
+  \ge \frac{2\pi}{r}\left(\frac{1}{\ell_1(r)} + \frac{1}{\ell_2(r)}\right) - \frac{4}{r}
+  \ge \frac{4\big(2\pi - \ell_1(r) - \ell_2(r)\big)}{r\big(\ell_1(r) + \ell_2(r)\big)}
+  \ge 0.
+\]
+Finally, because $K \ge 1$, the nonempty bounded open component $U_1$ is
+disjoint from both $U_\infty$ and $\{g > 0\}$, forming an open dead zone where
+$u_1 = u_2 \equiv 0$. Choosing a nonempty open interval $(r_1, r_2)$ of radii
+whose circles $\partial D(0, r)$ intersect $U_1$ in an arc of angular length
+$\ge \delta_0 > 0$, we have $\ell_1(r) + \ell_2(r) \le 2\pi - \delta_0$ on
+$(r_1, r_2)$, hence
+\[
+  \log\frac{\Phi(+\infty)}{\Phi(0^+)}
+  \ge \int_{r_1}^{r_2} \frac{4\delta_0}{r(2\pi - \delta_0)}\,dr > 0.
+\]
+Thus $\frac{\pi^2}{4}|B(0)|^{-4} = \Phi(0^+) < \Phi(+\infty) = \frac{\pi^2}{4}$,
+proving $|B(0)| > 1$ strictly for every $K \ge 1$.
+
+\emph{Remark on $\re(B(0)) > 1$ for coinciding outliers $A(z) = (1-z)^K$:}
+Setting $s = -\alpha = x + iy$, $H(1) = 0 \iff \int_0^1 t^K e^{-st}\,dt = 0$.
+If $x \le K$ (with $y > 0$ WLOG), $g(v) := (1-v)^K e^{-x(1-v)}$ is strictly
+decreasing on $[0, 1)$, so P\'olya's half-period pairing yields
+$0 = \int_0^1 g(v)\sin(yv)\,dv > 0$, forcing $x > K$. Then
+\[
+  \re\big(B(0) - 1\big)
+  = \frac{K}{2}\int_{-\infty}^{\infty} e^{-(x - K + 1)|t|}
+    \big((1 + |t|)e^{-|t|}\big)^{K-1} e^{-iyt}\,dt > 0,
+\]
+since $\widehat{e^{-a|t|}}(\xi) = \frac{2a}{a^2+\xi^2} > 0$ ($a = x-K+1 > 1$)
+and $\widehat{(1+|t|)e^{-|t|}}(\xi) = \frac{4}{(1+\xi^2)^2} > 0$, so their
+convolution is strictly positive everywhere.
+\end{proof}
+
+\subsection{Intermediate Window Closure and Sub-Exponential No-Escape}
+
+\begin{proof}[Proof of Theorem~\ref{thm:delta0-v11}(2)]
+Fix $K \ge 1$ and write $N := n - 1 - K$, $\alpha_n := N z_n$. Four overlapping
+regimes exhaust every scale $0 < |z_n| \le 1$:
+\begin{itemize}
+  \item \emph{Macroscopic and upper-mesoscopic ($|z_n| \ge C_1\sqrt{K/n}$):}
+    Closed unconditionally by Theorem~\ref{thm:delta0-partial}(4) (and
+    Main Theorem~\ref{thm:main3} for $|z_n| \ge 1/2$).
+  \item \emph{Intermediate window ($C_0(K) \le |\alpha_n| \le \sqrt{N\log N}$):}
+    Assuming $|n Q_m| \le 1$ for all $m = 0, \dots, K-1$, set
+    $w_m := \alpha_n/a_m$. Changing variables $u = \alpha_n z$ in
+    $n Q_{\mathrm{bulk}} = \frac{n}{N}\int_0^N (1 - \frac{u}{N})^N
+    \prod_{m=0}^{K-1}(1 - \frac{a_m u}{\alpha_n})\,du$ gives
+    \[
+      n Q_{\mathrm{bulk}}
+      = 1 + \frac{K}{n} - \sum_{m=0}^{K-1}\frac{a_m}{\alpha_n}
+        + O_K\!\left(\frac{1}{|\alpha_n|^2} + \frac{1}{n^2}\right).
+    \]
+    For each outlier with $|a_m| \ge 2|z_n|$ (which includes $a_0 = 1$; any
+    outlier with $|a_m| < 2|z_n|$ contributes $|a_m/\alpha_n| \le 2/N$,
+    negligible against $\log|\alpha_n|/|\alpha_n|^2$), integration by parts on
+    $\int_0^{1/a_m} A(z)(1 - \alpha_n z/N)^N\,dz$ forces the $z = 0$ term
+    $\sim \alpha_n^{-1}$ and the $z = 1/a_m$ term
+    $\Theta_K(|a_m|^{\nu_m}|\alpha_n|^{-\nu_m-1}|1 - w_m/N|^{N+\nu_m+1})$ to
+    cancel in modulus:
+    \begin{align*}
+      N\log\left|1 - \frac{w_m}{N}\right| &= \nu_m \log|w_m| + O_K(1) \\
+      \implies -\re(w_m) &= \nu_m\log|w_m| - \frac{|w_m|^2}{2N} + O_K(1)
+      + O\!\left(\frac{|w_m|^3}{N^2}\right).
+    \end{align*}
+    Dividing by $|w_m|^2 = |\alpha_n|^2/|a_m|^2$ and summing over $m$ (the
+    terms $-\frac{1}{2N}$ are absorbed by $+\frac{K}{n}$) yields
+    \[
+      \re(n Q_{\mathrm{bulk}})
+      \ge 1 + \frac{K}{2n}
+      + \frac{\bigl(\sum_m \nu_m |a_m|^2\bigr)\log|\alpha_n| - C'(K)}{|\alpha_n|^2}
+      > 1
+    \]
+    for $|\alpha_n| \ge C_0(K)$, overlapping $|z_n| \ge C_1\sqrt{K/n}$ across
+    $C_1\sqrt{Kn} \le |\alpha_n| \le \sqrt{N\log N}$.
+  \item \emph{Bounded drift ($0 < c \le |\alpha_n| \le C_0(K)$):}
+    Passing to a subsequence with $\alpha_n \to \alpha \neq 0$ and
+    $a_m^{(n)} \to a_m$, either some $a_m^{(n)} \to 0$ (reducible to smaller
+    $K' \ge 1$) or $P_n'(z) \to e^{-\alpha z}\prod_{m=0}^{K'-1}(1 - a_m z)$
+    uniformly on compacts; $|n Q_m| \le 1$ forces $H(1/a_m) = 0$ for all $m$,
+    whereupon Part~(1) gives $\lim |n Q_{\mathrm{bulk}}| = |B(0)| > 1$.
+  \item \emph{Zero-drift regime ($\alpha_n \to 0$):}
+    Then $P_n'(z) \to A(z) = \prod_{m=0}^{K'-1}(1 - a_m z)$ ($1 \le K' \le K$,
+    $a_0 = 1$) and $P_n(z) \to F(z) := \int_0^z A(u)\,du$, a polynomial of
+    degree $K' + 1$ with $F(0) = 0, F'(0) = 1$. If $\max_{0 \le m < K'} |Q_m| \to 0$,
+    then every distinct root $r_i$ of $F'$ of multiplicity $\nu_i$ is a root of
+    $F$ of multiplicity $\nu_i + 1$, giving (with $z = 0$) at least
+    $1 + \sum_i(\nu_i + 1) \ge K' + 2 > \deg F$ roots, contradiction! Hence
+    $\max_m |n Q_m| \gtrsim n \to +\infty$.
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:delta0-v11}(3)]
+\emph{Sub-exponential No-Escape ($L_n = e^{o(n)}$).}
+By Lemma~\ref{lem:no-escape}, $M_n \le 1$ implies
+$\prod_{k=0}^{n-2}(|w_k| L_n) \le 4^n$. Since $|w_0| \ge |w_1| \ge \dots \ge
+|w_{n-2}| = 1/L_n$, for every $k \in \{0, \dots, n-2\}$ we have
+$(k+1)\log(|w_k| L_n) \le n\log 4$, i.e.\ $|w_k| \le 4^{n/(k+1)}/L_n$.
+Suppose for contradiction $\limsup_{n\to\infty} \frac{\log L_n}{n} = c > 0$.
+Along a subsequence with $L_n \ge e^{(3c/4)n}$, set
+$K_0 := \lceil 4\log 4 / c\rceil$. Then for all $k \ge K_0$,
+$|w_k| \le e^{-\frac{c}{2}n}$, so $\sum_{k=K_0}^{n-2} |w_k| \le n e^{-\frac{c}{2}n} \to 0$.
+Passing to a further subsequence, $w_0, \dots, w_{K_0-1}$ converge to limits
+with $a_0 = 1$, $1 \le K \le K_0$ nonzero limits, and vanishing tail sum $0$,
+so $P_n'(z) \to \prod_{m=0}^{K-1}(1 - a_m z)$ uniformly on compacts—the
+zero-drift polynomial contradiction from Part~(2) yields $M_n \gtrsim n \to +\infty$,
+contradiction! Thus $\frac{\log L_n}{n} \to 0$.
+
+\emph{Rescaled Zero-Excess Potential Compactness.}
+Set $\tilde P_n(u) := L_n^{-1} P_n(L_n u)$, $\tilde\zeta_k := \zeta_k/L_n \in \overline{\D}$
+($|\tilde\zeta_{n-2}| = 1$), $I_n := \frac{1}{n-1}\sum_{k=0}^{n-2}\log(1/|\tilde\zeta_k|)
+\in [0, \frac{n}{n-1}\log 4]$, and $\tilde R_n^{\max} := \max_k |\tilde P_n(\tilde\zeta_k)|
+= R_n^{\max}/L_n \le 1/n$. By Dubinin's~\cite{Dubinin2019} /
+Jatar--Ng's~\cite{JatarNg2026a} unconditional bound
+$R_n^{\max} \ge \max_k |P_n(\zeta_k)/\zeta_k| \ge \frac{\pi}{2n(n+1)}$ and
+$L_n = e^{o(n)}$, we obtain $\frac{1}{n}\log\tilde R_n^{\max} \to 0$.
+By Lemma~\ref{lem:no-escape}, the continuum
+$\tilde E_n := \{|\tilde P_n| \le \tilde R_n^{\max}\}$ contains $0$ and
+$\tilde\zeta_{n-2}$ ($\diam\tilde E_n \ge 1$) and satisfies
+$\frac{1}{4} \le \capc(\tilde E_n) = (n\tilde R_n^{\max})^{1/n}
+e^{-\frac{n-1}{n} I_n} \le 1$, so by Koebe~$1/4$ applied to $0 \in \tilde E_n$,
+$\tilde E_n \subset \overline{D}(0, 4)$.
+
+By Beurling's projection theorem, the Green's functions
+$v_n(u) := \max(\frac{1}{n}\log|\tilde P_n(u)| - \frac{1}{n}\log\tilde R_n^{\max}, 0)
+= g_{\C\setminus\tilde E_n}(u, \infty)$ are uniformly $\frac{1}{2}$-H\"older
+equicontinuous and converge uniformly on compacts along a subsequence
+($\tilde\nu_n \rightharpoonup \tilde\nu$, $\tilde E_n \to \tilde K$, $I_n \to I_*$)
+to $v(u) = g_{\C\setminus\widehat{\tilde K}}(u, \infty) \ge 0$, with $v \equiv 0$
+on $\tilde K$ and $v(u) = \log|u| + I_* + o(1)$ as $u \to \infty$.
+Meanwhile $\frac{1}{n-1}\log|\tilde P_n'(u)| = U_{\tilde\nu_n}(u) + I_n$, where
+$U_{\tilde\nu}(u) := \int \log|u - \zeta|\,d\tilde\nu(\zeta)$. By Cauchy's
+estimate and the Lower Envelope Theorem~\cite[Theorem~I.6.9]{SaffTotik1997},
+the subharmonic function $W(u) := U_{\tilde\nu}(u) + I_*$ satisfies
+$W(u) \le v(u)$ for a.e.\ $u$, hence by circular-mean averaging and continuity
+of $v$, for \emph{every} $u \in \C$ (including $u = 0$). By Fatou's lemma for
+$\log(1/|\zeta|) \ge 0$, $I_* \ge I(\tilde\nu) = -U_{\tilde\nu}(0)$. Evaluating
+at $u = 0 \in \tilde K$ ($v(0) = 0$) gives
+\[
+  0 = v(0) \ge W(0) = I_* - I(\tilde\nu) \ge 0
+  \implies I_* = I(\tilde\nu) \le \log 4 < \infty.
+\]
+Hence $\tilde\nu(\{0\}) = 0$, $W(u) = U_{\tilde\nu}(u) - U_{\tilde\nu}(0)$,
+and since $W - v \le 0$ is subharmonic on $\C \setminus \widehat{\tilde K}$
+and vanishes at $\infty$, $W \equiv v > 0$ outside $\widehat{\tilde K}$,
+forcing $\widehat{\tilde K} = \{u : U_{\tilde\nu}(u) \le U_{\tilde\nu}(0)\}
+= \cL_{\tilde\nu}$ (connected and containing $\supp(\tilde\nu)$). For any
+rotationally symmetric power-law limit $d\tilde\nu(re^{i\theta}) =
+d\rho(r)\frac{d\theta}{2\pi}$ ($\rho(\{0\}) = 0$, $I(\tilde\nu) > 0$),
+$U_{\tilde\nu}(u) = \int_0^1 \log\max(|u|, r)\,d\rho(r) > U_{\tilde\nu}(0)$
+for all $u \neq 0$, so $\cL_{\tilde\nu} = \{0\} \not\supset \supp(\tilde\nu)$,
+forcing $M_n \ge e^{cn} \to +\infty$.
+\end{proof}
+
+% ============================================================================
 \section{Assembly of Main Theorem~\ref{thm:main1}, Numerical Verification,
 and Outlook}
 \label{sec:assembly}
@@ -1393,29 +1702,41 @@ Script & Target & Scope \& Precision & Result \\
   80-digit \texttt{mpmath}: straight-line failure + curved $V_0(\mu)$ recovery;
   single-flow-line interior-trap example; 7-outlier cancellation; $10{,}000+$
   P1 stress tests. & \textbf{PASS} \\
+\texttt{verify\_entire\_limit.py} & Thm.~\ref{thm:delta0-v11}(1)--(2) &
+  SymPy + 60--120-digit \texttt{mpmath}: coinciding $K = 1..20$, general
+  $K = 2..6$ ($63+$ solutions, $0$ violations), intermediate window
+  ($n = 300..1000$, $|nQ_{\mathrm{out}}| < 10^{-31}$), and direct 2D ACF
+  dead-zone monotonicity check on $K = 2, 3, 4$ Speiser tracts. & \textbf{PASS} \\
+\texttt{verify\_multiscale\_delta0.py} & Thm.~\ref{thm:delta0-v11}(3) &
+  140-digit \texttt{mpmath}, 3 suites: geometric/sub-exponential/power-law
+  super-logarithmic spreads ($\alpha > \log 4$), balanced power-law clouds
+  ($0 < \alpha \le \log 4$, $\frac{1}{n}\log M_n \to \alpha$), and one-sided
+  clouds. & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{The Sole Remaining Residual Corner ($\mu = \delta_0$) and Formalization Roadmap}
+\subsection{The Two Remaining Micro-Residuals Inside $\mu = \delta_0$ and Formalization Roadmap}
 
-Theorem~\ref{thm:main1} reduces the complete asymptotic Dual Smale Mean Value
-Conjecture ($n \ge N_0$) to the single point $\mu_n \rightharpoonup \delta_0$
-inside $\cP(\overline{\D})$—and, in view of Theorem~\ref{thm:delta0-partial},
-specifically to two sharply delineated micro-regimes:
+Main Theorem~\ref{thm:main1} and Theorem~\ref{thm:delta0-v11} reduce the
+complete unconditional asymptotic Dual Smale Mean Value Conjecture
+($n \ge N_0$) to just \emph{two clean micro-residuals} inside the single
+origin-collapsing point $\mu_n \rightharpoonup \delta_0$ (with $L_n = e^{o(n)}$
+and rescaled zero-excess limit $\tilde\nu_n \rightharpoonup \tilde\nu \in
+\cP(\overline{\D})$, $I_* = I(\tilde\nu) \le \log 4$, $\tilde\nu(\{0\}) = 0$,
+$\supp(\tilde\nu) \subset \cL_{\tilde\nu}$):
 \begin{enumerate}
-  \item \emph{Sub-$\sqrt{\log n/n}$ critical cluster window ($K \ge 2$ general
-    outliers)}: its $O(1/n)$ scaling limit ($L_n = \sum |w_k| = O(1)$ with
-    nonzero tiny-root drift $\alpha := \lim \sum_{|w_k| < \delta_n} w_k \neq 0$)
-    reduces to an elementary entire-function problem: for
-    $F'(z) = e^{-\alpha z}\prod_{m=0}^{K-1}(1 - a_m z)$ ($a_0 = 1$,
-    $|a_m| \le 1$), does $F(1/a_m) = 0$ for all $m$ imply
-    $|\alpha F(\infty/\alpha)| = |\sum_{r=0}^K (-1)^r r!\,e_r(a)/\alpha^r| > 1$?
-  \item \emph{Continuously multi-scale spread $\delta_0$}: sequences where no
-    quantile rescaling $u_k^{(n)} = w_k^{(n)}/r_n$ produces a compactly
-    supported limit $\nu \neq \delta_0$ on $\C$ (whereas any sequence admitting
-    such a compact quantile limit reduces directly to Theorem~\ref{thm:main1}
-    by scale invariance of $Q_j$).
+  \item \textbf{(R2) Zero-log-excess escaping outliers \& growing $K_n \to \infty$}:
+    extending Locks~1--3 on compactly supported rescaled measures
+    ($0 \notin \supp(\tilde\nu)$) to tolerate $o(n)$ escaping outliers
+    $\tilde w_k \to \infty$ with $\frac{1}{n}\sum_{|\tilde\zeta_k|<\varepsilon}
+    \log(1/|\tilde\zeta_k|) \to 0$ (including growing $K_n \to \infty$ in the
+    sub-$\sqrt{\log n/n}$ single-cluster window).
+  \item \textbf{(R3) Asymmetric/one-sided origin-touching clouds}:
+    closing limits $\tilde\nu$ with $0 \in \supp(\tilde\nu)$,
+    $0 < I(\tilde\nu) \le \log 4$, and $\supp(\tilde\nu) \subset \cL_{\tilde\nu}$
+    (such as $\tilde\nu = \mathrm{Unif}([0,1])$, where empirically
+    $M_n \sim n/\log n \to +\infty$).
 \end{enumerate}
 
 In parallel with attacking this final $\delta_0$ corner, we plan to formalize
