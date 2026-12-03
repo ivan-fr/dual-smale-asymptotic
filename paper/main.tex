@@ -68,9 +68,9 @@ Inspired by Tao's (2022) asymptotic resolution of Sendov's conjecture via
 empirical-measure compactness, we establish the \emph{complete asymptotic Dual
 Smale Mean Value Conjecture for all non-origin-collapsing polynomials}: for
 every $\delta, \eta > 0$ there exists an \emph{explicit, compactness-free,
-polynomial-in-$R_0$ threshold} $N_0(\delta, \eta) = O(R_0^{8}\log R_0)$
-($R_0 := 2.525\cdot 4^{1/\eta}/\delta$; e.g.\ $N_0(0.5, 0.5) = 4.39\times 10^{18}$,
-beating $10^{75}$ by $56+$ orders of magnitude)
+polynomial-in-$R_0$ threshold} $N_0(\delta, \eta) = O(R_0^{6}\log R_0)$
+($R_0 := 1.001\cdot 4^{1/\eta}/\delta$; e.g.\ $N_0(0.5, 0.5) = 4.65\times 10^{12}$,
+beating $10^{75}$ by $62+$ orders of magnitude)
 such that every non-extremal $P \in \cP_n$ ($n \ge N_0(\delta, \eta)$) having
 at least $\eta(n-1)$ inverse critical points in $\{|w| \ge \delta\}$ satisfies
 $M_n(P) > 1$ strictly. Equivalently, no weak-$\ast$ limit
@@ -231,10 +231,11 @@ non-origin-collapsing polynomials.
 
 \begin{theorem}[Main Theorem~1 --- Effective Asymptotic Dual Smale for Non-Origin-Collapsing Polynomials]
 \label{thm:main1}
-For every $\delta, \eta \in (0, 1]$, set $R_0 := 2.525\cdot 4^{1/\eta}/\delta$
-and let $N_0(\delta, \eta) = O\big(R_0^{8}\log R_0\big)$ be the explicit finite
-integer threshold defined in Theorem~\ref{thm:eff-N0} (for instance,
-$N_0(0.5, 0.5) = 4.39\times 10^{18}$). Then for every degree
+For every $\delta, \eta \in (0, 1]$, set $R_0 := 1.001\cdot 4^{1/\eta}/\delta$
+and let $N_0(\delta, \eta) = O\big(R_0^{6}\log R_0\big)$ be the explicit finite
+integer threshold defined in Theorem~\ref{thm:w9-supercrusher} (for instance,
+$N_0(0.5, 0.5) = 4.65\times 10^{12}$, superseding the baseline $O(R_0^{8}\log R_0)$
+bound of Theorem~\ref{thm:eff-N0}). Then for every degree
 $n \ge N_0(\delta, \eta)$ and every $P \in \cP_n$ whose normalized inverse
 critical points $w_0 = 1, w_1, \dots, w_{n-2} \in \overline{\D} \setminus \{0\}$
 satisfy
@@ -2461,6 +2462,144 @@ genus-1 barriers isolated in Section~\ref{subsec:r3-multiscale}:
 \end{enumerate}
 \end{theorem}
 
+% ----------------------------------------------------------------------------
+\subsection{Cartan-Circle Localization for (R2-final) and Universal Radial-Balance / Capacity--Energy Closures for (R3-final)}
+\label{subsec:w9-finals}
+% ----------------------------------------------------------------------------
+
+Combining our universal 2D ACF bound on $U_0(r_n)$
+(Theorem~\ref{thm:u0-universal}(1)) with a Boutroux--Cartan circle barrier
+closes every $\sigma \neq \delta_0$ regime in Residual~(R2-i) with
+$\liminf K_n / \log n > 0$—even for non-Jensen flat potentials (note that
+$\sigma_{\mathrm{NJ}} := \frac{1}{4}\delta_{1/2} + (1 - \frac{1}{4}P_{1/2}(\theta))\frac{d\theta}{2\pi}$
+has $m_p(\sigma_{\mathrm{NJ}}) = 0$ for all $p \ge 1$ yet
+$U_{\sigma_{\mathrm{NJ}}}(2) = -\infty$, proving that flat potentials need not
+satisfy $U_\sigma \ge 0$!). Meanwhile, two short potential-theoretic identities
+close almost the entire remaining multi-ray and wide-sector part of
+Residual~(R3-final).
+
+\begin{theorem}[Cartan-Circle Closure of All $\sigma \neq \delta_0$ Regimes in (R2-i) with $\liminf K_n/\log n > 0$]
+\label{thm:w9-r2}
+Under Residual~(R2) ($P_n'(z) = A_n(z) B_n(z)$, $\deg A_n = K_n \to \infty$,
+$K_n = o(n)$, $K_n L_n \gg n$, $\sigma_n = \frac{1}{K_n}\sum_{k \in O_n}\delta_{w_k}
+\rightharpoonup \sigma \in \cP(\overline{\D})$), assume $\sigma \neq \delta_0$
+(with arbitrary flat potentials, arbitrary unbounded aspect ratio
+$W_{\max}/W_{\min} \to \infty$, arbitrary $L_n = e^{o(n)}$, and arbitrary
+$\sigma(\{0\}) \in [0, 1)$). If $\liminf_{n \to \infty} K_n / \log n > 0$, then
+there exists $R_0 = R_0(\sigma) < \infty$ such that $\overline{U_0(r_n)}
+\subset D(0, 2 R_0)$ for all large $n$, hence $|\zeta_*| < 2 R_0 = O(1)$ and
+\[
+  M_n(P_n) \ge \frac{n r_n}{|\zeta_*|}
+  \ge \frac{3 n}{40 R_0\,\widetilde\Lambda_n}
+  \gtrsim \frac{n}{K_n} \longrightarrow +\infty.
+\]
+\end{theorem}
+
+\begin{proof}
+Set $\lambda := \liminf K_n / \log n > 0$ and fix $M > 1/\lambda$. Since
+$\sigma \neq \delta_0$, choose $\delta_1 > 0$ with
+$\alpha := \sigma(\{|w| > \delta_1/2\}) > 0$, and then choose
+$R_0 > \frac{8}{\delta_1}\exp(\frac{M + 3}{\alpha})$ so that
+$\sigma(\{\frac{1}{5 R_0} < |w| < \frac{5}{R_0}\}) < \frac{1}{100}$
+(possible since $\sigma(\{0 < |w| \le \varepsilon\}) \to 0$). By Portmanteau,
+for all large $n$:
+(i) the $\ge 0.9\alpha K_n$ factors with $|w_k| > \delta_1/2$ satisfy
+$|1 - w_k z| \ge \frac{3}{8}\delta_1 R_0$ on $|z| \ge R_0$, contributing
+$\ge 0.9(M + 3) K_n$ to $\log|A_n(z)|$;
+(ii) factors with $\frac{4}{R_0} < |w_k| \le \frac{\delta_1}{2}$ satisfy
+$|1 - w_k z| \ge 3 > 1$ on $|z| \ge R_0$;
+(iii) factors with $|w_k| \le \frac{1}{4 R_0}$ (absorbing any atom at $0$)
+satisfy $|1 - w_k z| \ge \frac{1}{2}$ on $|z| \le 2 R_0$, contributing
+$\ge -(\log 2) K_n$;
+(iv) the $m_n \le \frac{1}{50} K_n$ shell factors
+$\frac{1}{4 R_0} < |w_k| \le \frac{4}{R_0}$ satisfy by Boutroux--Cartan
+(with $H := \frac{R_0}{32 e}$, radial projection measure $\le 4 e H = \frac{R_0}{8}
+< \frac{R_0}{2}$) that on some circle $|z| = r_n^{\mathrm{circ}} \in
+[\frac{5}{4} R_0, \frac{7}{4} R_0]$,
+$\prod |1 - w_k z| = \prod |w_k|\,|z - \zeta_k| \ge (\frac{1}{128 e})^{m_n}
+\ge e^{-0.12 K_n}$.
+Since $\log|B_n(z)| = O(n/L_n) = o(K_n)$ on $|z| \le 2 R_0$, summing yields
+$|z P_n'(z)| \ge R_0 e^{(0.9 M + 1.8) K_n} > 4\sqrt{n}$ on
+$|z| = r_n^{\mathrm{circ}}$. By Theorem~\ref{thm:u0-universal}(1) and Koebe~$1/4$
+($r_n \le 4|\zeta_0| = 4$), every $z \in \overline{U_0(r_n)}$ satisfies
+$|z P_n'(z)| \le \sqrt{n}\,r_n \le 4\sqrt{n}$. Hence $\overline{U_0(r_n)}$
+cannot cross $|z| = r_n^{\mathrm{circ}}$, giving $|\zeta_*| < 2 R_0$;
+Theorem~\ref{thm:r3-wave4}(1) ($r_n \ge \frac{3}{20\widetilde\Lambda_n}$,
+$\widetilde\Lambda_n \le K_n(1 + o(1))$) completes the proof.
+\end{proof}
+
+\begin{theorem}[Universal Radial-Balance Identity and Capacity--Energy Obstruction for (R3-final)]
+\label{thm:w9-r3}
+Let $\tilde\nu \in \cP(\overline{\D})$ satisfy $\tilde\nu(\{0\}) = 0$,
+$0 \in E := \supp(\tilde\nu)$, and $I(\tilde\nu) := \int_E \log\frac{1}{|\zeta|}\,
+d\tilde\nu(\zeta) > 0$, with tip potential
+$W_{\tilde\nu}(u) := \int_E \log\frac{|u - \zeta|}{|\zeta|}\,d\tilde\nu(\zeta)$.
+\begin{enumerate}
+  \item \textbf{(1-Line Radial-Balance Identity)} At any outer tip
+    $u_* = e^{i\theta_*} \in E \cap \partial\D$, with
+    $\mathcal{B}(\tilde\nu) := \int_E \log\frac{1 - |\zeta|}{|\zeta|}\,d\tilde\nu$,
+    \[
+      W_{\tilde\nu}(e^{i\theta_*}) = \mathcal{B}(\tilde\nu)
+      + \frac{1}{2}\int_E \log\!\left(1 + \frac{4|\zeta|\sin^2\frac{\arg\zeta - \theta_*}{2}}{(1 - |\zeta|)^2}\right) d\tilde\nu(\zeta)
+      \ge \mathcal{B}(\tilde\nu),
+    \]
+    strictly unless $E \subset [0, e^{i\theta_*}]$. Hence every non-single-ray
+    measure with $\mathcal{B}(\tilde\nu) \ge 0$ (all uniform, arcsine, and
+    power-law $\beta \in (-1, 0]$ two-ray, multi-ray, and wide-sector clouds)
+    explodes exponentially: $M_n \ge \exp((W_{\tilde\nu}(e^{i\theta_*}) - o(1)) n)$.
+    For uniform rays, the angular integral has exact closed form
+    $W_0(\alpha) = (1 - \cos\alpha)\log(2\sin\frac{|\alpha|}{2})
+    + \frac{\pi - |\alpha|}{2}\sin|\alpha| > 0$ ($\alpha \in (0, \pi]$).
+  \item \textbf{(4-Line Universal Capacity--Energy Obstruction \& V-Shape Entropy Formula)}
+    With equilibrium measure $\omega_E$ of $E$,
+    \[
+      \sup_{u \in E} W_{\tilde\nu}(u)
+      \ge \int_E W_{\tilde\nu}(u)\,d\omega_E(u)
+      \ge I(\tilde\nu) + \log\operatorname{cap}(E),
+    \]
+    closing every $\tilde\nu$ with $I(\tilde\nu) > \log\frac{1}{\operatorname{cap}(E)}$
+    (and every full-capacity support $\operatorname{cap}(E) = 1$, e.g.\ $\partial\D \subset E$),
+    with uniqueness rigidity $\tilde\nu = \omega_E$ at equality on regular
+    empty-interior $E$ with connected complement. For the V-shape
+    $E_\theta := [0, e^{i\theta}] \cup [0, e^{-i\theta}]$ ($\theta \in (0, \pi)$),
+    $\log\frac{1}{\operatorname{cap}(E_\theta)} = \log 4 - H_{\mathrm{bin}}(\theta/\pi)
+    < \log 4$, where $H_{\mathrm{bin}}(a) := -a\log a - (1 - a)\log(1 - a)$.
+    Moreover, asymmetric opposite-ray equilibrium clouds
+    $p\,\omega_{[0,1]}^* + (1-p)\,\omega_{[-1,0]}^*$ satisfy
+    $\max(W(1), W(-1)) = |2p - 1|\log 2 > 0$ for all $p \neq \frac{1}{2}$.
+  \item \textbf{(Complete $k$-Star Power-Law Closure — All $k \ge 2$, All $\beta > -1$)}
+    On the symmetric $k$-star $E_k = \bigcup_{j=0}^{k-1}[0, e^{2\pi i j/k}]$
+    with radial density $(\beta + 1) r^\beta\,dr$ ($\beta > -1$,
+    $x := \frac{\beta + 1}{k}$), $W_{\tilde\nu}(1) = \frac{1 - x H_x}{k x} > 0$
+    for all $\beta \in (-1, k - 1)$ (exponential explosion), overlapping with
+    Theorem~\ref{thm:r3-wave4}(1) ($\beta \ge 1$) to close \emph{100\%} of
+    $\beta \in (-1, \infty)$ for every $k \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Substitute $|e^{i\theta_*} - r e^{i\theta}|^2 = (1 - r)^2
++ 4 r \sin^2\frac{\theta - \theta_*}{2}$ into $\log\frac{|e^{i\theta_*} - \zeta|}{|\zeta|}$
+and integrate; integration by parts gives $W_0(\alpha)$ with
+$W_0'(\alpha) = \int_0^1 \frac{r\sin\alpha}{1 - 2r\cos\alpha + r^2}\,dr > 0$ on $(0, \pi)$.
+(2) On $\Omega_\infty$ (the unbounded component of $\C \setminus E$),
+$p_{\omega_E}(\zeta) := \int_E \log|\zeta - u|\,d\omega_E(u) = \log\operatorname{cap}(E)
++ g_{\Omega_\infty}(\zeta, \infty) \ge \log\operatorname{cap}(E)$, extending to all of
+$\C$ by upper semicontinuity and the Minimum Principle on bounded components.
+Tonelli gives $\int_E U_{\tilde\nu}\,d\omega_E = \int_E p_{\omega_E}\,d\tilde\nu
+\ge \log\operatorname{cap}(E)$; adding $I(\tilde\nu) = -U_{\tilde\nu}(0)$ proves the
+inequality (and equality on regular $E$ forces $U_{\tilde\nu} \equiv p_{\omega_E}$ on
+$\Omega_\infty$, hence $\tilde\nu = \omega_E$). For $E_\theta$, the exterior
+conformal map $f(w) := (w - 1)^{2a}(w + 1)^{2(1-a)}/w$ ($a := \theta/\pi$) satisfies
+$f(w) \sim w$ at $\infty$ and maps $\{|w| = 1\}$ onto $4 a^a(1-a)^{1-a} E_\theta$,
+giving $\operatorname{cap}(E_\theta) = \frac{1}{4} a^{-a}(1-a)^{-(1-a)}$.
+(3) Using $\prod_{j=0}^{k-1}|1 - r e^{2\pi i j/k}| = 1 - r^k$ and $u = r^k$ gives
+$W_{\tilde\nu}(1) = \frac{1}{k}\int_0^1 x u^{x-1}\log\frac{1 - u}{u}\,du
+= \frac{1 - x H_x}{k x} > 0$ for $x \in (0, 1)$ (as $H_x < 1$ on $(0, 1)$),
+covering $\beta \in (-1, k - 1)$, while $\beta \ge 1$ gives
+$\widetilde\Lambda_n = O(\sqrt{n\log n})$ (Theorem~\ref{thm:r3-wave4}(1)).
+\end{proof}
+
 % ============================================================================
 \section{Effective Main Theorem~1: Quantitative USGC, Quantitative
 Conjecture~(P1), Cauchy--Crofton Path Length, and Decoupled $W_2$-Scaling Lock~2}
@@ -2468,13 +2607,16 @@ Conjecture~(P1), Cauchy--Crofton Path Length, and Decoupled $W_2$-Scaling Lock~2
 % ============================================================================
 
 We now prove Main Theorem~\ref{thm:main1} in a \emph{100\% compactness-free,
-Dini-free, fully explicit} form with threshold
-$N_0(\delta, \eta) = O\big(R_0^{8}\log R_0\big)$
-($R_0 := 2.525\cdot 4^{1/\eta}/\delta$), achieving
-$N_0(0.5, 0.5) = 4.39\times 10^{18}$ ($10^{18.64}$) — beating $10^{75}$ by
-$56+$ orders of magnitude. Applying Quantitative Conjecture~(P1) \emph{directly
-to the finite-$n$ empirical measure $\mu_n$} replaces compactness by six
-self-contained quantitative theorems.
+Dini-free, fully explicit} form. First we present the baseline
+$O\big(R_0^{8}\log R_0\big)$ architecture
+($R_0 := 2.525\cdot 4^{1/\eta}/\delta$, $N_0(0.5, 0.5) = 4.39\times 10^{18}$),
+and then in Subsection~\ref{subsec:w9-supercrusher} we shatter the exponent by
+two full powers of $R_0$ to $\mathbf{O\big(R_0^{6}\log R_0\big)}$ with
+$R_0 := 1.001\cdot 4^{1/\eta}/\delta$, achieving
+$\mathbf{N_0(0.5, 0.5) = 4.65\times 10^{12}}$ ($10^{12.67}$) — beating
+$10^{75}$ by $62+$ orders of magnitude. Applying Quantitative Conjecture~(P1)
+\emph{directly to the finite-$n$ empirical measure $\mu_n$} replaces compactness
+by six self-contained quantitative theorems.
 
 \begin{theorem}[Sharp Universal Lower Bound $b > \frac{1}{2 R_1}$]
 \label{thm:eff-b-lb}
@@ -2802,6 +2944,197 @@ $(0.10, 0.25)$ & $6464.00$ & $3.28\times 10^7$ & $2.26\times 10^{26}$ &
 \end{tabular}
 \end{table}
 
+% ----------------------------------------------------------------------------
+\subsection{Super-Crushed $O(R_0^{6}\log R_0)$ Effective Threshold:
+$N_0(0.50, 0.50) = 4.65\times 10^{12}$}
+\label{subsec:w9-supercrusher}
+% ----------------------------------------------------------------------------
+
+Replacing Noshiro--Warschawski in Lock~3 by Exact-Exponential Rouch\'e
+comparison, upgrading Mass-Term 2D ACF to a \emph{scale-invariant zero-log}
+Parseval formulation, coupling $\re(m_2)$ harmonically to $\Gamma_0$ to unlock
+$\Gamma_0$-adaptive linear exterior containment ($R_{1,\mathrm{s}} = 6 R + 9$),
+and upgrading Step~1 and Lock~2 simultaneously drops the asymptotic exponent of
+Main Theorem~\ref{thm:main1} by two full powers of $R_0$—and slashes
+$N_0(0.50, 0.50)$ by nearly six orders of magnitude ($9.44\times 10^5\times$)
+from $4.39\times 10^{18}$ to $\mathbf{4.65\times 10^{12}}$!
+
+\begin{theorem}[Super-Crushed $O(R_0^{6}\log R_0)$ Unconditional Effective Main Theorem~1]
+\label{thm:w9-supercrusher}
+For every $\delta, \eta \in (0, 1]$, define the sharpened Lock-3 radius
+$R_0(\delta, \eta) := \frac{1.001\cdot 4^{1/\eta}}{\delta}$ (e.g.\
+$R_0(0.50, 0.50) = 32.03$).
+\begin{enumerate}
+  \item \textbf{(Exact-Exponential Rouch\'e Lock~3)} With $s := 0.9995$,
+    $\varepsilon_1 := 0.0004$, $M_s := \log\frac{1}{1-s} = \log(2000)$, and
+    $N_{\mathrm{Lock\,3}}'' := \max\!\big(\lceil 7.5\times 10^4 R_0^2\rceil + 1000,\;
+    \lceil \frac{\log 4}{\eta\log(1.0000991)}\rceil + 2,\; 20\big)$, every
+    $P \in \cP_n$ ($n \ge N_{\mathrm{Lock\,3}}''$) with $|m_1^{(n)}| \le 1/R_0$
+    satisfies $(n - 1) r_n \ge 0.9991 R_0$ and hence $M_n(P) > 1$ strictly.
+  \item \textbf{(Scale-Invariant Zero-Log Parseval 2D ACF / Quantitative USGC)}
+    For every $R_1 \ge 2.35$, compact $S \subset \{1 \le |w| \le R_1\}$,
+    $\lambda \in \cP(S)$ with $\supp(\lambda) = S$, and $b > \frac{1}{2 R_1}$
+    with $f(u) := V_\lambda(u) - V_\lambda(0) + b(\re(u) - 1) \ge 0$ on $S$,
+    set $C_{\mathrm{SP}} := 2\log 2 - 1$, $\tau_{\mathrm{th}} := 10^{-3}$,
+    $\varepsilon_s := 2\tau_{\mathrm{th}}(1 + \tau_{\mathrm{th}} + \tau_{\mathrm{th}}\log\frac{1}{\tau_{\mathrm{th}}})$,
+    $\varepsilon_h(R_1) := 4\tau_{\mathrm{th}}/R_1$, and
+    $M_{\mathrm{hi}}(R_1) := \frac{1}{2}\big(1 + \varepsilon_s + \sqrt{(1+\varepsilon_s)^2 - (1-\varepsilon_h(R_1))}\big)$.
+    With 16-interval partition edges $[1, 1.15, 1.35, 1.6, 1.9, 2.3, 2.8, 3.5,
+    4.4, 5.6, 7.2, 9.5, 13, 18, 26, 40, 70]$ and $C_{a,b} := 4(3 + 2\log(b/2))$,
+    define the \emph{zero-log} strictly decreasing bounds
+    \begin{align*}
+      J_{\mathrm{univ}}''(R_1) &:= \frac{1 - \frac{0.5}{7.45 R_1}}{R_1^2}\!\left[
+      \sum_{j=1}^{16}\frac{2}{C_{a_j,b_j}}\log\frac{b_j^2(a_j^2 + C_{a_j,b_j})}{a_j^2(b_j^2 + C_{a_j,b_j})}
+      + \frac{2}{1.0083\cdot 70^2}\right],\\
+      J_{\mathrm{hi}}''(R_1) &:= \frac{2 - \tau_{\mathrm{th}}/R_1}{M_{\mathrm{hi}}(R_1)\,R_1^2},
+    \end{align*}
+    $m_f^{\mathrm{all},''}(R_1) := \frac{C_{\mathrm{SP}}}{4}(1 - \frac{R_1 J_{\mathrm{univ}}''}{4})J_{\mathrm{univ}}'' \sim \frac{0.04233}{R_1^2}$,
+    and $m_f^{\mathrm{hi},''}(R_1) := \frac{C_{\mathrm{SP}}}{4}(1 - \frac{\tau_{\mathrm{th}} R_1 J_{\mathrm{hi}}''}{8})J_{\mathrm{hi}}'' \sim \frac{0.36253}{R_1^2}$.
+    Then $\min_{\partial\D}(-f) \ge m_f^{\mathrm{all},''}(R_1)$ for all
+    $b > \frac{1}{2 R_1}$, and $\min_{\partial\D}(-f) \ge m_f^{\mathrm{hi},''}(R_1)$
+    whenever $b \ge 1000/R_1$.
+  \item \textbf{(Harmonic-$m_2$ Coupling, $\Gamma_0$-Adaptive Linear Containment, \& Coupled Quantitative P1)}
+    For any $\mu_{\mathrm{orig}} \in \cP(\overline{\D})$ with $m_1 > 0$,
+    $R := 1/m_1$, $V = R^2\Var(\mu_{\mathrm{orig}}) > 0.15$ ($R > 1.07$), and
+    $M_{2+} := \max(1, R^2\re(m_2(\mu_{\mathrm{orig}})))$, we have
+    $\int_{\C} x_w^2\,d\hat\mu \le 1 + 2 R \Gamma_0$ (hence
+    $M_{2+} \le 1 + 2 R \Gamma_0 \le 1 + 2 R(\Delta + \Gamma)$), and whenever
+    $\Gamma_0 \le 0.10$, the exterior set $\{|w| \ge R_{1,\mathrm{s}}(R)\} \cap
+    \{h_{\hat\mu} < -c\}$ connects to $w_0 := R^2$ already at the
+    \emph{linear} radius $R_{1,\mathrm{s}}(R) := \min(6 R + 9, R_{1,\mathrm{l}}(R))$
+    ($R_{1,\mathrm{l}}(R) := \frac{100}{89} R^2 + R$). Setting
+    $\gamma_0(R) := (73 R^2 + 106 R + 1850)^{-1}$,
+    \begin{align*}
+      \widetilde\Delta_*(R) &:= \min\!\left(
+        \frac{0.85\,m_f^{\mathrm{hi},''}(R_{1,\mathrm{s}})}{(0.002 + \log(1+R_{1,\mathrm{s}}))(\frac{1.004}{\gamma_0}+2R)},\;
+        \frac{0.05\,m_f^{\mathrm{all},''}(R_{1,\mathrm{s}})}{\frac{1000}{R_{1,\mathrm{s}}}(1+0.2R)},\right.\\
+      &\qquad\qquad\left.
+        \frac{0.50\,m_f^{\mathrm{hi},''}(R_{1,\mathrm{l}})}{(0.002 + \log(1+R_{1,\mathrm{l}}))(10.04+2R)},\;
+        \frac{0.03\,m_f^{\mathrm{all},''}(R_{1,\mathrm{l}})}{\frac{1000}{R_{1,\mathrm{l}}} R^2}\right)
+      = \Omega\!\left(\frac{1}{R^5\log R}\right),\\
+      m_f^{\mathrm{eff}}(R) &:= \min\!\Big(
+        0.15\,m_f^{\mathrm{hi},''}(R_{1,\mathrm{s}}),\;
+        0.95\,m_f^{\mathrm{all},''}(R_{1,\mathrm{s}}),\;
+        0.50\,m_f^{\mathrm{hi},''}(R_{1,\mathrm{l}}),\;
+        0.97\,m_f^{\mathrm{all},''}(R_{1,\mathrm{l}})\Big),\\
+      c_*''(R) &:= \frac{\frac{1}{2 R^2}\,m_f^{\mathrm{eff}}(R)}{\log 2 + m_f^{\mathrm{eff}}(R) + \frac{2.38}{R^2}}
+      = \Omega\!\left(\frac{1}{R^6}\right),
+    \end{align*}
+    there exists $w_* \in \supp(\mu_{\mathrm{orig}})$ with
+    $|w_*|/m_1 - 1 \ge M_{2+}\,\widetilde\Delta_*(R)$ whose reciprocal
+    $z_* = 1/w_*$ connects to $z_0 = 1/R$ inside
+    $\{z \in D(0, 2R) : U_{\mu_{\mathrm{orig}}}(z) < -c_*''(R)\}$.
+  \item \textbf{(2nd-Order Step~1, $O(R^4)$ Lock~2, \& $O(R_0^6\log R_0)$ Effective Main Theorem~1)}
+    Lock~2 ($V \le 0.15$) closes for all $n \ge N_{\mathrm{Lock\,2}}''(R) :=
+    \lceil 200 R^4\rceil + 35000$, and Lock~1 ($V > 0.15$) closes whenever
+    \begin{align*}
+      \frac{1}{n-1} &\le 0.90\,\widetilde\Delta_*,
+      &\frac{3.08 R^4 + 2.07 R^3}{(n-1)^2} &\le 0.04\,\widetilde\Delta_*,\\
+      3.05\,e^{-\frac{n-1}{200 R^2}} &\le 0.02\,\widetilde\Delta_*,
+      &6.5 R n^2 e^{-0.999 c_*''(n-1)} &\le 0.02\,\widetilde\Delta_*
+    \end{align*}
+    (the $M_{2+}$ factor cancels identically!). Assembling the three regimes
+    yields $N_0''(\delta, \eta) = O\big(R_0^{6}\log R_0\big)$ with
+    $\mathbf{N_0''(0.50, 0.50) = 4.65\times 10^{12}}$ (Table~\ref{tab:effective-N0-w9}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Rotate so $m_1^{(n)} \ge 0$, set $m_0 := 1/R_0$, $\mu_0 := m_1^{(n)}/m_0 \in [0, 1]$,
+and $G(w) := m_0(n - 1) P(\frac{w}{m_0(n-1)})$, so $G'(w) = e^{-\mu_0 w} e^{\Psi(w)}$
+with $|\Psi(w)| \le \frac{R_0^2 M_s^2}{2(n-1)(1 - R_0 M_s/(n-1))} < 0.000390$ on
+$|w| \le M_s$. Let $G_0(w) := (1 - e^{-\mu_0 w})/\mu_0$ ($G_0(w) := w$ for
+$\mu_0 = 0$) and $U_s(\mu_0) := \{-\frac{1}{\mu_0}\log(1 - \mu_0\zeta) : |\zeta| < s\}$.
+Every $u \in \overline{U_s(\mu_0)}$ satisfies $|u| = |\sum_{m\ge 1}\frac{\mu_0^{m-1}\zeta^m}{m}|
+\le M_s$, and integrating along $\gamma_\phi(t) := -\frac{1}{\mu_0}\log(1 - t\mu_0 s e^{i\phi})$
+uses the exact path identity $e^{-\mu_0\gamma_\phi(t)}\gamma_\phi'(t) \equiv s e^{i\phi}$
+to give $|G(w_\phi) - G_0(w_\phi)| \le s(e^{0.000390} - 1) < 0.000391 < \varepsilon_1$
+on $\partial U_s(\mu_0)$. Rouch\'e yields $(n - 1) r_n \ge (s - \varepsilon_1) R_0
+= 0.9991 R_0$, whence $\delta n r_n > 4^{n/K}$ and $M_n(P) > 1$ by Main
+Theorem~\ref{thm:main4}.
+
+(2) For $r > R_1$, Parseval's identity on the Fourier series of
+$h(r e^{i\theta}) = t(\log r - V_\lambda(0)) + \re((r - \frac{t\overline{m_1}}{r})e^{i\theta}
+- t\sum_{k\ge 2}\frac{\overline{m_k}}{k r^k}e^{i k\theta})$ kills the $k = 1$
+cross term identically and gives
+$I_1(r) + I_2(r) + 2\pi t(1 - \delta_0) \le \pi r^2 + 2\pi t^2(\log r - V_\lambda(0))$.
+Since $h \ge 1 > 0$ on $S = \supp(\lambda)$, $h$ is \emph{harmonic} on the
+nonempty open set $\{h < 0\} \cap D(0, r_0)$ ($r_0 := R_1 + t$), so the Minimum
+Principle forces $\min_{\partial D(0, r_0)} h < 0$; since $|z - w| \ge t$ on
+$\partial D(0, r_0)$, this yields the log-free bound
+$t(\log t - V_\lambda(0)) < R_1 + t$ and hence
+$t(\log r - V_\lambda(0)) < R_1(1 + \tau + \tau\log\frac{s}{\tau})$ ($r = s R_1$,
+$\tau = t/R_1$). Writing $\ell_2(r) = 2\pi\theta$ and $u = \frac{1-\theta}{\theta}$
+gives the exact AM--GM elimination
+$r\frac{d}{dr}\log\Phi_\varepsilon(r) \ge \frac{(2\theta-1)^2}{\theta(1-\theta)} + \frac{x}{\theta}
+= (1 + x)u + \frac{1}{u} + x - 2 \ge 2\sqrt{1+x} + x - 2 \ge (2 - \frac{x}{4})x$
+($x := 2\pi t(1 - \delta_0)/I_2(r) \in (0, 8]$, strictly increasing in $x$).
+Integrating over the 16-interval partition yields $J_{\mathrm{univ}}''(R_1)$; in
+the high-$b$ regime ($\tau \le 10^{-3}$), the quadratic ACF contradiction
+$I_2 + \frac{\pi^2(1-\varepsilon_h)r^4}{4 I_2} \le \pi(1+\varepsilon_s)r^2$
+forces $I_2(r) \le \pi M_{\mathrm{hi}}(R_1) r^2$ for all $r > R_1$, yielding
+$J_{\mathrm{hi}}''(R_1)$.
+
+(3) On $[-R, R]$, $x^2 - 1 \le (R + 1)(x - 1)_+ + (R - 1)(1 - x)_+$;
+integrating against $\hat\mu$ (using $\int (x - 1)_+\,d\hat\mu = \int(1-x)_+\,d\hat\mu = \Gamma_0$)
+yields $\int x_w^2\,d\hat\mu \le 1 + 2 R \Gamma_0$, and harmonicity of
+$\re(w^2) = x^2 - y^2$ gives $R^2\re(m_2(\mu_{\mathrm{orig}})) = \int (x^2 - y^2)\,d\hat\mu
+\le \int x^2\,d\hat\mu \le 1 + 2 R \Gamma_0$. When $\Gamma_0 \le 0.10$ and
+$R_{1,\mathrm{s}} = 6 R + 9 < R_{1,\mathrm{l}}$ ($\rho := 1/R_{1,\mathrm{s}}$),
+either $S_2 := \int |w|^2\,d\hat\mu \le \frac{2}{3\rho}$ (giving $|\nabla E| \le 0.80 < \frac{2}{\sqrt{5}}$
+so the cap-descent proof applies on $\overline{D(0, \rho)}$) or $S_2 > \frac{2}{3\rho}$:
+then $f_y(x) := U_{\hat\mu}(x + i y)$ has $f_y'(x) < 0$ on $x \le 0$ and
+$f_y'(x) \ge 0 \implies f_y''(x) > 0$, making $f_y$ strictly unimodal with
+continuous minimizer $x_*(y)$, while the cross-term-free identity
+$(1 - x_w x_0 + y_w y)^2 + (x_w y + y_w x_0)^2 \equiv (1 + y_w y)^2 - 2 x_w x_0 + |w|^2 x_0^2 + x_w^2 y^2$
+bounds the ridge $U_{\hat\mu}(x_*(y) + i y) < -c$ for all $y \in [-\rho, \rho]$
+(connecting to $z_0 = 1/R^2$). Running Cases~0/A/B/C with $w_0 = R^2$
+($h_{\hat\mu}(w_0) \le -\frac{1}{2 R^2}$, $H_1(w_0) \ge -\frac{2.38\alpha}{R^2}$)
+and bounding $b_* M_{2+}$ in all four $(\Gamma_0 \gtrless 0.10, b_* \gtrless 1000/R_1)$
+subcases proves the claim. (Note: for general complex measures with large
+$\Gamma_0$, the tilted 2-point measure $\frac{1}{2}\delta_{(e^{i(\pi/4-\alpha)}+\varepsilon)/C}
++ \frac{1}{2}\delta_{(-e^{i(\pi/4-\alpha)}+\varepsilon)/C}$ has a disconnected
+negative component reaching $|w_{\mathrm{disc}}| = (1 - O(\sqrt{\alpha})) R^2$,
+showing $R_1 = (1 - o(1)) R^2$ is globally sharp at large $\Gamma_0$.)
+
+(4) Splitting $[0, 1/R]$ at $z_1 := \frac{1}{100 R}$ and keeping the second-order
+term $a(u) := -\frac{n-1}{2} m_2 u^2$ gives main term $|1 - \frac{m_2 R^2}{n-1}|
+\ge 1 - \frac{M_{2+}}{n-1}$ (cancelling $M_{2+}$ against $\Delta \ge M_{2+}\widetilde\Delta_*$!)
+and remainder $\le \frac{3.08 R^4 + 2.07 R^3}{(n-1)^2} + 3.05 e^{-(n-1)/(200 R^2)}$,
+while Sard's theorem at $M \in (e^{-c_*''(n-1)}, e^{-0.999 c_*''(n-1)})$ gives
+$L(\gamma) < 6.5 R n$. For Lock~2 ($V \le 0.15$), Branch~1a ($R \le 1.05$) closes
+for $n \ge 35000$ via Theorem~\ref{thm:w2-stability}, Branch~1b ($R > 1.05$) with
+fixed $t_0 = \frac{1}{4}$ has Weierstrass error $< 2.96 R^4 \frac{n}{(n-1)^2} \le 0.02$,
+and Branch~2 scales as $O(R^4)$, closing all $n \ge \lceil 200 R^4\rceil + 35000$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Super-crushed $O(R_0^{6}\log R_0)$ unconditional thresholds
+$N_0''(\delta, \eta)$ from Theorem~\ref{thm:w9-supercrusher} (verified by
+\texttt{scripts/verify\_wave9\_supercrusher.py}).}
+\label{tab:effective-N0-w9}
+\small
+\begin{tabular}{@{}c r r r r r c@{}}
+\toprule
+$(\delta, \eta)$ & $R_0 = 1/m_0$ & $N_{\mathrm{Lock\,3}}''$ & $N_{\mathrm{Lock\,2}}''$ &
+  $N_{\mathrm{Lock\,1}}^{\mathrm{alg}}$ & $N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$ &
+  $N_0''(\delta, \eta)$ \\
+\midrule
+$(0.50, 0.50)$ & $32.03$ & $7.70\times 10^7$ & $2.11\times 10^8$ &
+  $1.06\times 10^{12}$ & $4.65\times 10^{12}$ & $\mathbf{10^{12.67}}$ \\
+$(0.25, 0.50)$ & $64.06$ & $3.08\times 10^8$ & $3.37\times 10^9$ &
+  $1.68\times 10^{13}$ & $3.25\times 10^{14}$ & $\mathbf{10^{14.51}}$ \\
+$(0.50, 0.25)$ & $512.51$ & $1.97\times 10^{10}$ & $1.38\times 10^{13}$ &
+  $6.79\times 10^{16}$ & $1.11\times 10^{20}$ & $\mathbf{10^{20.05}}$ \\
+$(0.10, 0.50)$ & $160.16$ & $1.92\times 10^9$ & $1.32\times 10^{11}$ &
+  $6.50\times 10^{14}$ & $9.04\times 10^{16}$ & $\mathbf{10^{16.96}}$ \\
+$(0.10, 0.25)$ & $2562.56$ & $4.93\times 10^{11}$ & $8.62\times 10^{15}$ &
+  $4.24\times 10^{19}$ & $2.08\times 10^{24}$ & $\mathbf{10^{24.32}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 % ============================================================================
 \section{Assembly of Main Theorem~\ref{thm:main1}, Numerical Verification,
 and Outlook}
@@ -2937,6 +3270,12 @@ Script & Target & Scope \& Precision & Result \\
   80-digit RG Cascade $M = 1..5$ ($n = 91..374{,}495$, reaching $0.1059 < 2/5$),
   pinched-wedge records ($n = 80 \implies 0.4195$; $n = 50{,}022 \implies 0.3158$),
   and $|z P'/P| \le \sqrt{n}$ on $U_0(r_n)$ across 219 polynomials ($0$ violations). & \textbf{PASS} \\
+\texttt{verify\_wave9\_supercrusher.py} & Thms.~\ref{thm:w9-r2}--\ref{thm:w9-supercrusher} &
+  50--60-digit \texttt{mpmath}, 9 suites: Exact-Exponential Rouch\'e Lock~3
+  ($c_0 = 1.001$), Zero-Log Parseval 2D ACF, tilted-$m_2$ barrier
+  ($|w_{\mathrm{disc}}|/R^2 = 0.9449$) \& linear $R_{1,\mathrm{s}} = 6R+9$,
+  $O(R^4)$ Lock~2, $N_0''(0.5, 0.5) = 4.65\times 10^{12}$, Cartan-circle R2-i,
+  and V-shape Shannon capacity / $k$-star R3 closures. & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -2944,23 +3283,31 @@ Script & Target & Scope \& Precision & Result \\
 \subsection{Remaining Micro-Obstructions Inside $\mu = \delta_0$ and Pure-Kernel Lean~4.36.0 Formalization}
 
 Sections~\ref{sec:lock3}--\ref{sec:effective} establish the \emph{fully
-effective} Main Theorem~\ref{thm:main1} ($N_0(\delta, \eta) = O(R_0^{8}\log R_0)$,
-$N_0(0.5, 0.5) = 4.39\times 10^{18}$) and reduce the complete unconditional
-asymptotic Dual Smale Mean Value Conjecture ($n \ge N_0$) to two narrow
-$360^\circ$ micro-obstructions inside $\mu_n \rightharpoonup \delta_0$:
+effective} Main Theorem~\ref{thm:main1} ($N_0''(\delta, \eta) = O(R_0^{6}\log R_0)$,
+$N_0''(0.5, 0.5) = 4.65\times 10^{12}$) and reduce the complete unconditional
+asymptotic Dual Smale Mean Value Conjecture ($n \ge N_0$) to two ultra-narrow
+$360^\circ$ micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 \begin{enumerate}
-  \item \textbf{(R2-final) Full-$360^\circ$ unbounded-aspect-ratio exact flat potentials}:
+  \item \textbf{(R2-final) Ultra-slow $K_n = o(\log n)$ / non-half-plane flat ACF-Q}:
     Theorem~\ref{thm:wave7-delta0} closes the full open half-plane
     $|\arg w_k| \le \frac{\pi}{2} - \eta_0$ (arbitrary aspect ratio) and
-    $\ell^1$-renormalized $\sigma = \delta_0$ regimes, leaving general $360^\circ$
-    unbounded-aspect-ratio flat potentials ($\sigma \neq \delta_0$) and
-    $360^\circ$ opposing-drift $\sigma = \delta_0$ with $\alpha_\tau \neq 0$.
-  \item \textbf{(R3-final) Full-$360^\circ$ non-UI opposing-drift \& opposing-quadrupole clouds}:
-    Theorem~\ref{thm:wave7-delta0} doubles the closed sector cone to
-    $|\arg\tilde\zeta_k| \le \frac{\pi}{2} - \eta_0$, resolves all-$360^\circ$
-    UI opposing-drift clouds, and closes finite-$K$ order-2 Gaussian and
-    non-flat genus-1 regimes, leaving general $360^\circ$ non-UI opposing-drift
-    and opposing-quadrupole ($|m_2| < |c_2|$) origin-touching clouds.
+    $\ell^1$-renormalized $\sigma = \delta_0$ regimes, and
+    Theorem~\ref{thm:w9-r2} unconditionally closes \emph{all} $\sigma \neq \delta_0$
+    regimes in (R2-i) whenever $\liminf K_n / \log n > 0$ (arbitrary flat
+    potentials, arbitrary aspect ratio $W_{\max}/W_{\min} \to \infty$), leaving
+    only the ultra-thin sliver ($K_n = o(\log n)$ with $L_n \gtrsim n/\log n$
+    and $\sigma \neq \delta_0$) plus $360^\circ$ unbounded-aspect-ratio flat
+    potentials with $\sigma = \delta_0$ (and opposing-drift $\sigma = \delta_0$).
+  \item \textbf{(R3-final) Low-capacity outer-heavy equilibrium-like clouds}:
+    Theorems~\ref{thm:wave7-delta0} and~\ref{thm:w9-r3} close the full open
+    half-plane $|\arg\tilde\zeta_k| \le \frac{\pi}{2} - \eta_0$, all-$360^\circ$
+    UI opposing-drift clouds, order-2 Gaussian and non-flat genus-1 regimes,
+    every non-single-ray cloud with $\mathcal{B}(\tilde\nu) \ge 0$, every
+    $I(\tilde\nu) > \log(1/\operatorname{cap}(E))$, every full-capacity support,
+    and 100\% of symmetric $k$-star power-law clouds ($k \ge 2$, all $\beta > -1$),
+    leaving only low-capacity outer-heavy ($\mathcal{B} < 0$,
+    $I \le \log(1/\operatorname{cap}(E))$) equilibrium-like clouds plus non-UI
+    opposing-drift / opposing-quadrupole micro-slivers.
 \end{enumerate}
 
 \paragraph{Pure-kernel Lean~4.36.0 formalization.}
