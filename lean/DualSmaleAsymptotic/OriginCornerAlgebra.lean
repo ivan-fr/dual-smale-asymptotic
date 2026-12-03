@@ -59,26 +59,23 @@ theorem small_l1_integral_exact {L : ℝ} (hL : 0 < L) :
   have hderiv : ∀ t : ℝ, HasDerivAt F ((1 - t) * (Real.exp (t * L) - 1)) t := by
     intro t
     have hlin : HasDerivAt (fun s : ℝ => (1 - s) / L + 1 / L ^ 2) (-1 / L) t := by
-      have h1 : HasDerivAt (fun s : ℝ => (1 - s) / L) (-1 / L) t := by
-        convert ((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)).div_const L using 1
-        ring
-      convert h1.add (hasDerivAt_const t (1 / L ^ 2)) using 1
-      ring
-    have hexp : HasDerivAt (fun s : ℝ => Real.exp (s * L)) (Real.exp (t * L) * L) t := by
-      convert ((hasDerivAt_id t).mul_const L).exp using 1; ring
+      have h1 : HasDerivAt (fun s : ℝ => (1 - s) / L) (-1 / L) t :=
+        (((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id' t)).div_const L).congr_deriv (by ring)
+      exact (h1.add (hasDerivAt_const t (1 / L ^ 2))).congr_deriv (by ring)
+    have hexp : HasDerivAt (fun s : ℝ => Real.exp (s * L)) (Real.exp (t * L) * L) t :=
+      (((hasDerivAt_id' t).mul_const L).exp).congr_deriv (by ring)
     have hpart1 : HasDerivAt
         (fun s : ℝ => ((1 - s) / L + 1 / L ^ 2) * Real.exp (s * L))
         ((1 - t) * Real.exp (t * L)) t := by
-      convert hlin.mul hexp using 1
+      refine (hlin.mul hexp).congr_deriv ?_
       field_simp [hL_ne]
       ring
     have hpart2 : HasDerivAt (fun s : ℝ => s - s ^ 2 / 2) (1 - t) t := by
       have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
-        convert ((hasDerivAt_id t).pow 2).div_const (2 : ℝ) using 1
+        refine (((hasDerivAt_id' t).pow 2).div_const (2 : ℝ)).congr_deriv ?_
         simp; ring
-      exact (hasDerivAt_id t).sub hsq
-    convert hpart1.sub hpart2 using 1
-    ring
+      exact (hasDerivAt_id' t).sub hsq
+    exact (hpart1.sub hpart2).congr_deriv (by ring)
   have hcont : Continuous (fun t : ℝ => (1 - t) * (Real.exp (t * L) - 1)) := by fun_prop
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hderiv t)
     (hcont.intervalIntegrable 0 1)
@@ -121,9 +118,10 @@ theorem oneOutlierF_eq_geom_sum {n : ℕ} (hn : 2 ≤ n) {u : ℂ} (hu1 : u ≠ 
   have hnum : (1 - u) * ((m : ℂ) - u * ∑ k ∈ Finset.range m, u ^ k) =
       ((m : ℂ) + 1) * (1 - u) - 1 + u * u ^ m := by
     linear_combination -u * hgeom
-  rw [hcast]
+  simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
+  rw [← hnum]
   field_simp [hm_ne, h1u_ne]
-  linear_combination -hnum
+  any_goals ring
 
 /-- **Exact 1-Outlier Fejér Boundary Identity** on `∂B(1/2, 1/2) \ {0, 1}` (all `n ≥ 3`):
     For every `u : ℂ` with `‖u - 1 / 2‖ = 1 / 2`, `u ≠ 0`, and `u ≠ 1`,
@@ -200,9 +198,10 @@ theorem oneOutlierF_re_sub_one_eq_on_circle {n : ℕ} (hn : 3 ≤ n) {u : ℂ}
     have hcast : (n : ℂ) = (m : ℂ) + 1 := by exact_mod_cast hn_eq
     unfold oneOutlierF
     change ((n : ℂ) * (1 - u) - 1 + u ^ n) / ((m : ℂ) * (1 - u) ^ 2) - 1 = _
-    rw [hn_eq, pow_succ', hcast]
+    rw [hn_eq, pow_succ']
+    simp only [Nat.cast_add, Nat.cast_one]
     field_simp [hm_ne_c, h1u_ne]
-    ring
+    any_goals ring
   rw [hsplit, Complex.add_re, hre_lead, zero_add, hinv_sq]
   have hcomb :
       (starRingEnd ℂ u / ((‖1 - u‖ ^ 2 : ℝ) : ℂ)) * ((1 - u ^ m) / (m : ℂ)) =
@@ -211,7 +210,6 @@ theorem oneOutlierF_re_sub_one_eq_on_circle {n : ℕ} (hn : 3 ≤ n) {u : ℂ}
       push_cast; ring
     rw [hcast_den]
     field_simp [hm_ne_c, h1u_sq_ne_c]
-    ring
   rw [hcomb, Complex.div_ofReal_re]
   have hm_sub : m = (n - 2) + 1 := by omega
   have hnum : starRingEnd ℂ u * (1 - u ^ m) =
@@ -245,7 +243,7 @@ theorem oneOutlierF_re_sub_one_pos_on_circle {n : ℕ} (hn : 3 ≤ n) {u : ℂ}
       rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
     simp only [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
       Complex.one_re, Complex.one_im, zero_sub]
-    linear_combination hsq + 2 * hnorm_eq_re
+    linear_combination 2 * hsq + 2 * hnorm_eq_re
   have hnorm_lt_one : ‖u‖ < 1 := by
     have : 0 < 1 - ‖u‖ ^ 2 := by linarith [sq_pos_of_pos h1u_pos]
     nlinarith
@@ -355,7 +353,7 @@ private lemma pow_add_ge_cubic {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
             ((k * (k - 1) : ℕ) : ℝ) / 2 * a ^ (k - 2) * b ^ 2 +
             ((k * (k - 1) * (k - 2) : ℕ) : ℝ) / 6 * a ^ (k - 3) * b ^ 3) ≤
           (a + b) ^ (k + 1) := by
-        rw [pow_succ']
+        rw [pow_succ' (a + b) k]
         exact mul_le_mul_of_nonneg_left hih (add_nonneg ha hb)
       have ha_k : a ^ k = a * a ^ (k - 1) := by
         conv_lhs => rw [show k = (k - 1) + 1 by omega, pow_succ']
@@ -571,7 +569,6 @@ theorem antipodalH_pos_of_ge_20 {n : ℕ} (hn : 20 ≤ n) {u : ℝ} (hu : (187 /
           (2 * Real.sqrt 2 * 18 / 19 ^ 2) * u ^ 3 := by
       unfold antipodalH
       norm_num only
-      ring
     rw [h20]
     unfold antipodalH
     have hn_r : (20 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
