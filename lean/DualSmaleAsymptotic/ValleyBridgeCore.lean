@@ -864,14 +864,16 @@ theorem lock1_wave10_coupling_and_h1_margins {R Δ : ℝ}
     vb_exp_neg_le_taylor4 (le_of_lt hx_pos)
   -- Show `x / 2 - x ^ 2 / 6 + x ^ 3 / 24 ≤ c / 2 - c ^ 2 / 6 + c ^ 3 / 24 < 536 / 1538` with `c = 100 / 124`.
   set c : ℝ := 100 / 124
+  have hc_pos : 0 < c := by dsimp only [c]; norm_num
+  have hx_le_c : x ≤ c := hx_le
   have hf_le : x / 2 - x ^ 2 / 6 + x ^ 3 / 24 ≤ c / 2 - c ^ 2 / 6 + c ^ 3 / 24 := by
     have hfac_pos : 0 ≤ 1 / 2 - (x + c) / 6 + (x ^ 2 + x * c + c ^ 2) / 24 := by
       have h1 : 0 ≤ (x ^ 2 + x * c + c ^ 2) / 24 := by positivity
-      have h2 : (x + c) / 6 ≤ 2 * c / 6 := by linarith
+      have h2 : (x + c) / 6 ≤ 2 * c / 6 := by linarith [hx_le_c]
       have h3 : 2 * c / 6 ≤ 1 / 2 := by dsimp only [c]; norm_num
       linarith
     have hprod : 0 ≤ (c - x) * (1 / 2 - (x + c) / 6 + (x ^ 2 + x * c + c ^ 2) / 24) :=
-      mul_nonneg (by linarith) hfac_pos
+      mul_nonneg (by linarith [hx_le_c]) hfac_pos
     have hid :
         (c / 2 - c ^ 2 / 6 + c ^ 3 / 24) - (x / 2 - x ^ 2 / 6 + x ^ 3 / 24) =
           (c - x) * (1 / 2 - (x + c) / 6 + (x ^ 2 + x * c + c ^ 2) / 24) := by ring
