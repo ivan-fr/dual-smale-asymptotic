@@ -213,7 +213,7 @@ theorem tangentLine_zero_gap_pos {B t₀ : ℝ} (hB : 0 < B) (ht₀ : 2 * B ≤ 
   have hgap_eq : tangentLine B t₀ 0 - (1 / 2 : ℝ) * Real.log (B ^ 2) =
       (1 / 2 : ℝ) * Real.log (1 + u) - u / (1 + u) := by
     unfold tangentLine
-    rw [h1u_eq, Real.log_div hden_ne hB2_ne, hfrac_eq]
+    rw [hfrac_eq, h1u_eq, Real.log_div hden_ne hB2_ne]
     ring
   rw [hgap_eq]
   let φ : ℝ → ℝ := fun s => (1 / 2 : ℝ) * Real.log (1 + s) - s / (1 + s)
@@ -511,7 +511,6 @@ theorem segment2_vertical_identity (d y M lam : ℝ) :
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
   simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im,
     Complex.mul_re, Complex.mul_im]
-  dsimp only
   apply mul_right_cancel₀ hden_ne
   have h1 : (1 / (1 + M ^ 2)) * (1 + M ^ 2) = 1 := one_div_mul_cancel hden_ne
   have h2 : (lam * M / (1 + M ^ 2)) * (1 + M ^ 2) = lam * M := div_mul_cancel₀ _ hden_ne
@@ -579,7 +578,7 @@ theorem segment2_strip_bound {d y M lam : ℝ}
       have hlin_le : -2 * d * M ^ 2 * (1 - lam ^ 2) ≤ (32 / 100 : ℝ) * (1 + M ^ 2) := by
         have h1 : 2 * (-d) ≤ 32 / 100 := by linarith
         have h2 : M ^ 2 * (1 - lam ^ 2) ≤ 1 + M ^ 2 := by
-          have := mul_le_mul_of_nonneg_left (by linarith : 1 - lam ^ 2 ≤ 1) (sq_nonneg M)
+          have := mul_le_mul_of_nonneg_left (by linarith [sq_nonneg lam] : 1 - lam ^ 2 ≤ 1) (sq_nonneg M)
           linarith
         have h3 : (2 * (-d)) * (M ^ 2 * (1 - lam ^ 2)) ≤ (32 / 100 : ℝ) * (1 + M ^ 2) :=
           mul_le_mul h1 h2 (mul_nonneg (sq_nonneg M) h1mlam2) (by norm_num)
@@ -1215,7 +1214,7 @@ theorem n0_wave7_half_half_lt_4_4e18 :
           _ < Real.exp (8919 / 32000 : ℝ) * Real.exp (8919 / 32000 : ℝ) :=
               mul_lt_mul'' hexp1 hexp1 (by norm_num) (by norm_num)
           _ = (Real.exp (8919 / 32000 : ℝ)) ^ 2 := (sq _).symm
-      rw [sq, ← Real.exp_add] at hsq
+      rw [sq (Real.exp _), ← Real.exp_add] at hsq
       have hnum : (174546 / 100000 : ℝ) < (132116 / 100000 : ℝ) ^ 2 := by norm_num
       have harg : (8919 / 32000 : ℝ) + 8919 / 32000 = 2 * (8919 / 32000 : ℝ) := by ring
       rw [harg] at hsq
@@ -1226,7 +1225,7 @@ theorem n0_wave7_half_half_lt_4_4e18 :
           _ < Real.exp (2 * (8919 / 32000 : ℝ)) * Real.exp (2 * (8919 / 32000 : ℝ)) :=
               mul_lt_mul'' hexp2 hexp2 (by norm_num) (by norm_num)
           _ = (Real.exp (2 * (8919 / 32000 : ℝ))) ^ 2 := (sq _).symm
-      rw [sq, ← Real.exp_add] at hsq
+      rw [sq (Real.exp _), ← Real.exp_add] at hsq
       have hnum : (304663 / 100000 : ℝ) < (174546 / 100000 : ℝ) ^ 2 := by norm_num
       have harg : 2 * (8919 / 32000 : ℝ) + 2 * (8919 / 32000 : ℝ) = 4 * (8919 / 32000 : ℝ) := by ring
       rw [harg] at hsq
@@ -1237,7 +1236,7 @@ theorem n0_wave7_half_half_lt_4_4e18 :
           _ < Real.exp (4 * (8919 / 32000 : ℝ)) * Real.exp (4 * (8919 / 32000 : ℝ)) :=
               mul_lt_mul'' hexp4 hexp4 (by norm_num) (by norm_num)
           _ = (Real.exp (4 * (8919 / 32000 : ℝ))) ^ 2 := (sq _).symm
-      rw [sq, ← Real.exp_add] at hsq
+      rw [sq (Real.exp _), ← Real.exp_add] at hsq
       have hnum : (92819 / 10000 : ℝ) < (304663 / 100000 : ℝ) ^ 2 := by norm_num
       have harg : 4 * (8919 / 32000 : ℝ) + 4 * (8919 / 32000 : ℝ) = 8 * (8919 / 32000 : ℝ) := by ring
       rw [harg] at hsq
@@ -1248,7 +1247,7 @@ theorem n0_wave7_half_half_lt_4_4e18 :
           _ < Real.exp (8 * (8919 / 32000 : ℝ)) * Real.exp (8 * (8919 / 32000 : ℝ)) :=
               mul_lt_mul'' hexp8 hexp8 (by norm_num) (by norm_num)
           _ = (Real.exp (8 * (8919 / 32000 : ℝ))) ^ 2 := (sq _).symm
-      rw [sq, ← Real.exp_add] at hsq
+      rw [sq (Real.exp _), ← Real.exp_add] at hsq
       have hnum : (86153 / 1000 : ℝ) < (92819 / 10000 : ℝ) ^ 2 := by norm_num
       have harg : 8 * (8919 / 32000 : ℝ) + 8 * (8919 / 32000 : ℝ) = 16 * (8919 / 32000 : ℝ) := by ring
       rw [harg] at hsq
@@ -1259,7 +1258,7 @@ theorem n0_wave7_half_half_lt_4_4e18 :
           _ < Real.exp (16 * (8919 / 32000 : ℝ)) * Real.exp (16 * (8919 / 32000 : ℝ)) :=
               mul_lt_mul'' hexp16 hexp16 (by norm_num) (by norm_num)
           _ = (Real.exp (16 * (8919 / 32000 : ℝ))) ^ 2 := (sq _).symm
-      rw [sq, ← Real.exp_add] at hsq
+      rw [sq (Real.exp _), ← Real.exp_add] at hsq
       have hnum : (7418 : ℝ) < (86153 / 1000 : ℝ) ^ 2 := by norm_num
       have harg : 16 * (8919 / 32000 : ℝ) + 16 * (8919 / 32000 : ℝ) = 8919 / 1000 := by norm_num
       rw [harg] at hsq
@@ -1284,7 +1283,7 @@ theorem n0_wave7_half_half_lt_4_4e18 :
   have hbmax_pos : 0 < b_max := by dsimp only [b_max]; positivity
   have hbmax_lt : b_max < (8921 / 1000 : ℝ) * (73 * R₀ ^ 2 + 106 * R₀ + 1850) := by
     dsimp only [b_max, γ₀]
-    rw [div_eq_mul_inv, one_div, inv_inv]
+    rw [div_eq_mul_inv, one_div (73 * R₀ ^ 2 + 106 * R₀ + 1850), inv_inv]
     have hfac_pos : 0 < 73 * R₀ ^ 2 + 106 * R₀ + 1850 := by dsimp only [R₀]; norm_num
     have h1 : 1 / 1000 + Real.log (1 + R₁) < 8921 / 1000 := by linarith
     exact mul_lt_mul_of_pos_right h1 hfac_pos

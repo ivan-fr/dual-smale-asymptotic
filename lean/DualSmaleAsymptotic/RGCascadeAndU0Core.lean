@@ -48,15 +48,15 @@ namespace DualSmaleAsymptotic
 
 /-- The exact rational base critical point `u₀ = 1 + (3 / 2) * i` of the RG cascade
     (Report 21, Section 2.1). -/
-def rgU0 : ℂ := ⟨1, 3 / 2⟩
+noncomputable def rgU0 : ℂ := ⟨1, 3 / 2⟩
 
 /-- The exact rational geometric growth factor `γ = 21 / 13` of the RG cascade
     (Report 21, Section 2.1). -/
-def rgGamma : ℝ := 21 / 13
+noncomputable def rgGamma : ℝ := 21 / 13
 
 /-- The exact geometric decay rate `Λ_j = γ ^ j * m₀` at cascade level `j`
     (Report 21, Section 2.1). -/
-def rgLambda (m₀ : ℝ) (j : ℕ) : ℝ := rgGamma ^ j * m₀
+noncomputable def rgLambda (m₀ : ℝ) (j : ℕ) : ℝ := rgGamma ^ j * m₀
 
 /-- The critical point `ζ_i = (m i / Λ_i) * u₀` at 0-indexed cascade level `i`
     (corresponding to `ζ_{i+1} = (m_{i+1} / Λ_i) * u₀` in Report 21, Section 2.1). -/
@@ -245,13 +245,11 @@ theorem rgSaddle_quad_eq :
   · unfold rgSaddle
     simp only [sq, Complex.add_re, Complex.mul_re, Complex.sub_re, Complex.sub_im,
       Complex.one_re, Complex.one_im, Complex.ofReal_re, Complex.ofReal_im]
-    dsimp only
     have h5 : Real.sqrt 5 * Real.sqrt 5 = 5 := Real.mul_self_sqrt (by norm_num)
     linear_combination -(1 / 4 : ℝ) * h5
   · unfold rgSaddle
     simp only [sq, Complex.add_im, Complex.mul_im, Complex.sub_re, Complex.sub_im,
       Complex.one_re, Complex.one_im, Complex.ofReal_re, Complex.ofReal_im]
-    dsimp only
     ring
 
 /-- Exact norm-squared evaluation at the saddle point:
@@ -296,12 +294,10 @@ theorem rgSaddle_phi_deriv_eq_zero :
     · unfold rgSaddle
       simp only [Complex.mul_re, Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im,
         Complex.ofReal_re, Complex.ofReal_im]
-      dsimp only
       ring
     · unfold rgSaddle
       simp only [Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im,
         Complex.ofReal_re, Complex.ofReal_im]
-      dsimp only
       ring
   rw [hnum_eq, div_self hden_ne]
   ring
@@ -323,16 +319,14 @@ theorem rgSaddle_phi_second_deriv_eq :
   rw [hsub]
   have h2c : (2 : ℂ) = ((2 : ℝ) : ℂ) := by push_cast; rfl
   have h92 : (9 / 2 : ℂ) = ((9 / 2 : ℝ) : ℂ) := by push_cast; rfl
-  rw [h2c, h92]
+  rw [h92, h2c]
   have h5 : Real.sqrt 5 * Real.sqrt 5 = 5 := Real.mul_self_sqrt (by norm_num)
   apply Complex.ext
   · simp only [sq, Complex.mul_re, Complex.sub_re, Complex.sub_im,
       Complex.ofReal_re, Complex.ofReal_im]
-    dsimp only
     linear_combination -(13 / 9 : ℝ) * h5
   · simp only [sq, Complex.mul_im, Complex.sub_re, Complex.sub_im,
       Complex.ofReal_re, Complex.ofReal_im]
-    dsimp only
     linear_combination -((2 / 9 : ℝ) * Real.sqrt 5) * h5
 
 /-- Strict non-degeneracy of the saddle point `rgSaddle` (Report 21, Lemma 1.2):
