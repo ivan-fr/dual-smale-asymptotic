@@ -8,3 +8,5 @@ import DualSmaleAsymptotic.CesaroFejerHalfDisk
 import DualSmaleAsymptotic.CenteredLocalBallCore
 import DualSmaleAsymptotic.EffectiveLockCore
 import DualSmaleAsymptotic.PerturbedACFCore
+import DualSmaleAsymptotic.GraceHeawoodUnivalence
+import DualSmaleAsymptotic.EffectiveThresholdAssembly

@@ -146,3 +146,54 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.finiteRadiusJ1_mul_J2_le
 #print axioms DualSmaleAsymptotic.integral_two_sin_sq_eq_J1
 #print axioms DualSmaleAsymptotic.integral_two_sin_sq_eq_J2
+
+-- Module 11: GraceHeawoodUnivalence.lean (25 theorems)
+#print axioms DualSmaleAsymptotic.sin_le_self_of_nonneg
+#print axioms DualSmaleAsymptotic.one_sub_sq_div_two_le_cos
+#print axioms DualSmaleAsymptotic.sub_cube_div_six_le_sin
+#print axioms DualSmaleAsymptotic.cos_le_one_sub_sq_add_quartic
+#print axioms DualSmaleAsymptotic.pi_lt_seven_div_two
+#print axioms DualSmaleAsymptotic.three_lt_pi
+#print axioms DualSmaleAsymptotic.parallelogram_midpoint_half_diff
+#print axioms DualSmaleAsymptotic.grace_heawood_disk_radius_lt
+#print axioms DualSmaleAsymptotic.neg_log_one_sub_ge_add_sq_div_two
+#print axioms DualSmaleAsymptotic.grace_heawood_pow_lt_exp_neg_pi
+#print axioms DualSmaleAsymptotic.grace_heawood_univalence_gt_exp_bound
+#print axioms DualSmaleAsymptotic.integral_grace_heawood_gt
+#print axioms DualSmaleAsymptotic.twenty_lt_exp_pi
+#print axioms DualSmaleAsymptotic.one_sub_exp_neg_pi_gt_95_div_100
+#print axioms DualSmaleAsymptotic.grace_heawood_univalence_gt_95_div_100
+#print axioms DualSmaleAsymptotic.grace_heawood_wide_annulus_bound
+#print axioms DualSmaleAsymptotic.grace_heawood_beats_goel_two_fifths
+#print axioms DualSmaleAsymptotic.grace_heawood_beats_half
+#print axioms DualSmaleAsymptotic.tan_pi_div_four_n_lt_inv
+#print axioms DualSmaleAsymptotic.beurling_green_beats_dubinin
+#print axioms DualSmaleAsymptotic.beurling_green_ratio_from_asymptotic
+#print axioms DualSmaleAsymptotic.case2_weight_split_in_gt
+#print axioms DualSmaleAsymptotic.case2_weight_split_full
+#print axioms DualSmaleAsymptotic.vieta_covering_min_root_le
+#print axioms DualSmaleAsymptotic.theta_interpolation_dominance
+
+-- Module 12: EffectiveThresholdAssembly.lean (22 theorems)
+#print axioms DualSmaleAsymptotic.integral_sq_mul_exp_neg_eq
+#print axioms DualSmaleAsymptotic.integral_sq_mul_exp_neg_le
+#print axioms DualSmaleAsymptotic.step1_const_exact
+#print axioms DualSmaleAsymptotic.step1_const_half_exact
+#print axioms DualSmaleAsymptotic.step1_near_origin_error_bound
+#print axioms DualSmaleAsymptotic.step1_delta_margin_ge
+#print axioms DualSmaleAsymptotic.step1_delta_margin_scaled
+#print axioms DualSmaleAsymptotic.step1_quad_exp_tail_bound
+#print axioms DualSmaleAsymptotic.maria_split_balance_elim_exact
+#print axioms DualSmaleAsymptotic.maria_split_balance_elim
+#print axioms DualSmaleAsymptotic.maria_split_const_33660
+#print axioms DualSmaleAsymptotic.maria_split_cstar_eq
+#print axioms DualSmaleAsymptotic.case0_variance_le_35_sq
+#print axioms DualSmaleAsymptotic.case0_variance_lt_one_div_64
+#print axioms DualSmaleAsymptotic.case0_variance_contradiction
+#print axioms DualSmaleAsymptotic.case0_re_bound_markov
+#print axioms DualSmaleAsymptotic.effective_main_theorem_three_regime_dispatch
+#print axioms DualSmaleAsymptotic.effective_main_theorem_assembly_n
+#print axioms DualSmaleAsymptotic.effective_main_theorem_v16_canonical
+#print axioms DualSmaleAsymptotic.lock3_capacity_exceeds_one
+#print axioms DualSmaleAsymptotic.effective_lock1_threshold_monotone
+#print axioms DualSmaleAsymptotic.effective_main_theorem_with_lock3_capacity
