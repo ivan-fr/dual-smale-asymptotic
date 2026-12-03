@@ -141,7 +141,7 @@ theorem weierstrass_canonical_factor_bound (z : ℂ) :
       have hcos : HasDerivAt (fun s : ℝ => Real.cos (s * y)) (-Real.sin (t * y) * y) t := hy.cos
       have hsin : HasDerivAt (fun s : ℝ => Real.sin (s * y)) (Real.cos (t * y) * y) t := hy.sin
       refine (he.mul ((h1x.mul hcos).add (hy.mul hsin))).congr_deriv ?_
-      dsimp only [u']; ring
+      simp only [u', Pi.add_apply, Pi.mul_apply]; ring
     have hv : ∀ t : ℝ, HasDerivAt v (v' t) t := by
       intro t
       have he : HasDerivAt (fun s : ℝ => Real.exp (s * (-x))) (Real.exp (t * (-x)) * (-x)) t := by
@@ -153,7 +153,7 @@ theorem weierstrass_canonical_factor_bound (z : ℂ) :
       have hcos : HasDerivAt (fun s : ℝ => Real.cos (s * y)) (-Real.sin (t * y) * y) t := hy.cos
       have hsin : HasDerivAt (fun s : ℝ => Real.sin (s * y)) (Real.cos (t * y) * y) t := hy.sin
       refine (he.mul ((hy.mul hcos).sub (h1x.mul hsin))).congr_deriv ?_
-      dsimp only [v']; ring
+      simp only [v', Pi.sub_apply, Pi.mul_apply]; ring
     let ψ : ℝ → ℝ := fun t =>
       (1 / 2 : ℝ) * Real.exp ‖z‖ * ‖z‖ ^ 2 * t ^ 2 - (a * u t + b * v t)
     let ψ' : ℝ → ℝ := fun t =>
