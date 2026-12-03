@@ -148,12 +148,14 @@ theorem exp_le_one_add_two_mul_on_unit {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
 
 /-- Exact endpoint values `hOne 0 = 1`, `hOne 1 = 2`, and `logHOne 0 = 0`. -/
 theorem hOne_endpoints : hOne 0 = 1 ∧ hOne 1 = 2 ∧ logHOne 0 = 0 := by
-  unfold logHOne hOne
-  simp [Real.exp_zero, Real.log_one]
+  have h0 : hOne 0 = 1 := by unfold hOne; rw [Real.exp_zero]; norm_num
+  have h1 : hOne 1 = 2 := by unfold hOne; ring
+  have hl0 : logHOne 0 = 0 := by unfold logHOne; rw [h0, Real.log_one]
+  exact ⟨h0, h1, hl0⟩
 
 /-- **Positivity & Bounds of `H₁(t)` on `[0, 1]`** (Report 29, Theorem A1):
     For every `t ∈ [0, 1]`, `1 ≤ hOne t`, `0 < hOne t`, and `hOne t ≤ 2`. -/
-theorem hOne_bounds_on_unit {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+theorem hOne_bounds_on_unit {t : ℝ} (_ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     (1 : ℝ) ≤ hOne t ∧ 0 < hOne t ∧ hOne t ≤ 2 := by
   unfold hOne
   have h1mt : 1 - t ≤ Real.exp (-t) := by linarith [Real.add_one_le_exp (-t)]
@@ -171,7 +173,7 @@ theorem hOne_hasDerivAt (t : ℝ) : HasDerivAt hOne (t * Real.exp t) t := by
   unfold hOne
   have hlin : HasDerivAt (fun s : ℝ => 1 - s) (-1) t :=
     ((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id' t)).congr_deriv (by ring)
-  have hexp : HasDerivAt (fun s : ℝ => Real.exp s) (Real.exp t) t := (hasDerivAt_id' t).exp
+  have hexp : HasDerivAt (fun s : ℝ => Real.exp s) (Real.exp t) t := Real.hasDerivAt_exp t
   have hprod := hlin.mul hexp
   exact ((hasDerivAt_const t (2 : ℝ)).sub hprod).congr_deriv (by ring)
 
@@ -482,7 +484,7 @@ theorem dual_smale_n3_complete {w : ℂ} (hw : ‖w‖ ≤ 1) :
     intro hne
     have hpos_sq : 0 < (1 - w.re) ^ 2 + w.im ^ 2 := by
       by_contra hle
-      push_neg at hle
+      push Not at hle
       have h1 : (1 - w.re) ^ 2 = 0 := by
         have ha : 0 ≤ (1 - w.re) ^ 2 := sq_nonneg _
         have hb : 0 ≤ w.im ^ 2 := sq_nonneg _
@@ -559,8 +561,9 @@ theorem harmonic_mean_case2_general_bridge {n r_n H ζ Pζ α β : ℝ}
     have hnum : n * (β * r_n) ≤ n * Pζ := mul_le_mul_of_nonneg_left hP_ge (le_of_lt hn)
     have hprod1 : n * (β * r_n) * ζ ≤ n * Pζ * ζ :=
       mul_le_mul_of_nonneg_right hnum (le_of_lt hζ0)
+    have hPζ_nn : 0 ≤ Pζ := le_trans (le_of_lt (mul_pos hβ hr)) hP_ge
     have hprod2 : n * Pζ * ζ ≤ n * Pζ * (α * H) :=
-      mul_le_mul_of_nonneg_left hζ_le (by positivity)
+      mul_le_mul_of_nonneg_left hζ_le (mul_nonneg (le_of_lt hn) hPζ_nn)
     linarith
   have heq : n * (β * r_n) / (α * H) = (n * r_n / H) * (β / α) := by ring
   have h2 : (72005 / 100000 : ℝ) * (β / α) < (n * r_n / H) * (β / α) :=

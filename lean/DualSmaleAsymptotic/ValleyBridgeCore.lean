@@ -283,8 +283,11 @@ theorem star_shaped_trig_identity {α φ : ℝ} (hcosα : Real.cos α ≠ 0) :
     rw [show 2 * α + φ = (α + φ) + α by ring, Real.cos_add]
   have h2 : Real.cos φ =
       Real.cos (α + φ) * Real.cos α + Real.sin (α + φ) * Real.sin α := by
-    rw [show φ = (α + φ) + (-α) by ring, Real.cos_add, Real.cos_neg, Real.sin_neg]
-    ring
+    calc Real.cos φ
+        = Real.cos ((α + φ) + (-α)) := congrArg Real.cos (by ring)
+      _ = Real.cos (α + φ) * Real.cos (-α) - Real.sin (α + φ) * Real.sin (-α) := Real.cos_add _ _
+      _ = Real.cos (α + φ) * Real.cos α + Real.sin (α + φ) * Real.sin α := by
+          rw [Real.cos_neg, Real.sin_neg]; ring
   apply mul_right_cancel₀ hden_ne
   have hc1 : (Real.cos (2 * α + φ) / (2 * Real.cos α)) * (2 * Real.cos α) =
       Real.cos (2 * α + φ) := div_mul_cancel₀ _ hden_ne
@@ -772,7 +775,7 @@ theorem chebyshev_free_nonempty_set {m : ℕ} (hm : 1 ≤ m) {τ₂ : ℝ} (hτ�
     (x : Fin m → ℝ) (havg : (1 / (m : ℝ)) * (∑ k : Fin m, x k) = 1) :
     ∃ k : Fin m, τ₂ < x k := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr (by omega)
   have hm_ne : (m : ℝ) ≠ 0 := ne_of_gt hm_pos
   have hsum : ∑ k : Fin m, x k ≤ ∑ _k : Fin m, τ₂ := Finset.sum_le_sum (fun k _ => h k)
