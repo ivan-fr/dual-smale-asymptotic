@@ -1,0 +1,30 @@
+name: CI — Pure Lean 4.36.0 Asymptotic Dual Smale Verification & Axiom Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-audit:
+    name: Build DualSmaleAsymptotic & Audit Axioms (Lean 4.36.0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Build DualSmaleAsymptotic (pure kernel)
+        working-directory: lean
+        run: lake build DualSmaleAsymptotic
+      - name: Audit axioms & forbid forbidden keywords
+        working-directory: lean
+        run: |
+          ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' DualSmaleAsymptotic/ DualSmaleAsymptotic.lean
+          lake env lean DualSmaleAsymptotic/CheckAxioms.lean | tee axioms.log
+          ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log

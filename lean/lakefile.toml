@@ -1,0 +1,10 @@
+name = "DualSmaleAsymptotic"
+version = "0.1.0"
+defaultTargets = ["DualSmaleAsymptotic"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "DualSmaleAsymptotic"

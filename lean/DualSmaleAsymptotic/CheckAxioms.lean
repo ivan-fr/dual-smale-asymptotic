@@ -1,0 +1,70 @@
+import DualSmaleAsymptotic
+
+/-!
+  Pure-kernel audit of all core theorems in `DualSmaleAsymptotic`.
+  Every theorem below must depend strictly on `[propext, Classical.choice, Quot.sound]`.
+-/
+
+-- Module 1: Basic.lean
+#print axioms DualSmaleAsymptotic.prod_one_sub_eq_sum_elemSym
+#print axioms DualSmaleAsymptotic.elemSym_comp_equiv
+#print axioms DualSmaleAsymptotic.dualSmaleQuotient_scale
+#print axioms DualSmaleAsymptotic.dualSmaleQuotient_comp_equiv
+#print axioms DualSmaleAsymptotic.w2Sq_eq_varAbs_add_norm_sq
+#print axioms DualSmaleAsymptotic.moment2_eq_varAbs_add_norm_meanW_sq
+#print axioms DualSmaleAsymptotic.parallel_axis_unit_disk
+#print axioms DualSmaleAsymptotic.parallel_axis_unit_disk_n
+#print axioms DualSmaleAsymptotic.varAbs_le_one_sub_norm_meanW_sq
+#print axioms DualSmaleAsymptotic.inv_meanW_norm_sub_one_ge_half_varAbs
+#print axioms DualSmaleAsymptotic.inv_meanW_norm_sub_one_ge_half_varAbs_n
+#print axioms DualSmaleAsymptotic.w2Sq_one_eq
+#print axioms DualSmaleAsymptotic.sq_one_sub_re_meanW_le_w2Sq_one
+#print axioms DualSmaleAsymptotic.re_meanW_ge_and_varAbs_le_of_w2Sq_le
+
+-- Module 2: WeierstrassAndStability.lean
+#print axioms DualSmaleAsymptotic.norm_prod_one_add_sub_one_le
+#print axioms DualSmaleAsymptotic.prod_one_add_le_exp_sum
+#print axioms DualSmaleAsymptotic.norm_prod_one_add_sub_one_le_exp
+#print axioms DualSmaleAsymptotic.weierstrass_canonical_factor_bound
+#print axioms DualSmaleAsymptotic.weierstrass_centered_prod_bound
+#print axioms DualSmaleAsymptotic.amgm_tail_decay_avg
+#print axioms DualSmaleAsymptotic.amgm_quadratic_eq_w2Sq
+#print axioms DualSmaleAsymptotic.amgm_tail_decay_of_w2Sq_le
+#print axioms DualSmaleAsymptotic.overlap_lens_identity
+#print axioms DualSmaleAsymptotic.overlap_lens_le_of_disk
+#print axioms DualSmaleAsymptotic.re_inv_lt_three_fourths_iff
+#print axioms DualSmaleAsymptotic.overlap_lipschitz_sq
+#print axioms DualSmaleAsymptotic.overlap_w2Sq_le_of_w1Dist
+
+-- Module 3: OriginCornerAlgebra.lean
+#print axioms DualSmaleAsymptotic.small_l1_prod_bound
+#print axioms DualSmaleAsymptotic.small_l1_prod_bound_tail
+#print axioms DualSmaleAsymptotic.small_l1_integral_exact
+#print axioms DualSmaleAsymptotic.oneOutlierF_eq_geom_sum
+#print axioms DualSmaleAsymptotic.oneOutlierF_re_sub_one_eq_on_circle
+#print axioms DualSmaleAsymptotic.oneOutlierF_re_sub_one_pos_on_circle
+#print axioms DualSmaleAsymptotic.oneOutlierF_re_sub_one_trig
+#print axioms DualSmaleAsymptotic.antipodalH20_pos
+#print axioms DualSmaleAsymptotic.one_add_div_pow_step
+#print axioms DualSmaleAsymptotic.antipodalH_pos_of_ge_20
+
+-- Module 4: CapacityTruncation.lean
+#print axioms DualSmaleAsymptotic.prod_le_prod_of_subset_of_one_le
+#print axioms DualSmaleAsymptotic.built_in_truncation_max
+#print axioms DualSmaleAsymptotic.built_in_truncation
+#print axioms DualSmaleAsymptotic.built_in_truncation_cases
+#print axioms DualSmaleAsymptotic.capacity_elimination_pow
+#print axioms DualSmaleAsymptotic.capacity_elimination_rpow
+#print axioms DualSmaleAsymptotic.capacity_elimination_univalence_bound
+
+-- Module 5: ACFAlgebra.lean
+#print axioms DualSmaleAsymptotic.harmonic_arith_mean_two
+#print axioms DualSmaleAsymptotic.acf_dead_zone_step
+#print axioms DualSmaleAsymptotic.acf_dead_zone_strict
+#print axioms DualSmaleAsymptotic.acf_log_deriv_nonneg
+#print axioms DualSmaleAsymptotic.acf_wirtinger_amgm_pointwise
+#print axioms DualSmaleAsymptotic.acf_dead_zone_integral_pos
+#print axioms DualSmaleAsymptotic.acf_strict_contraction_of_phi_lt
+#print axioms DualSmaleAsymptotic.maria_split_triangle
+#print axioms DualSmaleAsymptotic.maria_split_triangle_complex
+#print axioms DualSmaleAsymptotic.maria_split_log_kernel_le

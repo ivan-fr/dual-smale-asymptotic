@@ -1,13 +1,14 @@
 # The Asymptotic Dual Smale Mean Value Conjecture for Non-Origin-Collapsing Polynomials
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Lean 4 CI](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml)
 
 **Author:** Ivan Besevic (ESIEE-IT, France; ORCID: `0009-0004-4124-1465`)  
-**Preprint (`v1.3`, December 3, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)
+**Preprint (`v1.4`, December 3, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex) | **Lean 4.36.0 (`55` audited theorems):** [`lean/`](lean/)
 
 ---
 
-## Main Results (`v1.3`)
+## Main Results (`v1.4`)
 
 For any normalized complex polynomial $P(z) = z + a_2 z^2 + \dots + a_n z^n \in \mathbb{C}[z]$ ($a_n \neq 0$, $n \ge 2$) with inverse critical points $w_0 = 1, w_1, \dots, w_{n-2} \in \overline{\mathbb{D}} \setminus \{0\}$ ($\zeta_k = 1/w_k$), the **Dual Smale Mean Value Conjecture** (Dubinin–Sugawa 2009; Ng 2007) asserts that
 
@@ -34,6 +35,18 @@ Inspired by Tao's (2022) weak-$\ast$ compactness proof of Sendov's conjecture fo
 
 ```text
 dual-smale-asymptotic/
+├── .github/workflows/ci.yml           # Pure-kernel Lean 4.36.0 CI + strict axiom gate
+├── lean/                              # 55 pure-kernel Lean 4.36.0 theorems (0 sorry, 0 native_decide)
+│   ├── DualSmaleAsymptotic/
+│   │   ├── Basic.lean                 # Dual Smale quotient, scale invariance, parallel-axis identity
+│   │   ├── WeierstrassAndStability.lean # Weierstrass canonical factor, AM-GM tail, lens overlap
+│   │   ├── OriginCornerAlgebra.lean   # Small l^1, 1-outlier Fejer identity, 2-outlier antipodal h_20
+│   │   ├── CapacityTruncation.lean    # Built-in lemniscate truncation & Lock 3 capacity elimination
+│   │   ├── ACFAlgebra.lean            # 2D ACF dead-zone strictness & Maria-split triangle inequality
+│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit
+│   ├── lakefile.toml
+│   ├── lake-manifest.json
+│   └── lean-toolchain
 ├── paper/
 │   ├── main.tex                       # Complete self-contained LaTeX preprint (v1.1)
 │   └── main.pdf                       # Compiled PDF (tectonic)
@@ -70,5 +83,6 @@ python3 scripts/verify_r3_multiscale.py
 - **`v1`:** Complete self-contained proof of Main Theorems 1–4 (`mu != delta_0` completely closed).
 - **`v1.1`:** All-$K$ Speiser entire-function closure via 2D ACF, complete fixed-$K$ all-scale closure, unconditional sub-exponential no-escape $L_n = e^{o(n)}$, and rescaled zero-excess compactness.
 - **`v1.2`:** Added literature context and citations to Goel (Nov. 2026) and our prior finite-degree Lean 4 works ($n = 8, 9, 10$, $L^p$ transition, Stage-0 foundation).
-- **`v1.3` (current):** Complete Wave-4 R2 & R3 breakthroughs — Exact Golden Inequality & growing-$K_n$ window ($|z_n| \ge \sqrt{30 K_n/n}$ and $K_n = o(\sqrt{\log n})$), complete fixed-$K$ escaping-outlier closure across all compactly supported rescaled limits, high-scale growing-$K_n$ closure, All-$n$/All-$K$ Cesàro–Fejér half-disk theorem, 4-line scale-invariant univalence bound ($k$-stars), 2-line real-positive Bernoulli closure (100% of real-positive $\delta_0$ clouds), and Compactified 2D ACF Contraction closing 100% of narrow complex sectors.
-- **`v2` (in progress):** Final growing-$K_n$ / general complex $\delta_0$ micro-residuals, all-$n$ lower bound & effective-$N_0$ investigation, and Lean 4 formalization.
+- **`v1.3`:** Complete Wave-4 R2 & R3 breakthroughs — Exact Golden Inequality & growing-$K_n$ window ($|z_n| \ge \sqrt{30 K_n/n}$ and $K_n = o(\sqrt{\log n})$), complete fixed-$K$ escaping-outlier closure across all compactly supported rescaled limits, high-scale growing-$K_n$ closure, All-$n$/All-$K$ Cesàro–Fejér half-disk theorem, 4-line scale-invariant univalence bound ($k$-stars), 2-line real-positive Bernoulli closure (100% of real-positive $\delta_0$ clouds), and Compactified 2D ACF Contraction closing 100% of narrow complex sectors.
+- **`v1.4` (current):** Added the first **pure-kernel Lean 4.36.0 formalization layer** (`lean/`, 55 audited theorems across 6 modules + GitHub Actions CI gate, zero `sorry`, zero `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`).
+- **`v2` (in progress):** Final growing-$K_n$ / general complex $\delta_0$ micro-residuals, improved all-$n$ lower bound & effective-$N_0$ investigation, and expanding Lean 4 coverage.
