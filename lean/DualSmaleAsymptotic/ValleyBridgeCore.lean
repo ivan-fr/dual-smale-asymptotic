@@ -870,7 +870,7 @@ theorem lock1_wave10_coupling_and_h1_margins {R Δ : ℝ}
     have hfac_pos : 0 ≤ 1 / 2 - (x + c) / 6 + (x ^ 2 + x * c + c ^ 2) / 24 := by
       have h1 : 0 ≤ (x ^ 2 + x * c + c ^ 2) / 24 := by positivity
       have h2 : (x + c) / 6 ≤ (c + c) / 6 :=
-        div_le_div_of_nonneg_right (add_le_add_right hx_le_c c) (by norm_num)
+        div_le_div_of_nonneg_right (add_le_add hx_le_c le_rfl) (by norm_num)
       have h3 : (c + c) / 6 ≤ 1 / 2 := by dsimp only [c]; norm_num
       linarith
     have hprod : 0 ≤ (c - x) * (1 / 2 - (x + c) / 6 + (x ^ 2 + x * c + c ^ 2) / 24) :=
