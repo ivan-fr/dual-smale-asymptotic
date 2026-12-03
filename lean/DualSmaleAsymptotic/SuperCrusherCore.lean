@@ -604,10 +604,12 @@ theorem zero_log_univ_interval_integral {a b C : ℝ}
       simp
     have hsqC : HasDerivAt (fun x : ℝ => x ^ 2 + C) (2 * s) s :=
       (hsq.add (hasDerivAt_const s C)).congr_deriv (by ring)
-    have hlog1 : HasDerivAt (fun x : ℝ => Real.log (x ^ 2)) ((s ^ 2)⁻¹ * (2 * s)) s :=
-      (Real.hasDerivAt_log hs2_ne).comp s hsq
-    have hlog2 : HasDerivAt (fun x : ℝ => Real.log (x ^ 2 + C)) ((s ^ 2 + C)⁻¹ * (2 * s)) s :=
-      (Real.hasDerivAt_log hden_ne).comp s hsqC
+    have hlog1 : HasDerivAt (fun x : ℝ => Real.log (x ^ 2)) ((s ^ 2)⁻¹ * (2 * s)) s := by
+      have h := (Real.hasDerivAt_log hs2_ne).comp s hsq
+      exact h
+    have hlog2 : HasDerivAt (fun x : ℝ => Real.log (x ^ 2 + C)) ((s ^ 2 + C)⁻¹ * (2 * s)) s := by
+      have h := (Real.hasDerivAt_log hden_ne).comp s hsqC
+      exact h
     refine ((hlog1.sub hlog2).const_mul (2 / C)).congr_deriv ?_
     have hC_ne : C ≠ 0 := ne_of_gt hC
     have hprod_ne : C * s ^ 2 * (s ^ 2 + C) ≠ 0 :=
