@@ -322,10 +322,10 @@ theorem rgSaddle_phi_second_deriv_eq :
   rw [h92, h2c]
   have h5 : Real.sqrt 5 * Real.sqrt 5 = 5 := Real.mul_self_sqrt (by norm_num)
   apply Complex.ext
-  · simp only [sq, Complex.mul_re, Complex.sub_re, Complex.sub_im,
+  · simp only [sq, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
       Complex.ofReal_re, Complex.ofReal_im]
     linear_combination -(13 / 9 : ℝ) * h5
-  · simp only [sq, Complex.mul_im, Complex.sub_re, Complex.sub_im,
+  · simp only [sq, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
       Complex.ofReal_re, Complex.ofReal_im]
     linear_combination -((2 / 9 : ℝ) * Real.sqrt 5) * h5
 
