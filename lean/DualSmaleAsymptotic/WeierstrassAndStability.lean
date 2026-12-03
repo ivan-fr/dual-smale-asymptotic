@@ -134,8 +134,8 @@ theorem weierstrass_canonical_factor_bound (z : ℂ) :
       intro t
       have he : HasDerivAt (fun s : ℝ => Real.exp (s * (-x))) (Real.exp (t * (-x)) * (-x)) t := by
         simpa [one_mul] using ((hasDerivAt_id' t).mul_const (-x)).exp
-      have h1x : HasDerivAt (fun s : ℝ => 1 + s * x) x t := by
-        simpa [zero_add, one_mul] using (hasDerivAt_const t (1 : ℝ)).add ((hasDerivAt_id' t).mul_const x)
+      have h1x : HasDerivAt (fun s : ℝ => 1 + s * x) x t :=
+        (((hasDerivAt_id' t).mul_const x).const_add (1 : ℝ)).congr_deriv (one_mul x)
       have hy : HasDerivAt (fun s : ℝ => s * y) y t := by
         simpa [one_mul] using (hasDerivAt_id' t).mul_const y
       have hcos : HasDerivAt (fun s : ℝ => Real.cos (s * y)) (-Real.sin (t * y) * y) t := hy.cos
@@ -146,8 +146,8 @@ theorem weierstrass_canonical_factor_bound (z : ℂ) :
       intro t
       have he : HasDerivAt (fun s : ℝ => Real.exp (s * (-x))) (Real.exp (t * (-x)) * (-x)) t := by
         simpa [one_mul] using ((hasDerivAt_id' t).mul_const (-x)).exp
-      have h1x : HasDerivAt (fun s : ℝ => 1 + s * x) x t := by
-        simpa [zero_add, one_mul] using (hasDerivAt_const t (1 : ℝ)).add ((hasDerivAt_id' t).mul_const x)
+      have h1x : HasDerivAt (fun s : ℝ => 1 + s * x) x t :=
+        (((hasDerivAt_id' t).mul_const x).const_add (1 : ℝ)).congr_deriv (one_mul x)
       have hy : HasDerivAt (fun s : ℝ => s * y) y t := by
         simpa [one_mul] using (hasDerivAt_id' t).mul_const y
       have hcos : HasDerivAt (fun s : ℝ => Real.cos (s * y)) (-Real.sin (t * y) * y) t := hy.cos

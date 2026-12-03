@@ -92,6 +92,7 @@ theorem built_in_truncation {m : ℕ} (w : Fin m → ℂ) {L δ : ℝ} {K : ℕ}
     (hK : (Finset.univ.filter (fun k : Fin m => δ ≤ ‖w k‖)).card = K) :
     (δ * L) ^ K ≤ ∏ k : Fin m, (‖w k‖ * L) := by
   have hmax := built_in_truncation_max w (δ := δ) hL hL_ge
+  dsimp only at hmax
   rw [hK] at hmax
   have hpow : (δ * L) ^ K ≤ (max (δ * L) 1) ^ K :=
     pow_le_pow_left₀ (mul_nonneg hδ hL) (le_max_left (δ * L) 1) K
