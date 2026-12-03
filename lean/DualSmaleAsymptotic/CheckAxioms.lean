@@ -68,3 +68,42 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.maria_split_triangle
 #print axioms DualSmaleAsymptotic.maria_split_triangle_complex
 #print axioms DualSmaleAsymptotic.maria_split_log_kernel_le
+
+-- Module 6: GoldenAndBernoulli.lean
+#print axioms DualSmaleAsymptotic.golden_inequality
+#print axioms DualSmaleAsymptotic.half_le_log_three
+#print axioms DualSmaleAsymptotic.log_square_bound
+#print axioms DualSmaleAsymptotic.bernoulli_rpow_le
+#print axioms DualSmaleAsymptotic.bernoulli_prod_lower_bound
+#print axioms DualSmaleAsymptotic.integral_one_sub_rpow
+#print axioms DualSmaleAsymptotic.real_positive_bernoulli_bound
+#print axioms DualSmaleAsymptotic.real_positive_bernoulli_gt_one
+
+-- Module 7: CesaroFejerHalfDisk.lean
+#print axioms DualSmaleAsymptotic.single_hockey_stick_rev
+#print axioms DualSmaleAsymptotic.double_hockey_stick_rev
+#print axioms DualSmaleAsymptotic.hockey_stick_identity
+#print axioms DualSmaleAsymptotic.cesaro_weight_sum_identity
+#print axioms DualSmaleAsymptotic.cesaroWeight_pos
+#print axioms DualSmaleAsymptotic.cesaroWeight_sum_eq_one
+#print axioms DualSmaleAsymptotic.oneOutlierF_eq_fejer_poly
+#print axioms DualSmaleAsymptotic.oneOutlierF_two_eq_one
+#print axioms DualSmaleAsymptotic.coincidingQ0_one_eq_oneOutlierF
+#print axioms DualSmaleAsymptotic.coincidingQ0_eq_cesaro_convex_comb
+#print axioms DualSmaleAsymptotic.coincidingQ0_re_gt_one_on_circle
+
+-- Module 8: CenteredLocalBallCore.lean
+#print axioms DualSmaleAsymptotic.succ_mul_choose_eq
+#print axioms DualSmaleAsymptotic.mul_choose_eq_mul_choose_pred
+#print axioms DualSmaleAsymptotic.two_mul_choose_two
+#print axioms DualSmaleAsymptotic.elemSym_norm_le_choose_mul_pow
+#print axioms DualSmaleAsymptotic.elemSym_norm_linear_bound
+#print axioms DualSmaleAsymptotic.elemSym_norm_quad_bound
+#print axioms DualSmaleAsymptotic.elemSym_norm_div_choose_le
+#print axioms DualSmaleAsymptotic.sum_sq_eq_sum_pow_two_add_two_elemSym
+#print axioms DualSmaleAsymptotic.elemSym_two_centered_bound
+#print axioms DualSmaleAsymptotic.centeredCoreFactor_sub_one_norm_le
+#print axioms DualSmaleAsymptotic.centeredCoreFactor_norm_bounds
+#print axioms DualSmaleAsymptotic.segment_remainder_factor_bound
+#print axioms DualSmaleAsymptotic.ten_mul_n_mul_two_thirds_pow_lt_one
+#print axioms DualSmaleAsymptotic.centered_local_ball_mean_sq_gt_one

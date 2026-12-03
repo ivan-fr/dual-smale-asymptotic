@@ -3,3 +3,6 @@ import DualSmaleAsymptotic.WeierstrassAndStability
 import DualSmaleAsymptotic.OriginCornerAlgebra
 import DualSmaleAsymptotic.CapacityTruncation
 import DualSmaleAsymptotic.ACFAlgebra
+import DualSmaleAsymptotic.GoldenAndBernoulli
+import DualSmaleAsymptotic.CesaroFejerHalfDisk
+import DualSmaleAsymptotic.CenteredLocalBallCore
