@@ -12,3 +12,5 @@ import DualSmaleAsymptotic.GraceHeawoodUnivalence
 import DualSmaleAsymptotic.EffectiveThresholdAssembly
 import DualSmaleAsymptotic.N0CrusherCore
 import DualSmaleAsymptotic.RGCascadeAndU0Core
+import DualSmaleAsymptotic.SuperCrusherCore
+import DualSmaleAsymptotic.FinalClosuresCore
