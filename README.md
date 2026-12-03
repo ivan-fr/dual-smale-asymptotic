@@ -4,11 +4,11 @@
 [![Lean 4 CI](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml)
 
 **Author:** Ivan Besevic (ESIEE-IT, France; ORCID: `0009-0004-4124-1465`)  
-**Preprint (`v1.8`, December 3, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex) | **Lean 4.36.0 (`170` audited theorems, CI GREEN):** [`lean/`](lean/)
+**Preprint (`v1.8`, December 3, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex) | **Lean 4.36.0 (`220` audited theorems, CI GREEN):** [`lean/`](lean/)
 
 ---
 
-## Main Results (`v1.8` — $N_0(0.5, 0.5) = 4.39 \times 10^{18}$, RG Cascade Disproof of $n r_n/|\zeta_*| \ge c_*$, & 170 Lean 4 Theorems!)
+## Main Results (`v1.8` — $N_0(0.5, 0.5) = 4.39 \times 10^{18}$, RG Cascade Disproof of $n r_n/|\zeta_*| \ge c_*$, & 220 Lean 4 Theorems!)
 
 For any normalized complex polynomial $P(z) = z + a_2 z^2 + \dots + a_n z^n \in \mathbb{C}[z]$ ($a_n \neq 0$, $n \ge 2$) with inverse critical points $w_0 = 1, w_1, \dots, w_{n-2} \in \overline{\mathbb{D}} \setminus \{0\}$ ($\zeta_k = 1/w_k$), the **Dual Smale Mean Value Conjecture** (Dubinin–Sugawa 2009; Ng 2007) asserts that
 
@@ -36,7 +36,7 @@ We prove the **fully effective, compactness-free, Dini-free asymptotic Dual Smal
 ```text
 dual-smale-asymptotic/
 ├── .github/workflows/ci.yml           # Pure-kernel Lean 4.36.0 CI + strict axiom gate
-├── lean/                              # 170 pure-kernel Lean 4.36.0 theorems (CI GREEN, 0 sorry, 0 native_decide)
+├── lean/                              # 220 pure-kernel Lean 4.36.0 theorems (CI GREEN, 0 sorry, 0 native_decide)
 │   ├── DualSmaleAsymptotic/
 │   │   ├── Basic.lean                 # Dual Smale quotient, scale invariance, parallel-axis identity
 │   │   ├── WeierstrassAndStability.lean # Weierstrass canonical factor, AM-GM tail, lens overlap
@@ -50,7 +50,9 @@ dual-smale-asymptotic/
 │   │   ├── PerturbedACFCore.lean      # Perturbed 2D ACF Koebe identity, sharp K=1 & finite-radius J1+J2
 │   │   ├── GraceHeawoodUnivalence.lean# 95.68% Grace-Heawood univalence & Beurling-Green > Dubinin 2019
 │   │   ├── EffectiveThresholdAssembly.lean # Step-1 bounds, Maria-split elim & 3-regime Effective Main Thm 1
-│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (170 theorems)
+│   │   ├── N0CrusherCore.lean         # Tangent Lemma, Segment-2, Step 1, Decoupled Lock 2 & N0 < 4.4e18 cert
+│   │   ├── RGCascadeAndU0Core.lean    # RG telescoping (21/13), saddle phi'(s_+)=0 & |zP'/P|<=sqrt(n) on U0
+│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (220 theorems)
 │   ├── lakefile.toml
 │   ├── lake-manifest.json
 │   └── lean-toolchain
@@ -109,5 +111,5 @@ python3 scripts/verify_rn_zetastar_all_n.py
 - **`v1.5`:** **Universal Finite-$n$ 2D ACF Contraction**, **All-Finite-$n$, All-$K$ Exact-Cancellation Contraction**, **5-Line Principal Univalence Radius Bounds**, **4× Sharpened Lock 3 Univalence Bound** ($n = 271 \to n = 26$), and two sharp **Ramified Blaschke Derivative Inequalities**.
 - **`v1.6`:** **100% Effective, Compactness-Free, Dini-Free Main Theorem 1** ($N_0(0.5, 0.5) = 1.22 \times 10^{39}$) + **6 Unconditional Wave-5 R2-i / Perturbed 2D ACF Theorems** + **88 pure-kernel Lean 4.36.0 theorems GREEN**.
 - **`v1.7`:** **Crushed Effective Threshold $N_0(\delta, \eta) = O(R_0^{8}\log R_0)$** — **$N_0(0.5, 0.5) = 4.39 \times 10^{18}$** ($2.78 \times 10^{20}\times$ smaller than `v1.6` and **56+ orders of magnitude smaller than $10^{75}$**!) + **95.68% Grace–Heawood Principal Univalence Bound** & 4-line Beurling–Green ($M_n \ge 1/n$) + **Wave-7 Origin-Corner Closures** (full open half-plane $|\arg| \le \frac{\pi}{2} - \eta_0$, order-2 Gaussian Stokes, genus-1) + **170 Pure-Kernel Lean 4.36.0 Theorems across 12 Modules (100% GREEN on CI)**.
-- **`v1.8` (current):** **Definitive Disproof of $n r_n/|\zeta_*| \ge c_* > 0$ via Self-Similar RG Cascade** ($\inf_{P \in \mathcal{P}_n} n r_n / |\zeta_*| \le C n^{-\eta} \to 0$, 80-digit verified down to $0.1059 < 2/5$ at $n = 374{,}495$ while $M_n = \Theta(n) \to \infty$) + **5-Line Universal 2D ACF Distortion Bound $|z P'(z)/P(z)| \le \sqrt{n}$ on $\overline{U_0(r_n)}$** + **4-Line Equilibrium-Measure Domination $\omega(0, E, U_0(r_n)) \le n\,\mu_{\overline{U_0(r_n)}}(E)$** explaining the non-convex pinching mechanism.
+- **`v1.8` (current):** **Definitive Disproof of $n r_n/|\zeta_*| \ge c_* > 0$ via Self-Similar RG Cascade** ($\inf_{P \in \mathcal{P}_n} n r_n / |\zeta_*| \le C n^{-\eta} \to 0$, 80-digit verified down to $0.1059 < 2/5$ at $n = 374{,}495$ while $M_n = \Theta(n) \to \infty$) + **5-Line Universal 2D ACF Distortion Bound $|z P'(z)/P(z)| \le \sqrt{n}$ on $\overline{U_0(r_n)}$** + **4-Line Equilibrium-Measure Domination $\omega(0, E, U_0(r_n)) \le n\,\mu_{\overline{U_0(r_n)}}(E)$** + **220 Pure-Kernel Lean 4.36.0 Theorems across 14 Modules (100% GREEN on CI, incl. zero-hypothesis `N₀(0.5, 0.5) < 4.4e18` & RG saddle proofs)**.
 - **`v2` (in progress):** Pushing effective $N_0$ even lower, closing the final $360^\circ$ unbounded-aspect-ratio flat-potential / opposing-drift micro-obstructions, and pushing pure-kernel Lean 4.36.0 past 200+ theorems.
