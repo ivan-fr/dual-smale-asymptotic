@@ -4,11 +4,11 @@
 [![Lean 4 CI](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml)
 
 **Author:** Ivan Besevic (ESIEE-IT, France; ORCID: `0009-0004-4124-1465`)  
-**Preprint (`v1.9`, December 3, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex) | **Lean 4.36.0 (`220` audited theorems, CI GREEN):** [`lean/`](lean/)
+**Preprint (`v1.9`, December 3, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex) | **Lean 4.36.0 (`275` audited theorems, CI GREEN):** [`lean/`](lean/)
 
 ---
 
-## Main Results (`v1.9` — $N_0(0.5, 0.5) = 4.65 \times 10^{12}$ ($O(R_0^6\log R_0)$) & 220 Pure-Kernel Lean 4 Theorems!)
+## Main Results (`v1.9` — $N_0(0.5, 0.5) = 4.65 \times 10^{12}$ ($O(R_0^6\log R_0)$) & 275 Pure-Kernel Lean 4 Theorems!)
 
 For any normalized complex polynomial $P(z) = z + a_2 z^2 + \dots + a_n z^n \in \mathbb{C}[z]$ ($a_n \neq 0$, $n \ge 2$) with inverse critical points $w_0 = 1, w_1, \dots, w_{n-2} \in \overline{\mathbb{D}} \setminus \{0\}$ ($\zeta_k = 1/w_k$), the **Dual Smale Mean Value Conjecture** (Dubinin–Sugawa 2009; Ng 2007) asserts that
 
@@ -36,7 +36,7 @@ We prove the **fully effective, compactness-free, Dini-free asymptotic Dual Smal
 ```text
 dual-smale-asymptotic/
 ├── .github/workflows/ci.yml           # Pure-kernel Lean 4.36.0 CI + strict axiom gate
-├── lean/                              # 220 pure-kernel Lean 4.36.0 theorems (CI GREEN, 0 sorry, 0 native_decide)
+├── lean/                              # 275 pure-kernel Lean 4.36.0 theorems (CI GREEN, 0 sorry, 0 native_decide)
 │   ├── DualSmaleAsymptotic/
 │   │   ├── Basic.lean                 # Dual Smale quotient, scale invariance, parallel-axis identity
 │   │   ├── WeierstrassAndStability.lean # Weierstrass canonical factor, AM-GM tail, lens overlap
@@ -52,7 +52,9 @@ dual-smale-asymptotic/
 │   │   ├── EffectiveThresholdAssembly.lean # Step-1 bounds, Maria-split elim & 3-regime Effective Main Thm 1
 │   │   ├── N0CrusherCore.lean         # Tangent Lemma, Segment-2, Step 1, Decoupled Lock 2 & N0 < 4.4e18 cert
 │   │   ├── RGCascadeAndU0Core.lean    # RG telescoping (21/13), saddle phi'(s_+)=0 & |zP'/P|<=sqrt(n) on U0
-│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (220 theorems)
+│   │   ├── SuperCrusherCore.lean      # Rouche Lock 3, 2sqrt(1+x)+x-2 AM-GM, cross-term-free & N0 < 4.7e12 cert
+│   │   ├── FinalClosuresCore.lean     # Cartan-circle R2-i, radial balance, V-shape Shannon entropy & k-stars
+│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (275 theorems)
 │   ├── lakefile.toml
 │   ├── lake-manifest.json
 │   └── lean-toolchain
@@ -114,5 +116,5 @@ python3 scripts/verify_wave9_supercrusher.py
 - **`v1.6`:** **100% Effective, Compactness-Free, Dini-Free Main Theorem 1** ($N_0(0.5, 0.5) = 1.22 \times 10^{39}$) + **6 Unconditional Wave-5 R2-i / Perturbed 2D ACF Theorems** + **88 pure-kernel Lean 4.36.0 theorems GREEN**.
 - **`v1.7`:** **Crushed Effective Threshold $N_0(\delta, \eta) = O(R_0^{8}\log R_0)$** — **$N_0(0.5, 0.5) = 4.39 \times 10^{18}$** + **95.68% Grace–Heawood Principal Univalence Bound** & 4-line Beurling–Green ($M_n \ge 1/n$) + **Wave-7 Origin-Corner Closures** (full open half-plane $|\arg| \le \frac{\pi}{2} - \eta_0$, order-2 Gaussian Stokes, genus-1) + **170 Pure-Kernel Lean 4.36.0 Theorems GREEN**.
 - **`v1.8`:** **Definitive Disproof of $n r_n/|\zeta_*| \ge c_* > 0$ via Self-Similar RG Cascade** ($\inf n r_n / |\zeta_*| \le C n^{-\eta} \to 0$) + **5-Line Universal 2D ACF Distortion Bound $|z P'(z)/P(z)| \le \sqrt{n}$ on $\overline{U_0(r_n)}$** + **4-Line Equilibrium-Measure Domination** + **220 Pure-Kernel Lean 4.36.0 Theorems across 14 Modules (100% GREEN on CI)**.
-- **`v1.9` (current):** **Super-Crushed $O(R_0^{6}\log R_0)$ Effective Main Theorem 1** — **$N_0(0.5, 0.5) = 4.65 \times 10^{12}$** ($9.44\times 10^5\times$ smaller than `v1.7`, **$2.62\times 10^{26}\times$ smaller than `v1.6`**, and **62+ orders of magnitude smaller than $10^{75}$**!) via Exact-Exponential Rouché Lock 3 ($c_0 = 1.001$), Scale-Invariant Zero-Log Parseval 2D ACF, Harmonic-$m_2$ Coupling + $\Gamma_0$-Adaptive Linear Containment ($R_{1,\mathrm{s}} = 6 R + 9$), 2nd-Order Step 1, and Upgraded $O(R^4)$ Lock 2 + **Cartan-Circle Closure of ALL $\sigma \neq \delta_0$ in (R2-i) with $\liminf K_n/\log n > 0$** + **Universal Radial-Balance, Capacity–Energy, V-Shape Shannon Entropy, and Complete $k$-Star Power-Law Closures for (R3-final)**.
-- **`v2` (in progress):** Closing the final ultra-thin $360^\circ$ micro-slivers and formalizing the Wave-9 $O(R_0^6\log R_0)$ theorems in pure-kernel Lean 4.36.0.
+- **`v1.9` (current):** **Super-Crushed $O(R_0^{6}\log R_0)$ Effective Main Theorem 1** — **$N_0(0.5, 0.5) = 4.65 \times 10^{12}$** ($9.44\times 10^5\times$ smaller than `v1.7`, **$2.62\times 10^{26}\times$ smaller than `v1.6`**, and **62+ orders of magnitude smaller than $10^{75}$**!) via Exact-Exponential Rouché Lock 3 ($c_0 = 1.001$), Scale-Invariant Zero-Log Parseval 2D ACF, Harmonic-$m_2$ Coupling + $\Gamma_0$-Adaptive Linear Containment ($R_{1,\mathrm{s}} = 6 R + 9$), 2nd-Order Step 1, and Upgraded $O(R^4)$ Lock 2 + **Cartan-Circle Closure of ALL $\sigma \neq \delta_0$ in (R2-i) with $\liminf K_n/\log n > 0$** + **Universal Radial-Balance, Capacity–Energy, V-Shape Shannon Entropy, and Complete $k$-Star Power-Law Closures for (R3-final)** + **275 Pure-Kernel Lean 4.36.0 Theorems across 16 Modules (100% GREEN on CI, incl. zero-hypothesis `N₀''(0.5, 0.5) < 4.7e12` certificate)**.
+- **`v2` (in progress):** Pushing effective $N_0$ below $10^9$, closing the final ultra-thin $360^\circ$ micro-slivers, and attacking Case-2 all-$n$ bounds.
