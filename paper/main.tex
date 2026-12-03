@@ -1,0 +1,1513 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,microtype,hyperref}
+\usepackage[margin=1in]{geometry}
+\sloppy
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cL}{\mathcal{L}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\capc}{cap}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\Var}{Var}
+
+\title[Asymptotic Dual Smale Conjecture via Potential Theory and ACF Monotonicity]{%
+  The Asymptotic Dual Smale Mean Value Conjecture\\
+  for Non-Origin-Collapsing Polynomials via Potential Theory,\\
+  2D Alt--Caffarelli--Friedman Monotonicity, and Quantitative Stability}
+
+\author{Ivan Besevic}
+\address{ESIEE-IT, France}
+\email{ivan.besevic@edu.esiee-it.fr}
+\thanks{ORCID: \texttt{0009-0004-4124-1465}. Accompanying reproducible
+high-precision verification scripts and revision history (including planned
+Lean~4 formalization) are hosted at
+\url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
+
+\date{December 3, 2026}
+
+\subjclass[2020]{Primary 30C10, 30C15; Secondary 31A15, 31A05, 35B05}
+\keywords{Dual Smale mean value conjecture, critical points of polynomials,
+logarithmic potential theory, weighted equilibrium measure, balayage,
+Alt--Caffarelli--Friedman monotonicity formula, Wasserstein stability,
+polynomial lemniscates}
+
+\begin{document}
+
+\begin{abstract}
+Let $\cP_n$ denote the class of complex polynomials
+$P(z) = z + a_2 z^2 + \dots + a_n z^n$ ($a_n \neq 0$) of degree $n \ge 2$,
+with critical points $\zeta_0, \dots, \zeta_{n-2} \in \C \setminus \{0\}$
+normalized by $w_k := 1/\zeta_k \in \overline{\D} \setminus \{0\}$ and
+$w_0 = 1$. The \emph{Dual Smale Mean Value Conjecture}
+(Dubinin--Sugawa~2009; Ng~2007) asserts that
+$M_n(P) := \max_{0 \le j \le n-2} |n\,P(\zeta_j)/\zeta_j| \ge 1$,
+with equality if and only if $P(z) = \frac{1 - (1 - cz)^n}{nc}$.
+Inspired by Tao's (2022) asymptotic resolution of Sendov's conjecture via
+empirical-measure compactness, we establish the \emph{complete asymptotic Dual
+Smale Mean Value Conjecture for all non-origin-collapsing polynomials}: for
+every $\delta, \eta > 0$ there exists $N_0(\delta, \eta)$ such that every
+non-extremal $P \in \cP_n$ ($n \ge N_0(\delta, \eta)$) having at least
+$\eta(n-1)$ inverse critical points in $\{|w| \ge \delta\}$ satisfies
+$M_n(P) > 1$ strictly. Equivalently, no weak-$\ast$ limit
+$\mu \in \cP(\overline{\D}) \setminus \{\delta_0\}$ of empirical
+inverse-critical-point measures can arise from a sequence of counterexamples.
+
+Our proof is completely self-contained and closes all three non-$\delta_0$
+regimes unconditionally through three independent analytic mechanisms:
+\begin{enumerate}
+  \item \textbf{Generic non-Dirac regime ($m_1(\mu) \neq 0$, $\Var(\mu) > 0$)}:
+    A contour-descent theorem reduces this entire regime to a pure
+    potential-theoretic escape principle (Conjecture~P1), which we prove
+    unconditionally for \emph{arbitrary} compactly supported measures via
+    two-step balayage, weighted logarithmic equilibrium duality, and a
+    self-contained 15-line \emph{2D Alt--Caffarelli--Friedman (ACF)
+    monotonicity proof} of a Universal Subharmonic Gradient Contraction
+    theorem ($|\nabla g| < 1$ on $\{g < 0\}$, valid for arbitrary
+    multiply-connected or Cantor-like support). As a byproduct, we obtain a
+    universal harmonic ratio contraction inequality
+    $G_\Omega|\nabla(P_\Omega/G_\Omega)| \le 1$ on arbitrary planar domains
+    $\Omega \ni \infty$.
+  \item \textbf{Punctured-disk near-Dirac and lens-boundary regime
+    ($\mu = \delta_{z_*}$, $0 < |z_*| \le 1$, arbitrary $o(n)$ outliers)}:
+    We combine a quantitative $W_2(\mu_n, \delta_1)^2 \le 1 - 2\delta$
+    stability theorem (backed by a self-contained all-$n$ centered local ball)
+    with a rescaled-max $W_1$ stability theorem that overlaps $\{|1-z_*|<1\}$
+    across an explicit band of width $\Omega(|z_*|^2)$, eliminating constant
+    blowup along the critical lens boundary $\{|1 - z_*| = 1\} \setminus \{0\}$.
+  \item \textbf{Zero-mean and flat-potential regime ($m_1(\mu) = 0$,
+    $\mu \neq \delta_0$)}: Built-in truncation of the polynomial lemniscate
+    capacity inequality coupled with a finite-$n$ principal univalence radius
+    bound yields the explicit non-asymptotic inequality
+    $M_n \ge 4^{-\frac{n}{K+1}}
+    \bigl(\frac{\delta n}{10(n-1)}\min(|m_1^{(n)}|^{-1},\,\sqrt{6(n-1)})\bigr)^{\frac{K}{K+1}}$
+    ($K = \#\{k : |w_k| \ge \delta\}$), requiring no finite logarithmic energy
+    hypothesis and allowing arbitrary $\mu(\{0\}) \in [0, 1)$ and
+    super-exponentially tiny inverse critical points.
+\end{enumerate}
+We also establish five unconditional theorems covering major sub-regimes of the
+sole remaining origin-collapsing corner $\mu = \delta_0$ (including small
+$\ell^1$-norm, all 1-outlier and antipodal 2-outlier configurations across all
+scales, and drifting clusters down to $|z_n| \ge C\sqrt{K/n}$), isolating the
+exact sub-$\sqrt{\log n/n}$ / multi-scale $\delta_0$ residual problem.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+Let $\cP_n$ denote the space of complex polynomials
+\[
+  P(z) = z + a_2 z^2 + \dots + a_n z^n \in \C[z], \qquad a_n \neq 0,
+\]
+of degree $n \ge 2$, normalized by $P(0) = 0$ and $P'(0) = 1$.
+In 1981, Smale~\cite{Smale1981} posed his celebrated Mean Value Conjecture,
+asking whether every $P \in \cP_n$ has a critical point $\zeta$ ($P'(\zeta)=0$)
+satisfying $|P(\zeta)/\zeta| \le 1 - 1/n$ (or $\le 1$). While Primal Smale's
+conjecture with constant $1$ was recently disproved in high
+degree~\cite{AdamczewskiColbrook2026,JatarNg2026b}, its dual counterpart—the
+\emph{Dual Smale Mean Value Conjecture}, formulated by Dubinin and
+Sugawa~\cite{DubininSugawa2009} (see also Tischler~\cite{Tischler1989} and
+Ng~\cite{Ng2007})—remains open for general degree $n$:
+
+\begin{conjecture}[Dual Smale Mean Value Conjecture]\label{conj:dual-smale}
+For every $n \ge 2$ and every $P \in \cP_n$,
+\begin{equation}\label{eq:dual-smale}
+  M_n(P) := \max_{P'(\zeta) = 0} \left|n\,\frac{P(\zeta)}{\zeta}\right| \ge 1,
+\end{equation}
+with equality if and only if $P(z) = P_{n,c}(z) := \dfrac{1 - (1 - cz)^n}{nc}$
+for some $c \in \C \setminus \{0\}$.
+\end{conjecture}
+
+Write the $n - 1$ critical points of $P$ (counted with multiplicity) as
+$\zeta_0, \dots, \zeta_{n-2} \in \C \setminus \{0\}$, and pass to the inverse
+critical points $w_k := 1/\zeta_k \in \C \setminus \{0\}$, so that
+\[
+  P'(z) = \prod_{k=0}^{n-2} (1 - w_k z), \qquad
+  n\,Q_j(w) := n\,\frac{P(\zeta_j)}{\zeta_j}
+  = n w_j \int_0^{\zeta_j} P'(u)\,du
+  = n \int_0^1 \prod_{k=0}^{n-2} \left(1 - t\,\frac{w_k}{w_j}\right) dt.
+\]
+Since $Q_j(\lambda w) = Q_j(w)$ for every $\lambda \in \C \setminus \{0\}$,
+scaling and rotating so that a largest-modulus inverse critical point equals
+$1$ reduces \eqref{eq:dual-smale} without loss of generality to
+\begin{equation}\label{eq:norm}
+  w = (w_0, \dots, w_{n-2}) \in (\overline{\D} \setminus \{0\})^{n-1},
+  \qquad w_0 = 1,
+\end{equation}
+where $\D := \{z \in \C : |z| < 1\}$ and the unique extremal configuration is
+$w = \mathbf{1} := (1, \dots, 1)$ (corresponding to $P_{n,1}(z) =
+\frac{1 - (1-z)^n}{n}$).
+
+Previously, Conjecture~\ref{conj:dual-smale} was known unconditionally for
+$n \le 4$~\cite{DubininSugawa2009}, $n = 5, 6, 7$~\cite{HKK2019,HKK2025},
+$n = 8$ via global weighted-$L^2$ sum-of-squares (with the Kayumov--Khammatova
+functional $F_n \ge 0$~\cite{KK2026} failing for all $n \ge 9$), and for all
+odd polynomials of arbitrary degree~\cite{Tang2025}. For general $n$, the
+unconditional lower bound improved successively from $4^{-n}/n$%
+~\cite{DubininSugawa2009} to $4^{-n}$~\cite{NgZhang2016},
+$\frac{1}{n}\tan(\frac{\pi}{4n}) \sim \frac{\pi}{4n^2}$~\cite{Dubinin2019},
+and $\frac{\pi}{2n(n+1)}$~\cite{JatarNg2026a}.
+
+Inspired by Terence Tao's~\cite{Tao2022} weak-$\ast$ compactness resolution of
+Sendov's conjecture for sufficiently high degrees $n \ge N_0$, we associate to
+each normalized $P \in \cP_n$ its empirical inverse-critical-point measure
+\[
+  \mu_n := \frac{1}{n - 1} \sum_{k=0}^{n-2} \delta_{w_k} \in \cP(\overline{\D}),
+  \qquad m_1^{(n)} := \int_{\overline{\D}} w\,d\mu_n(w)
+  = \frac{1}{n-1}\sum_{k=0}^{n-2} w_k.
+\]
+Passing to a weak-$\ast$ limit $\mu_n \rightharpoonup \mu \in \cP(\overline{\D})$
+along any hypothetical sequence of counterexamples partitions
+$\cP(\overline{\D})$ into four exhaustive regimes:
+\begin{itemize}
+  \item \textbf{Lock~1 (Generic non-Dirac)}: $m_1(\mu) \neq 0$ and
+    $\Var(\mu) > 0$ (i.e.\ $\mu \neq \delta_{m_1(\mu)}$);
+  \item \textbf{Lock~2 (Punctured-disk Dirac)}: $\mu = \delta_{z_*}$ with
+    $z_* \in \overline{\D} \setminus \{0\}$ (allowing arbitrary $o(n)$ outliers);
+  \item \textbf{Lock~3 (Zero-mean / flat-potential)}: $m_1(\mu) = 0$ and
+    $\mu \neq \delta_0$;
+  \item \textbf{Residual corner (Origin collapse)}: $\mu = \delta_0$ (meaning
+    almost all critical points escape to $\infty$).
+\end{itemize}
+In this paper we close **Locks~1, 2, and~3 completely and unconditionally**,
+yielding the full asymptotic Dual Smale Mean Value Conjecture for all
+non-origin-collapsing polynomials.
+
+\begin{theorem}[Main Theorem~1 --- Asymptotic Dual Smale for Non-Origin-Collapsing Polynomials]
+\label{thm:main1}
+For every $\delta > 0$ and $\eta > 0$, there exists $N_0(\delta, \eta) \in \N$
+such that for every degree $n \ge N_0(\delta, \eta)$ and every $P \in \cP_n$
+whose normalized inverse critical points $w_0 = 1, w_1, \dots, w_{n-2} \in
+\overline{\D} \setminus \{0\}$ satisfy
+\begin{equation}\label{eq:non-origin}
+  \frac{1}{n - 1}\,\#\big\{k \in \{0,\dots,n-2\} : |w_k| \ge \delta\big\} \ge \eta,
+\end{equation}
+we have
+\[
+  \max_{0 \le j \le n-2} \left|n\,\frac{P(\zeta_j)}{\zeta_j}\right| > 1
+\]
+unless $P(z) = \frac{1 - (1 - cz)^n}{nc}$ for some $c \in \C \setminus \{0\}$.
+Equivalently, if $(P_{n_m})$ ($n_m \to \infty$) is any sequence of non-extremal
+polynomials in $\cP_{n_m}$ violating \eqref{eq:dual-smale} (or attaining equality),
+then its empirical inverse-critical-point measures must collapse weak-$\ast$ to
+the Dirac mass at the origin: $\mu_{n_m} \rightharpoonup \delta_0$.
+\end{theorem}
+
+Theorem~\ref{thm:main1} is assembled from three standalone theorems of
+independent interest in potential theory, free-boundary analysis, and geometric
+function theory, which we state next.
+
+\begin{theorem}[Main Theorem~2 --- Universal Subharmonic Gradient Contraction \& Conjecture~P1]
+\label{thm:main2}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{(Universal Subharmonic Gradient Contraction --- USGC)}
+    Let $\lambda \in \cP(S)$ be any compactly supported Borel probability
+    measure on $S := \supp(\lambda) \subset \C$ (of arbitrary connectivity or
+    topology), let $t > 0$ and $F \in \R$, and set
+    \[
+      g(u) := t\big(V_\lambda(u) - F\big) + \re(u), \qquad
+      V_\lambda(u) := \int_S \log|u - w|\,d\lambda(w).
+    \]
+    If $g(u) \ge 0$ for every $u \in S$, then
+    \[
+      |\nabla g(z)| < 1 \qquad \text{strictly for every }
+      z \in D_- := \{u \in \C : g(u) < 0\}.
+    \]
+  \item \textbf{(Conjecture~P1 --- Escape Beyond $|m_1(\mu)|$)}
+    For every $\mu \in \cP(\overline{\D})$ with $m_1(\mu) := \int w\,d\mu(w)
+    \neq 0$ and $\mu \neq \delta_{m_1(\mu)}$, let $\cW_0(\mu)$ be the
+    unbounded connected component of $\{w \in \C \setminus \{0\} :
+    V_\mu(w) < \log|w|\}$ containing $\{R\,m_1(\mu) : R \gg 1\}$. Then
+    \[
+      \cW_0(\mu) \cap \supp(\mu) \cap \big\{w \in \C : |w| > |m_1(\mu)|\big\}
+      \neq \emptyset.
+    \]
+  \item \textbf{(Universal Harmonic Ratio Contraction --- UHRC)}
+    For every planar domain $\Omega \subset \widehat{\C}$ containing $\infty$
+    with non-polar boundary $\partial\Omega$, let $G_\Omega(z) :=
+    G_\Omega(z, \infty)$ be its Green's function with pole at $\infty$, and
+    let $P_\Omega$ be the unique harmonic function on $\Omega$ with
+    $P_\Omega(z) = \re(z) + O(1)$ as $z \to \infty$ and $P_\Omega = 0$ q.e.\ on
+    $\partial\Omega$. Then for every $z_0 \in \Omega$,
+    \[
+      G_\Omega(z_0)\,\left|\nabla\!\left(\frac{P_\Omega}{G_\Omega}\right)(z_0)\right|
+      = \left|\nabla P_\Omega(z_0) - \frac{P_\Omega(z_0)}{G_\Omega(z_0)}\,\nabla G_\Omega(z_0)\right|
+      \le 1,
+    \]
+    with equality if and only if $\partial\Omega \subset \{\re(z) = \re(z_0)\}$.
+\end{enumerate}
+\end{theorem}
+
+Remarkably, the heart of Theorem~\ref{thm:main2} is a completely elementary,
+15-line **2D Alt--Caffarelli--Friedman (ACF) monotonicity proof**
+(Lemma~\ref{lem:acf}, inspired by~\cite{ACF1984}) that requires no conformal
+mappings and no topological hypotheses on $S$ or $\Omega$.
+
+\begin{theorem}[Main Theorem~3 --- Uniform Punctured-Disk Dirac Exclusion]
+\label{thm:main3}
+For every $r_0 \in (0, 1]$, there exist explicit constants
+$\varepsilon_{\mathrm{unif}}(r_0) > 0$ and $N_{\mathrm{unif}}(r_0) \in \N$
+(given in Corollary~\ref{cor:punctured-dirac}) such that for every
+$n \ge N_{\mathrm{unif}}(r_0)$, every $z_* \in \overline{\D}$ with
+$|z_*| \ge r_0$, and every non-constant $w \in (\overline{\D} \setminus \{0\})^{n-1}$
+with $w_0 = 1$,
+\[
+  W_1(\mu_n, \delta_{z_*}) := \frac{1}{n-1}\sum_{k=0}^{n-2} |w_k - z_*|
+  \le \varepsilon_{\mathrm{unif}}(r_0)
+  \implies \max_{0 \le j \le n-2} |n\,Q_j(w)| > 1.
+\]
+In particular, no weak-$\ast$ limit of counterexamples can equal $\delta_{z_*}$
+for any $z_* \in \overline{\D} \setminus \{0\}$, with arbitrary $o(n)$ outliers
+and with no blowup of stability constants along the critical lens boundary
+$\cL \setminus \{0\} = \{z_* \in \overline{\D} \setminus \{0\} : |1 - z_*| = 1\}$.
+\end{theorem}
+
+\begin{theorem}[Main Theorem~4 --- Explicit Finite-$n$ Zero-Mean Capacity Lower Bound]
+\label{thm:main4}
+For every $n \ge 2$, every normalized $P \in \cP_n$ ($\max_k |w_k| = 1$), and
+every $\delta \in (0, 1]$ with $K := \#\{k \in \{0,\dots,n-2\} : |w_k| \ge \delta\} \ge 1$,
+\begin{equation}\label{eq:master-lock3}
+  M_n(P) \ge 4^{-\frac{n}{K+1}}
+  \left(\frac{\delta\,n}{10(n-1)}\min\!\left(\frac{1}{|m_1^{(n)}|},\;
+  \sqrt{6(n-1)}\right)\right)^{\frac{K}{K+1}},
+\end{equation}
+with the convention $1/0 = +\infty$. Consequently, if $\mu_n \rightharpoonup \mu$
+with $\mu \neq \delta_0$ and $m_1(\mu) = 0$ (including every flat-potential
+measure $U_\mu \equiv 0$, arbitrary $\mu(\{0\}) \in [0, 1)$, and arbitrary
+super-exponentially tiny inverse critical points), then $M_n(P_n) \to +\infty$.
+\end{theorem}
+
+Finally, we also resolve large portions of the sole remaining origin-collapsing
+corner $\mu = \delta_0$:
+
+\begin{theorem}[Partial Resolution of the Origin Corner $\mu = \delta_0$]
+\label{thm:delta0-partial}
+For normalized $w \in (\overline{\D}\setminus\{0\})^{n-1}$ with $w_0 = 1$,
+$\max_j |n Q_j(w)| > 1$ holds unconditionally in each of the following regimes:
+\begin{enumerate}
+  \item \emph{Small $\ell^1$-norm}: $\sum_{k=1}^{n-2} |w_k| \le 1.79$ ($n \ge 400$),
+    or $\sum_{k=1}^{n-2} |w_k| \le 1$ ($n \ge 4$);
+  \item \emph{All 1-outlier configurations}: $w = (1, z, \dots, z)$ for every
+    $n \ge 3$ and every $z \in \C \setminus \{0, 1\}$;
+  \item \emph{All antipodal 2-outlier configurations}: $w = (1, -1, z, \dots, z)$
+    for every $n \ge 20$ and every $z \in \C \setminus \{0\}$;
+  \item \emph{Drifting clusters above $\sqrt{K/n}$}: clusters around $z_n \to 0$
+    with $K_n$ outliers satisfying $|z_n| \ge C_1\sqrt{K_n/n}$ and
+    $n \ge 5000(|z_n|^{-1} + 1.1)^2$;
+  \item \emph{Sparse zero-mean boundary}: $|m_1^{(n)}| = O(n^{-1/2})$ and
+    $\#\{k : |w_k| \ge \delta\} \ge \frac{(2\log 4 + \varepsilon)n}{\log n}$.
+\end{enumerate}
+\end{theorem}
+
+The paper is organized as follows. Section~\ref{sec:contour} introduces the
+potential-theoretic framework and proves the Contour-Descent Asymptotic Theorem.
+Section~\ref{sec:lock3} proves Main Theorem~\ref{thm:main4} (Lock~3).
+Section~\ref{sec:lock2} proves the self-contained Centered Local Ball Lemma,
+the $W_2 < 1$ Stability Theorem, Main Theorem~\ref{thm:main3} (Lock~2), and
+Theorem~\ref{thm:delta0-partial}. Section~\ref{sec:lock1} proves Main
+Theorem~\ref{thm:main2} (Lock~1) via two-step balayage, weighted equilibrium
+duality, and the 15-line 2D ACF monotonicity formula. Section~\ref{sec:assembly}
+assembles Main Theorem~\ref{thm:main1}, summarizes our 80--600-digit reproducible
+numerical checks, and states the exact residual $\delta_0$ problem and Lean~4
+formalization roadmap.
+
+% ============================================================================
+\section{Potential-Theoretic Setup and Contour-Descent Asymptotics}
+\label{sec:contour}
+% ============================================================================
+
+To any Borel probability measure $\nu \in \cP(\overline{\D})$, associate its
+first moment $m_1(\nu) := \int_{\overline{\D}} w\,d\nu(w)$, its logarithmic
+potential (subharmonic on $\C$, harmonic on $\D$)
+\[
+  U_\nu(z) := \int_{\overline{\D}} \log|1 - z w|\,d\nu(w), \qquad U_\nu(0) = 0,
+\]
+and its holomorphic log-potential on $\D$:
+\[
+  \Phi_\nu(z) := \int_{\overline{\D}} \log(1 - z w)\,d\nu(w)
+  = -\sum_{p=1}^{\infty} \frac{m_p(\nu)}{p}\,z^p,
+  \qquad \re \Phi_\nu(z) = U_\nu(z).
+\]
+For $P_n'(z) = \prod_{k=0}^{n-2}(1 - w_k^{(n)} z)$ with empirical measure
+$\mu_n = \frac{1}{n-1}\sum_{k=0}^{n-2} \delta_{w_k^{(n)}}$, we have
+$|P_n'(z)| = \exp((n-1)U_{\mu_n}(z))$ on $\C$ and
+$P_n'(z) = \exp((n-1)\Phi_{\mu_n}(z))$ on $\D$.
+Under inversion $w = 1/z$, the potential in the $w$-plane takes the standard
+form
+\[
+  h_\nu(w) := U_\nu(1/w) = \int_{\overline{\D}} \log\left|1 - \frac{u}{w}\right| d\nu(u)
+  = V_\nu(w) - \log|w|, \qquad
+  V_\nu(w) := \int \log|w - u|\,d\nu(u),
+\]
+satisfying $h_\nu(w) = -\re(m_1(\nu)/w) + O(|w|^{-2})$ as $w \to \infty$.
+
+When $m_1(\mu) \neq 0$, $U_\mu(z) = -\re(m_1(\mu) z) + O(|z|^2)$ near $z = 0$,
+so there is a unique connected component $V_0(\mu)$ of the open set
+$\{z \in \C : U_\mu(z) < 0\}$ whose closure contains the initial descent
+segment $\{t/m_1(\mu) : 0 < t \ll 1\}$. Equivalently, in the $w = 1/z$ plane,
+$\cW_0(\mu) := \{1/z : z \in V_0(\mu) \setminus \{0\}\}$ is the unique
+unbounded connected component of $\{w \in \C \setminus \{0\} : h_\mu(w) < 0\}$
+containing $\{R\,m_1(\mu) : R \gg 1\}$.
+
+Because $P_n$ is entire, $n Q_j(w^{(n)}) = n w_j^{(n)} \int_\gamma P_n'(u)\,du$
+is independent of the piecewise-$C^1$ path $\gamma$ from $0$ to $\zeta_j^{(n)}$.
+Deforming $\gamma$ inside the \emph{negative} potential basin $V_0(\mu)$
+eliminates oscillatory cancellation completely, with zero assumptions on
+regularity or $o(n)$ outliers:
+
+\begin{theorem}[Contour-Descent Asymptotic Theorem]\label{thm:contour-descent}
+Let $\mu_n = \frac{1}{n-1}\sum_{k=0}^{n-2}\delta_{w_k^{(n)}} \rightharpoonup \mu
+\in \cP(\overline{\D})$ with $m_1 := m_1(\mu) \neq 0$. Suppose a sequence of
+critical points $\zeta_{j_n}^{(n)} = 1/w_{j_n}^{(n)}$ converges to $z_* = 1/w_*$
+($w_* \neq 0$) with $z_* \in V_0(\mu)$ (equivalently $w_* \in \cW_0(\mu)$). Then
+\begin{equation}\label{eq:contour-limit}
+  \lim_{n \to \infty} n\,Q_{j_n}(w^{(n)}) = \frac{w_*}{m_1}.
+\end{equation}
+In particular, if $|w_*| > |m_1|$, then
+$\lim_{n\to\infty} |n\,Q_{j_n}(w^{(n)})| = |w_*|/|m_1| > 1$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Near-origin Laplace integral).}
+Since $|w_k^{(n)}| \le 1$, for all $|u| \le 1/2$ and all $n$:
+\[
+  \big|\Phi_{\mu_n}(u) + m_1^{(n)} u\big|
+  = \left|\frac{1}{n-1}\sum_{k=0}^{n-2}\sum_{p=2}^{\infty} \frac{(w_k^{(n)} u)^p}{p}\right|
+  \le \sum_{p=2}^{\infty} \frac{|u|^p}{2} \le |u|^2.
+\]
+Set $\delta := \min(|m_1|/4, 1/4)$. On the initial segment $\gamma_0(t) = t/m_1$,
+$t \in [0, \delta |m_1|]$, we have $|u(t)| = t/|m_1| \le \delta$, and since
+$m_1^{(n)} \to m_1$, for all sufficiently large $n$ we have
+$\re(m_1^{(n)} u(t)) \ge \frac{3}{4} t$ while $|u(t)|^2 \le \frac{1}{4} t$. Thus
+$U_{\mu_n}(u(t)) = \re \Phi_{\mu_n}(u(t)) \le -\frac{1}{2} t$ for all
+$t \in [0, \delta |m_1|]$. Substituting $t = s/(n-1)$ gives
+$|(n-1) P_n'(u(s/(n-1)))| \le e^{-s/2} \in L^1(0,\infty)$ while
+$P_n'(u(s/(n-1))) \to e^{-s}$ pointwise. By the Dominated Convergence Theorem,
+\[
+  (n - 1)\int_{\gamma_0} P_n'(u)\,du \longrightarrow
+  \frac{1}{m_1}\int_0^\infty e^{-s}\,ds = \frac{1}{m_1}.
+\]
+
+\emph{Step 2 (Exponentially small tail via Dini's theorem).}
+Since $V_0(\mu)$ is open and path-connected and contains both
+$\gamma_0(\delta|m_1|)$ and $z_*$, connect $\gamma_0(\delta|m_1|)$ to $z_*$ by
+a piecewise-$C^1$ path $\gamma_1 \subset V_0(\mu)$, and choose $r > 0$ such
+that $\overline{B(z_*, r)} \subset V_0(\mu)$. Let
+$K := \gamma_1 \cup \overline{B(z_*, r)}$, which is compact and contained in
+$V_0(\mu)$. By upper semicontinuity of $U_\mu$, $c := -\frac{1}{2}\sup_{u \in K}
+U_\mu(u) > 0$.
+
+For each $M > 0$, define the continuous truncated kernel
+$f_M(u, w) := \max(\log|1 - u w|, -M)$ and the continuous function
+$U_\mu^{(M)}(u) := \int_{\overline{\D}} f_M(u, w)\,d\mu(w)$. As $M \uparrow \infty$,
+$U_\mu^{(M)}(u) \downarrow U_\mu(u)$ pointwise on $K$. The open sets
+$\{u \in K : U_\mu^{(M)}(u) < -c\}$ form an increasing open cover of compact
+$K$, so there exists a single $M_0 > 0$ with $\sup_{u \in K} U_\mu^{(M_0)}(u) < -c$.
+Because $(u, w) \mapsto f_{M_0}(u, w)$ is continuous on $K \times \overline{\D}$
+and $\mu_n \rightharpoonup \mu$, $U_{\mu_n}^{(M_0)} \to U_\mu^{(M_0)}$ uniformly
+on $K$. Since $U_{\mu_n} \le U_{\mu_n}^{(M_0)}$ identically, for all
+sufficiently large $n$ we have $\sup_{u \in K} U_{\mu_n}(u) \le -c/2$, hence
+$\sup_{u \in K} |P_n'(u)| \le e^{-(c/2)(n-1)}$. For large $n$,
+$\zeta_{j_n}^{(n)} \in B(z_*, r)$, so appending the segment
+$\gamma_2 = [z_*, \zeta_{j_n}^{(n)}] \subset K$ yields
+\[
+  \left|n w_{j_n}^{(n)} \int_{\gamma_1 \cup \gamma_2} P_n'(u)\,du\right|
+  \le n |w_{j_n}^{(n)}|\big(\operatorname{len}(\gamma_1) + r\big) e^{-(c/2)(n-1)}
+  \longrightarrow 0.
+\]
+Combining Steps~1 and~2 gives
+$n Q_{j_n}(w^{(n)}) = \frac{n}{n-1} w_{j_n}^{(n)} \cdot (n-1)
+\int_{\gamma_0 \cup \gamma_1 \cup \gamma_2} P_n'(u)\,du \to w_*/m_1$.
+\end{proof}
+
+\begin{remark}[Why basin topology is essential]
+Neither straight segments $[0, \zeta_j]$ nor a single steepest-descent curve
+$\arg P'(z) = 0$ suffice in general: for the 3-point measure
+$\mu = \frac{10}{16}\delta_{0.1366} + \frac{3}{16}\delta_{-0.1781+0.9840i}
++ \frac{3}{16}\delta_{-0.1781-0.9840i}$, $\max_{t\in[0,1]} U_\mu(t/w_j) > 0$
+for every $j$ yet $1/w_2 \in V_0(\mu)$ via a curved path; and for
+$\mu = \frac{1}{2}\delta_{0.8} + \frac{1}{4}\delta_{e^{i\theta}}
++ \frac{1}{4}\delta_{e^{-i\theta}}$ ($\cos\theta = 0.9$, $m_1 = 0.85$), the
+unique steepest-descent curve hits $1/0.8 \in V_0(\mu)$ giving $|nQ| \to
+0.8/0.85 < 1$, whereas $V_0(\mu)$ also contains $e^{\mp i\theta}$ giving
+$|nQ| \to 1/0.85 > 1$. Theorem~\ref{thm:contour-descent} immediately reduces
+all of Lock~1 to Conjecture~(P1) in Theorem~\ref{thm:main2}(2).
+\end{remark}
+
+% ============================================================================
+\section{Lock~3: Explicit Finite-$n$ Zero-Mean and Flat-Potential Closure}
+\label{sec:lock3}
+% ============================================================================
+
+For any normalized $P \in \cP_n$ ($\max_k |w_k| = 1$, $a_n = \frac{(-1)^{n-1}}{n}
+\prod_{k=0}^{n-2} w_k$), define four geometric radii:
+\begin{itemize}
+  \item $M_n := \max_{0 \le j \le n-2} |n P(\zeta_j)/\zeta_j|$ (Dual Smale maximum);
+  \item $L_n := \max_{0 \le k \le n-2} |\zeta_k| = (\min_k |w_k|)^{-1} \ge 1$;
+  \item $R_n^{\max} := \max_{0 \le k \le n-2} |P(\zeta_k)|$;
+  \item $r_n := \sup\{r > 0 : \text{the germ of } P^{-1} \text{ at } 0
+    \text{ with } P^{-1}(0) = 0 \text{ extends analytically to } D(0, r)\}$.
+\end{itemize}
+Directly from $|P(\zeta_k)| = \frac{1}{n}|n P(\zeta_k)/\zeta_k|\cdot|\zeta_k|
+\le \frac{M_n L_n}{n}$, we have
+\begin{equation}\label{eq:Rmax-MnLn}
+  n R_n^{\max} \le M_n L_n.
+\end{equation}
+
+\begin{lemma}[Exact Finite-$n$ Lemniscate Capacity / No-Escape Inequality]
+\label{lem:no-escape}
+For every $P \in \cP_n$ ($n \ge 2$) with $P'(z) = \prod_{k=0}^{n-2}(1 - w_k z)$,
+\begin{equation}\label{eq:no-escape}
+  \frac{L_n}{n R_n^{\max}} \prod_{k=0}^{n-2} \big(|w_k|\,L_n\big) \le 4^n,
+  \qquad\text{and hence}\qquad
+  \prod_{k=0}^{n-2} \big(|w_k|\,L_n\big) \le 4^n M_n.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $\varepsilon > 0$ and set $R := R_n^{\max} + \varepsilon > 0$,
+$U := \{z \in \C : |P(z)| < R\}$, and $E_\varepsilon := \{z \in \C : |P(z)| \le R\}$.
+
+\emph{Step 1 ($U$ is connected and $E_\varepsilon$ is a continuum containing $0$
+and all $\zeta_k$).}
+Let $U_1, \dots, U_m$ be the connected components of $U$; each is bounded and
+simply connected by the Maximum Modulus Principle. For each $i$,
+$P|_{U_i} : U_i \to D(0, R)$ is a proper holomorphic map. Choosing a Riemann
+map $\psi_i : \D \to U_i$, $f_i := R^{-1}(P \circ \psi_i) : \D \to \D$ is a
+proper holomorphic self-map of $\D$, hence a finite Blaschke product of some
+degree $d_i \ge 1$, with $\sum_{i=1}^m d_i = n$. Writing
+$f_i(e^{i\theta}) = e^{i\phi_i(\theta)}$ on $\partial\D$, $\phi_i'(\theta) > 0$
+and $\phi_i(2\pi) - \phi_i(0) = 2\pi d_i$, so by the Argument Principle on
+$f_i'(e^{i\theta}) = \phi_i'(\theta) e^{i(\phi_i(\theta) - \theta)}$, $f_i'$
+has exactly $d_i - 1$ zeros in $\D$ counted with multiplicity. Since $\psi_i'$
+is non-vanishing, $U_i$ contains exactly $d_i - 1$ critical points of $P$
+counted with multiplicity. Because every critical point $\zeta_k$ satisfies
+$|P(\zeta_k)| \le R_n^{\max} < R$, all $n - 1$ critical points lie in $U$,
+forcing $n - 1 = \sum_{i=1}^m (d_i - 1) = n - m$, so $m = 1$. By the Open
+Mapping Theorem, $E_\varepsilon = \overline{U}$ is a continuum containing $0$
+and a critical point $\zeta_{\max}$ with $|\zeta_{\max}| = L_n$.
+
+\emph{Step 2 (Exact capacity and Koebe $1/4$ lower bound).}
+On $\C \setminus E_\varepsilon$, $g(z) := \frac{1}{n}\log(|P(z)|/R)$ is the
+Green's function with pole at $\infty$, with Robin constant
+$\gamma(E_\varepsilon) = \frac{1}{n}\log(|a_n|/R)$. Using
+$|a_n| = (n \prod_{k=0}^{n-2} |\zeta_k|)^{-1}$ gives Fekete's formula
+\[
+  \capc(E_\varepsilon) = e^{-\gamma(E_\varepsilon)}
+  = \left(n R \prod_{k=0}^{n-2} |\zeta_k|\right)^{1/n}.
+\]
+Let $\varphi : \{|\xi| > 1\} \to \widehat{\C} \setminus E_\varepsilon$ be the
+exterior Riemann map normalized by $\varphi(\xi) = c\xi + b_0 + b_1\xi^{-1} + \dots$
+with $c = \capc(E_\varepsilon) > 0$. Since $0 \in E_\varepsilon$, the map
+$h(u) := c/\varphi(1/u)$ belongs to the schlicht class $\mathcal{S}$ on $\D$
+and omits $c/\zeta_{\max}$ (as $\zeta_{\max} \in E_\varepsilon$). By the Koebe
+$1/4$ Theorem, $|c/\zeta_{\max}| \ge 1/4$, so $\capc(E_\varepsilon) \ge L_n/4$.
+
+\emph{Step 3 (Assembly).}
+Raising $L_n/4 \le (n R \prod_{k=0}^{n-2} |\zeta_k|)^{1/n}$ to the $n$-th power,
+letting $\varepsilon \to 0^+$, dividing by $n R_n^{\max} \prod_{k=0}^{n-2}|\zeta_k|$
+(noting $R_n^{\max} \ge r_n > 0$ by Lemma~\ref{lem:univalence} below), and
+using $L_n/|\zeta_k| = |w_k| L_n$ yields the first inequality in
+\eqref{eq:no-escape}; combining with \eqref{eq:Rmax-MnLn} gives the second.
+\end{proof}
+
+\begin{lemma}[Explicit Finite-$n$ Principal Univalence Lower Bound]
+\label{lem:univalence}
+For every normalized $P \in \cP_n$ ($n \ge 2$, $\max_k |w_k| = 1$):
+\begin{enumerate}
+  \item There exists a critical point $\zeta_{j_*}$ of $P$ with
+    $|P(\zeta_{j_*})| = r_n$; in particular, $0 < r_n \le R_n^{\max}$.
+  \item With $m_1^{(n)} := \frac{1}{n-1}\sum_{k=0}^{n-2} w_k$ and convention
+    $1/0 = +\infty$,
+    \begin{equation}\label{eq:univalence-lb}
+      (n - 1)\,r_n \ge \frac{1}{10} \min\!\left(\frac{1}{|m_1^{(n)}|},\;
+      \sqrt{6(n - 1)}\right).
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+1. Since $P'(0) = 1$, $r_n > 0$; since $\deg P \ge 2$, $r_n < \infty$ (an
+entire inverse would be affine). If $\partial D(0, r_n)$ contained no critical
+value of $P$, then by properness of $P$, the Inverse Function Theorem, and
+compactness of $\partial D(0, r_n)$, the principal branch of $P^{-1}$ would
+extend analytically across $\partial D(0, r_n)$ to $D(0, r_n + \eta)$ for some
+$\eta > 0$, contradicting the maximality of $r_n$. Thus some critical value
+lies on $\partial D(0, r_n)$, giving $r_n \le R_n^{\max}$.
+
+2. Set $F(u) := (n-1)P(u/(n-1))$ and
+$R := \min\!\bigl(\frac{1}{6|m_1^{(n)}|},\,\sqrt{\frac{n-1}{6}}\bigr)$.
+For all $n \ge 2$, $\sqrt{(n-1)/6} < (n-1)/2$, so for $|u| \le R$,
+$z := u/(n-1)$ satisfies $|w_k z| \le |z| < 1/2$. Using
+$|\log(1 - \xi) + \xi| \le |\xi|^2/(2(1-|\xi|)) \le |\xi|^2$ ($|\xi| \le 1/2$)
+and summing over $k = 0, \dots, n-2$ yields
+\[
+  |\log F'(u)| \le (n-1)|m_1^{(n)}|\,|z| + (n-1)|z|^2
+  \le |m_1^{(n)}| R + \frac{R^2}{n-1} \le \frac{1}{6} + \frac{1}{6} = \frac{1}{3}.
+\]
+Since $e^{1/3} - 1 < 2/5$, we have $|F'(u) - 1| \le e^{1/3} - 1 < 2/5$ on
+$|u| \le R$. Hence $\re F' > 3/5 > 0$ on $D(0, R)$, so $F$ is univalent on
+$D(0, R)$ (Noshiro--Warschawski). Moreover, for $|u| = R$,
+$|F(u) - u| < \frac{2}{5}R$; by Rouch\'e's theorem, $F(D(0, R)) \supset
+D(0, \frac{3}{5}R)$. Rescaling $P^{-1}(w) = \frac{1}{n-1}F^{-1}((n-1)w)$ gives
+$(n-1)r_n \ge \frac{3}{5}R = \frac{1}{10}\min(|m_1^{(n)}|^{-1},\,\sqrt{6(n-1)})$.
+\end{proof}
+
+\begin{proof}[Proof of Main Theorem~\ref{thm:main4}]
+Because $L_n = (\min_j |w_j|)^{-1}$, every single factor satisfies
+$|w_k| L_n \ge 1$. Dropping all indices with $|w_k| < \delta$ from the product
+in \eqref{eq:no-escape}—without splitting $\log(|w_k| L_n)$ and with zero
+assumption on $\sum \log|w_k|$—yields the built-in truncation
+\begin{equation}\label{eq:trunc}
+  \prod_{k=0}^{n-2}\big(|w_k|\,L_n\big)
+  \ge \prod_{|w_k| \ge \delta}\big(|w_k|\,L_n\big)
+  \ge \big(\max(\delta L_n, 1)\big)^K \ge (\delta L_n)^K,
+\end{equation}
+valid regardless of whether $\delta L_n \ge 1$ or $\delta L_n < 1$.
+Substituting \eqref{eq:trunc} into the first inequality of \eqref{eq:no-escape}
+gives $\frac{\delta^K L_n^{K+1}}{n R_n^{\max}} \le 4^n$. Inserting
+$L_n \ge n R_n^{\max}/M_n$ from \eqref{eq:Rmax-MnLn} cancels one power of
+$n R_n^{\max}$:
+\[
+  \frac{\delta^K (n R_n^{\max})^K}{M_n^{K+1}} \le 4^n
+  \implies M_n \ge 4^{-\frac{n}{K+1}} \big(\delta\,n\,R_n^{\max}\big)^{\frac{K}{K+1}}.
+\]
+Applying Lemma~\ref{lem:univalence} ($R_n^{\max} \ge r_n$ and
+\eqref{eq:univalence-lb}) immediately yields \eqref{eq:master-lock3}.
+
+Finally, if $\mu_n \rightharpoonup \mu$ with $\mu \neq \delta_0$ and
+$m_1(\mu) = 0$, choose $\delta \in (0, 1)$ with $2\alpha := \mu(\{|w| > \delta\}) > 0$.
+By the Portmanteau Theorem, $K_n \ge \alpha(n-1)$ for all large $n$, while
+$m_1^{(n)} \to 0$ sends $A_n := \frac{\delta n}{10(n-1)}\min(|m_1^{(n)}|^{-1},
+\sqrt{6(n-1)}) \to +\infty$. Since $n/(K_n+1) \to \le 1/\alpha$ and
+$K_n/(K_n+1) \to 1$, \eqref{eq:master-lock3} forces
+$\liminf_{n\to\infty} M_n / A_n^{K_n/(K_n+1)} \ge 4^{-1/\alpha} > 0$, hence
+$M_n \to +\infty$.
+\end{proof}
+
+\begin{remark}[Concrete thresholds and penetration into $\delta_0$]
+When $\delta = 1$, $K = n - 1$, and $m_1^{(n)} = 0$ (e.g.\ roots of unity),
+\eqref{eq:master-lock3} already exceeds $1$ at $n = 271$ ($M_{\mathrm{LB}} =
+1.0048 > 1$). Furthermore, even when $\mu_n \rightharpoonup \delta_0$
+($K_n = o(n)$), \eqref{eq:master-lock3} forces $M_n \to +\infty$ whenever
+$|m_1^{(n)}| = O(n^{-1/2})$ and
+$K_n \ge \frac{(2\log 4 + \varepsilon)n}{\log n}$ (proving
+Theorem~\ref{thm:delta0-partial}(5)).
+\end{remark}
+
+% ============================================================================
+\section{Lock~2: Quantitative Near-Dirac, Lens-Boundary, and Partial $\delta_0$ Closure}
+\label{sec:lock2}
+% ============================================================================
+
+We first prove a completely self-contained centered local ball theorem and a
+global $W_2(\mu_n, \delta_1)^2 \le 1 - 2\delta$ stability theorem, then combine
+them with a rescaled-max $W_1$ stability theorem to prove Main
+Theorem~\ref{thm:main3} uniformly on $\{r_0 \le |z_*| \le 1\}$.
+
+\subsection{Self-Contained Centered Local Ball and Quantitative $W_2 < 1$ Stability}
+
+\begin{lemma}[Self-Contained All-$n$ Centered Local Ball]\label{lem:local-ball}
+For every $n \ge 15$ and every non-constant $w \in (\C \setminus \{0\})^{n-1}$
+with mean $\bar w := \frac{1}{n-1}\sum_{k=0}^{n-2} w_k \neq 0$, if
+$\max_{0 \le k \le n-2} |w_k/\bar w - 1| \le \frac{1}{4}$, then
+$\max_{0 \le j \le n-2} |n Q_j(w)| > 1$.
+\end{lemma}
+
+\begin{proof}
+Set $d_k := w_k/\bar w - 1$, so $\sum_{k=0}^{n-2} d_k = 0$,
+$\max_k |d_k| \le \frac{1}{4}$, and $V := \sum_{k=0}^{n-2} |d_k|^2 > 0$
+satisfies $\frac{V}{n-1} \le \frac{1}{16}$. By scale invariance,
+$n Q_j(w) = n Q_j(1 + d) = (1 + d_j) C_n(d) - \Delta_{n,j}(d)$, where
+\begin{align*}
+  C_n(d) &:= n \int_0^1 \prod_{k=0}^{n-2}\big((1 - u) - d_k u\big)\,du
+  = 1 + \sum_{r=2}^{n-1} (-1)^r \frac{e_r(d)}{\binom{n-1}{r}}, \\
+  \Delta_{n,j}(d) &:= n(1 + d_j) \int_{1/(1+d_j)}^1
+    \prod_{k=0}^{n-2}\big(1 - (1 + d_k) u\big)\,du,
+\end{align*}
+using $e_1(d) = 0$ and the Beta identity
+$n \int_0^1 u^r (1-u)^{n-1-r}\,du = \binom{n-1}{r}^{-1}$.
+
+For $r = 2$, $e_2(d) = -\frac{1}{2}\sum_k d_k^2$ gives
+$|e_2(d)/\binom{n-1}{2}| \le \frac{V}{(n-1)(n-2)}$. For each $r \ge 3$ and each
+$r$-subset $S \subset \{0,\dots,n-2\}$, averaging $|d_a|\,|d_b| \le
+\frac{1}{2}(|d_a|^2 + |d_b|^2)$ over all $\binom{r}{2}$ pairs in $S$ gives
+\[
+  \prod_{k \in S} |d_k| \le 4^{-(r-2)} \frac{1}{2\binom{r}{2}}
+  \sum_{\{a,b\} \subset S} (|d_a|^2 + |d_b|^2)
+  = \frac{4^{-(r-2)}}{r} \sum_{a \in S} |d_a|^2.
+\]
+Summing over all $\binom{n-1}{r}$ subsets $S$, each index $a$ appears in
+$\binom{n-2}{r-1}$ subsets, so $|e_r(d)|/\binom{n-1}{r} \le
+4^{-(r-2)} \frac{V}{n-1}$. Hence for all $n \ge 15$,
+\[
+  |C_n(d) - 1| \le \frac{V}{n-1}\left(\frac{1}{n-2} + \sum_{r=3}^{\infty} 4^{-(r-2)}\right)
+  = \frac{V}{n-1}\left(\frac{1}{n-2} + \frac{1}{3}\right)
+  \le \frac{16}{39}\frac{V}{n-1}.
+\]
+In particular, $|C_n(d)| \le 1 + \frac{16}{39}\cdot\frac{1}{16} = \frac{40}{39}$
+and $|C_n(d)|^2 \ge 1 - \frac{32}{39}\frac{V}{n-1}$.
+
+To bound $\Delta_{n,j}(d)$, parametrize $u(s) = 1 - s \frac{d_j}{1+d_j}$
+($s \in [0, 1]$), so $(1+d_j)\,du = -d_j\,ds$, $|1 - (1+d_j)u(s)| = (1-s)|d_j|$,
+and for every $k \neq j$,
+\[
+  |1 - (1+d_k) u(s)| = \left|\frac{s d_j - d_k(1 + (1-s)d_j)}{1 + d_j}\right|
+  \le \frac{\frac{1}{4} s + \frac{1}{4}(1 + \frac{1}{4}(1-s))}{3/4}
+  = \frac{5 + 3s}{12} \le \frac{2}{3}.
+\]
+Thus $|\Delta_{n,j}(d)| \le n |d_j|^2 (2/3)^{n-2} \int_0^1 (1-s)\,ds
+= \frac{n}{2}(2/3)^{n-2}|d_j|^2$. Using
+$|n Q_j(1+d)|^2 \ge |(1+d_j)C_n(d)|^2 - 2|(1+d_j)C_n(d)|\,|\Delta_{n,j}(d)|$,
+$2|(1+d_j)C_n(d)| \le 2\cdot\frac{5}{4}\cdot\frac{40}{39} = \frac{100}{39}$,
+and $\frac{1}{n-1}\sum_j |1+d_j|^2 = 1 + \frac{V}{n-1}$ (as $\sum d_j = 0$):
+\begin{align*}
+  \frac{1}{n-1}\sum_{j=0}^{n-2} |n Q_j(w)|^2
+  &\ge \left(1 + \frac{V}{n-1}\right)\left(1 - \frac{32}{39}\frac{V}{n-1}\right)
+     - \frac{50}{39}\,n\left(\frac{2}{3}\right)^{n-2}\frac{V}{n-1} \\
+  &\ge 1 + \frac{5}{39}\left(1 - 10\,n\left(\frac{2}{3}\right)^{n-2}\right)
+     \frac{V}{n-1} > 1,
+\end{align*}
+since $\frac{7}{39} - \frac{32}{39}\cdot\frac{1}{16} = \frac{5}{39}$ and
+$10\,n(2/3)^{n-2} \le 150(2/3)^{13} < 0.78 < 1$ for all $n \ge 15$.
+\end{proof}
+
+We now recall the elementary Weierstrass canonical-factor estimate used in both
+stability theorems below: for any $z_0, \dots, z_{n-2} \in \C$ with
+$\sum_{k=0}^{n-2} z_k = 0$ and $\max_k |z_k| \le B$, the Taylor expansion
+$(1+z)e^{-z} - 1 = \sum_{m=2}^\infty \frac{(-1)^{m-1}(m-1)}{m!}z^m$ satisfies
+$|(1+z)e^{-z} - 1| \le \frac{1}{2}e^{|z|}|z|^2$, whence setting
+$C_0 := \frac{1}{2}e^B$ and $X := C_0 \sum_{k=0}^{n-2} |z_k|^2$,
+\begin{equation}\label{eq:weierstrass}
+  \left|\prod_{k=0}^{n-2}(1 + z_k) - 1\right|
+  = \left|\prod_{k=0}^{n-2}\big((1 + z_k)e^{-z_k}\big) - 1\right|
+  \le e^X - 1 \le X e^X.
+\end{equation}
+
+\begin{theorem}[Quantitative $W_2(\mu_n, \delta_1)^2 < 1$ Stability Theorem]
+\label{thm:w2-stability}
+For every $\delta \in (0, 1/2)$, there exists an explicit threshold
+$N_2(\delta) = O(\delta^{-3})$ such that for every $n \ge N_2(\delta)$ and every
+non-constant $w \in (\overline{\D} \setminus \{0\})^{n-1}$ with $w_0 = 1$,
+\[
+  W_2(\mu_n, \delta_1)^2 := \frac{1}{n-1}\sum_{k=0}^{n-2} |w_k - 1|^2
+  \le 1 - 2\delta
+  \implies \max_{0 \le j \le n-2} |n\,Q_j(w)| > 1.
+\]
+\end{theorem}
+
+\begin{proof}
+If $\max_k |w_k - 1| \le 1/9$, then $|\bar w - 1| \le 1/9$, so
+$|w_k/\bar w - 1| \le \frac{2/9}{8/9} = \frac{1}{4}$ for all $k$, and
+Lemma~\ref{lem:local-ball} yields $\max_j |n Q_j(w)| > 1$ for all $n \ge 15$.
+
+Assume now $\max_k |w_k - 1| > 1/9$, achieved at some $w_m$. Since $w_0 = 1$,
+$|w_0 - \bar w| + |w_m - \bar w| \ge |1 - w_m| > 1/9$, so
+$V_{\mathrm{abs}} := \frac{1}{n-1}\sum_{k=0}^{n-2} |w_k - \bar w|^2
+> \frac{1}{324(n-1)}$. Set $M_2 := \frac{1}{n-1}\sum_k |w_k|^2$. Since
+$|w_k| \le 1$, the parallel-axis identity gives
+$1 - |\bar w|^2 = \frac{1}{n-1}\sum_k (1 - |w_k|^2) + V_{\mathrm{abs}}
+\ge V_{\mathrm{abs}}$, whence
+\[
+  \left|\frac{1}{\bar w}\right| - 1
+  = \frac{1 - |\bar w|^2}{|\bar w|(1 + |\bar w|)} \ge \frac{1}{2} V_{\mathrm{abs}}.
+\]
+Moreover, $(1 - \re\bar w)^2 \le 1 - 2\re\bar w + M_2 = W_2^2 \le 1 - 2\delta$,
+so $\re\bar w \ge r_{\min} := 1 - \sqrt{1 - 2\delta} \ge \delta$,
+$|\bar w| \ge r_{\min}$, and $V_{\mathrm{abs}} \le W_2^2 \le 1 - 2\delta =: V_{\max}$.
+
+For every $t \in [0, 1]$, AM--GM applied to $|1 - t w_k|^2$ gives
+\[
+  \left|\prod_{k=0}^{n-2}(1 - t w_k)\right|^{2/(n-1)}
+  \le 1 - 2t\re\bar w + t^2 M_2 = 1 - t(1 - W_2^2) - t(1 - t)M_2
+  \le 1 - 2\delta t.
+\]
+Hence for any split point $t_0 \in (0, \min(1, 2 r_{\min}))$,
+$\bigl|n\int_{t_0}^1 \prod_k (1 - t w_k)\,dt\bigr| \le (1 - t_0)\,n\,(1 - 2\delta t_0)^{(n-1)/2}$.
+
+On $[0, t_0]$, write $\prod_k (1 - t w_k) = (1 - \bar w t)^{n-1}\prod_k (1 + z_k(t))$
+with $z_k(t) := -\frac{t(w_k - \bar w)}{1 - \bar w t}$ ($\sum_k z_k(t) = 0$).
+Here $|1 - \bar w t| \ge 1 - t_0$ and $|z_k(t)| \le \frac{2t_0}{1 - t_0} =: B$,
+so with $C_0 := \frac{1}{2}e^B$ and $X(t) := \frac{C_0}{(1-t_0)^2}(n-1)V_{\mathrm{abs}} t^2$,
+\eqref{eq:weierstrass} gives $|\prod_k (1 + z_k(t)) - 1| \le X(t) e^{X(t)}$.
+Since $|1 - \bar w t|^2 \le 1 - (2r_{\min} - t_0)t \le e^{-2at}$ with
+$a := \frac{2r_{\min} - t_0}{2} > 0$, choosing $t_0 > 0$ small enough that
+$\beta := a - \frac{C_0 t_0 V_{\max}}{(1-t_0)^2} > 0$ ensures
+$|1 - \bar w t|^{n-1} e^{X(t)} \le e^{-\beta(n-1)t}$ on $[0, t_0]$. Integrating
+gives
+\begin{align*}
+  \left|n\int_0^{t_0}\left[\prod_{k=0}^{n-2}(1 - t w_k) - (1 - \bar w t)^{n-1}\right]dt\right|
+  &\le \frac{C_0}{(1-t_0)^2}n(n-1)V_{\mathrm{abs}} \int_0^\infty t^2 e^{-\beta(n-1)t}\,dt \\
+  &= C_1 \frac{n}{(n-1)^2} V_{\mathrm{abs}},
+\end{align*}
+with $C_1 := \frac{2 C_0}{(1-t_0)^2 \beta^3}$, while
+$n\int_0^{t_0}(1 - \bar w t)^{n-1}\,dt = \frac{1 - (1 - \bar w t_0)^n}{\bar w}$
+has remainder at most $r_{\min}^{-1} e^{-a t_0 n}$. Combining these bounds,
+\[
+  |n Q_0(w)| \ge 1 + \left(\frac{1}{2} - C_1\frac{n}{(n-1)^2}\right) V_{\mathrm{abs}}
+  - \frac{1}{r_{\min}} e^{-a t_0 n} - (1 - t_0)\,n\,(1 - 2\delta t_0)^{(n-1)/2}.
+\]
+Choosing $N_2(\delta) \ge 15$ so that $C_1 n/(n-1)^2 \le 1/4$ and the two
+exponentially small terms sum to strictly less than $\frac{1}{4\cdot 324(n-1)}$
+yields $|n Q_0(w)| > 1$.
+\end{proof}
+
+\subsection{Master Rescaled-Max $W_1$ Stability and Proof of Main Theorem~\ref{thm:main3}}
+
+Theorem~\ref{thm:w2-stability} closes all Dirac limits $\delta_{z_*}$ with
+$|1 - z_*| < 1$, but breaks down on the lens boundary $|1 - z_*| = 1$ and in
+$|1 - z_*| > 1$ (where $o(n)$ outliers near $w_0 = 1$ can even annihilate
+$Q_0 = 0$ identically!). We bypass $w_0$ completely by rescaling to
+$\tilde w_k := w_k / z_*$ and selecting a largest-modulus critical point inside
+the right half-plane $S := \{k : \re(\tilde w_k) \ge 3/4\}$.
+
+\begin{theorem}[Master Rescaled-Max $W_1$ Stability Theorem]\label{thm:rescaled-max}
+Let $n \ge 10$, $w \in (\overline{\D}\setminus\{0\})^{n-1}$ with $w_0 = 1$, and
+$z_* \in \overline{\D} \setminus \{0\}$ with $R := 1/|z_*| \ge 1$. Assume that
+either $\re(1/z_*) < \frac{3}{4}$ (equivalently $|z_* - \frac{2}{3}| > \frac{2}{3}$,
+which includes all $|1 - z_*| \ge 1$) or $R \ge 2$. Set
+$\tilde w_k := w_k/z_*$, $\varepsilon := R\,W_1(\mu_n, \delta_{z_*})
+= \frac{1}{n-1}\sum_{k=0}^{n-2}|\tilde w_k - 1|$, and
+\[
+  \varepsilon_{\max}(R) := \frac{1}{4096\,R^4(1 + \log(1 + R))}, \qquad
+  N_{\max}(R) := \left\lceil 5000(R + 1.1)^2 \log(e + R)\right\rceil.
+\]
+If $\varepsilon \le \varepsilon_{\max}(R)$ and $n \ge N_{\max}(R)$, then
+$S := \{k : \re(\tilde w_k) \ge \frac{3}{4}\}$ is non-empty and any
+$j_* \in \arg\max_{k \in S} |\tilde w_k|$ satisfies $|n Q_{j_*}(w)| > 1$.
+\end{theorem}
+
+\begin{proof}
+Since $R \ge 1$, $\varepsilon \le \varepsilon_{\max}(1) < 1.45 \times 10^{-4}$.
+Let $T := \{0, \dots, n-2\} \setminus S$, $q := |T|/(n-1)$, $p := 1 - q$.
+Every $k \in T$ has $|\tilde w_k - 1| > 1/4$, so Markov's inequality gives
+$q \le 4\varepsilon < 5.8 \times 10^{-4}$, $p > 0.9994$, and $p^2 > 1/2$.
+Since $\min_k |\tilde w_k - 1| \le \varepsilon < 1/4$, $S \neq \emptyset$ and
+$1 - \varepsilon \le M := |\tilde w_{j_*}| \le R$. Set $c := \tilde w_{j_*}$,
+$u := 1/c$, and $\hat w_k := \tilde w_k / c$ (so $\hat w_{j_*} = 1$ and
+$n Q_{j_*}(w) = n \int_0^1 \prod_k (1 - t\hat w_k)\,dt$). Note
+$|\bar{\tilde w} - 1| \le \varepsilon$ and
+$V_n := \frac{1}{n-1}\sum_k |\tilde w_k - \bar{\tilde w}|^2
+\le \frac{1}{n-1}\sum_k |\tilde w_k - 1|^2 \le (R + 1)\varepsilon$.
+
+\emph{Subcase 1: $1 - \varepsilon \le M \le 1.05$.}
+If $R \ge 2$ and $\re(1/z_*) \ge 3/4$, then $0 \in S$ and $M \ge |\tilde w_0|
+= R \ge 2 > 1.05$, impossible. Hence $\re(\tilde w_0) < 3/4$, so $0 \in T$ and
+$q \ge \frac{1}{n-1}$. Write $\bar{\tilde w} = a + b$ with
+$a := \frac{1}{n-1}\sum_{k \in S} \tilde w_k = p \bar w_S$ and
+$b := \frac{1}{n-1}\sum_{k \in T} \tilde w_k$. Then
+$|a - 1| \le \varepsilon + q \le 5\varepsilon$, $|b| \le Rq$,
+$\re(b) \le \frac{3}{4}q$, and by the parallel-axis identity on $S$
+(with $V_S := \frac{1}{|S|}\sum_{k \in S}|\tilde w_k - \bar w_S|^2$),
+$|a|^2 \le p^2 M^2 - p^2 V_S$. Expanding $|\bar{\tilde w}|^2 = |a|^2
++ 2\re(\bar a b) + |b|^2$ with $\re(\bar a b) \le \frac{3}{4}q + 5R\varepsilon q$
+gives
+\[
+  M^2 - |\bar{\tilde w}|^2
+  \ge p^2 V_S + q\Big(2M^2 - \frac{3}{2} - 10 R\varepsilon - (M^2 + R^2)q\Big)
+  \ge \frac{1}{2} V_S + \frac{1}{4} q \ge \frac{1}{4(n-1)} > 0,
+\]
+using $2(1-\varepsilon)^2 - \frac{3}{2} > 0.499$, $10R\varepsilon < 0.003$, and
+$4(1.05^2 + R^2)\varepsilon < 0.003$. Thus $|\bar{\hat w}| = |\bar{\tilde w}|/M < 1$,
+\[
+  1 - |\bar{\hat w}|^2 \ge \frac{1}{4(1.05)^2(n-1)} > \frac{1}{5(n-1)}, \qquad
+  \left|\frac{1}{\bar{\hat w}}\right| - 1 \ge \frac{1}{2}\big(1 - |\bar{\hat w}|^2\big).
+\]
+Furthermore, $|\bar w_S - \bar{\tilde w}| = |b - q\bar w_S| \le (R + 1.1)q$ and
+$|\tilde w_k - \bar{\tilde w}| \le R + 1.1$ on $T$, so
+\[
+  V_n = p V_S + p|\bar w_S - \bar{\tilde w}|^2 + \frac{1}{n-1}\sum_{k \in T}|\tilde w_k - \bar{\tilde w}|^2
+  \le V_S + 1.25(R + 1.1)^2 q \le 5(R + 1.1)^2\big(M^2 - |\bar{\tilde w}|^2\big),
+\]
+giving $\hat V_n := V_n/M^2 \le 5(R + 1.1)^2(1 - |\bar{\hat w}|^2)$.
+
+Set $t_0 := \frac{1}{4R} \le \frac{1}{4}$. Since $\re(u) = \re(c)/M^2 \ge
+0.75/1.05^2 > 0.6802$, we have $\re(\bar{\hat w}) > 0.68$. On $[0, t_0]$:
+$|1 - \bar{\hat w} t| \ge 3/4$, $|1 - \bar{\hat w} t|^2 \le 1 - 1.36t + 0.25t
+\le e^{-t}$, and $z_k(t) := -\frac{t(\hat w_k - \bar{\hat w})}{1 - \bar{\hat w} t}$
+satisfies $|z_k(t)| < 0.67$, so $C_0 := \frac{1}{2}e^{0.67} < 1$ and
+$X(t) \le \frac{16}{9}(n-1)\hat V_n t^2$ with $\frac{16}{9}\hat V_n t_0 < 1/4$.
+Thus $|1 - \bar{\hat w} t|^{n-1} e^{X(t)} \le e^{-\frac{1}{4}(n-1)t}$, and
+integrating \eqref{eq:weierstrass} gives
+\[
+  \left|n\int_0^{t_0}\left[\prod_k(1 - t\hat w_k) - (1 - \bar{\hat w}t)^{n-1}\right]dt\right|
+  \le \frac{2048}{9}\frac{n}{(n-1)^2}\hat V_n
+  \le 1140(R + 1.1)^2 \frac{n}{(n-1)^2}\big(1 - |\bar{\hat w}|^2\big),
+\]
+with boundary remainder $|(1 - \bar{\hat w} t_0)^n / \bar{\hat w}| <
+1.5 e^{-n/(8R)}$. On $[t_0, 1]$, $|1 - tu|^2 \le 1 - 0.359 t_0 \implies
+|1 - tu| \le 1 - 0.179 t_0$. Setting $\delta_R := \frac{1}{80R}$ and
+$G := \{k : |\tilde w_k - 1| \le \delta_R\}$, we have $|1 - t\hat w_k| \le
+e^{-0.128 t_0}$ for $k \in G$, $|1 - t\hat w_k| \le 1 + \frac{R}{1-\varepsilon}$
+for $k \notin G$, and $\eta := |G^c|/(n-1) \le 80 R\varepsilon$. Using
+$\varepsilon \le \varepsilon_{\max}(R)$ gives
+$\frac{1}{n-1}\log|\prod_k(1 - t\hat w_k)| \le -(1-\eta)(0.128 t_0) +
+\eta\log(1 + \frac{R}{1-\varepsilon}) < -\frac{0.01}{R}$, so the tail integral
+is at most $n e^{-(n-1)/(100R)}$. Assembling,
+\[
+  |n Q_{j_*}(w)| \ge 1 + \left(\frac{1}{2} - 1140(R+1.1)^2\frac{n}{(n-1)^2}\right)
+  \big(1 - |\bar{\hat w}|^2\big) - 1.5 e^{-n/(8R)} - n e^{-(n-1)/(100R)} > 1
+\]
+for all $n \ge N_{\max}(R)$ (since the algebraic term is at least $\frac{1}{20(n-1)}$).
+
+\emph{Subcase 2: $1.05 < M \le R$.}
+Here $|1/\bar{\hat w}| = M/|\bar{\tilde w}| \ge 1.05/(1+\varepsilon) > 1.049$
+and $|\bar{\hat w}| < 0.953$. Choose $t_0 := \min(\frac{1}{2}, \frac{M}{4R})$.
+Then $\re(\bar{\hat w}) \ge 0.74/M^2$ and $|\bar{\hat w}|^2 < 1.001/M^2$. On
+$[0, t_0]$, $|1 - \bar{\hat w} t| > 1/2$, $|1 - \bar{\hat w} t| \le
+e^{-0.48 t/M^2}$, $|z_k(t)| \le 1$ ($C_0 := e/2 < 1.36$), and
+$4 C_0 \hat V_n t_0 < 0.08/M^2$, giving $|1 - \bar{\hat w} t|^{n-1} e^{X(t)}
+\le e^{-0.40(n-1)t/M^2}$. Integrating yields Weierstrass error
+$\le 170 R^4(R+1)\varepsilon \frac{n}{(n-1)^2} < 0.01$ and boundary remainder
+$\le \frac{R}{1-\varepsilon} e^{-0.12 n/R^2} < 0.01$. On $[t_0, 1]$,
+$|1 - tu| \le 1 - \frac{1}{16 R^2}$; setting $\delta_R := \frac{1}{32 R^2}$
+and $G := \{k : |\tilde w_k - 1| \le \delta_R\}$ ($\eta \le 32 R^2 \varepsilon$)
+gives $\frac{1}{n-1}\log|\prod_k(1 - t\hat w_k)| < -\frac{1}{44 R^2}$, so the
+tail integral is $\le n e^{-(n-1)/(44 R^2)} < 0.01$. Hence
+$|n Q_{j_*}(w)| > 1.049 - 0.03 = 1.019 > 1$.
+\end{proof}
+
+\begin{corollary}[Uniform Punctured-Disk Dirac Exclusion --- Proof of Main Theorem~\ref{thm:main3}]
+\label{cor:punctured-dirac}
+For any $r_0 \in (0, 1]$, set $R_0 := 1/r_0$,
+\begin{align*}
+  \varepsilon_{\mathrm{unif}}(r_0) &:= \min\!\left(\frac{r_0}{4096 R_0^4(1+\log(1+R_0))},\;
+  \frac{r_0^2}{24}\right), \\
+  N_{\mathrm{unif}}(r_0) &:= \max\!\Big(N_{\max}(R_0),\; N_2(r_0^2/8)\Big).
+\end{align*}
+Then for every $n \ge N_{\mathrm{unif}}(r_0)$, every $z_* \in \overline{\D}$
+with $|z_*| \ge r_0$, and every non-constant $w \in (\overline{\D}\setminus\{0\})^{n-1}$
+with $w_0 = 1$, $W_1(\mu_n, \delta_{z_*}) \le \varepsilon_{\mathrm{unif}}(r_0)$
+implies $\max_j |n Q_j(w)| > 1$.
+\end{corollary}
+
+\begin{proof}
+If $|z_* - \frac{2}{3}| > \frac{2}{3}$, then $\re(1/z_*) < \frac{3}{4}$ and
+$R = 1/|z_*| \le R_0$, so $R\,W_1(\mu_n, \delta_{z_*}) \le \varepsilon_{\max}(R)$
+and $n \ge N_{\max}(R)$; Theorem~\ref{thm:rescaled-max} gives $|n Q_{j_*}(w)| > 1$.
+If $|z_* - \frac{2}{3}| \le \frac{2}{3}$, the identity
+$|1 - z_*|^2 - (1 - \frac{1}{2}|z_*|^2) = \frac{3}{2}(|z_* - \frac{2}{3}|^2 - \frac{4}{9}) \le 0$
+yields $|1 - z_*|^2 \le 1 - \frac{1}{2}r_0^2$. Since
+$|w_k - 1|^2 \le |1 - z_*|^2 + 6|w_k - z_*|$ on $\overline{\D}$,
+\[
+  W_2(\mu_n, \delta_1)^2 \le |1 - z_*|^2 + 6 W_1(\mu_n, \delta_{z_*})
+  \le 1 - \frac{r_0^2}{2} + \frac{r_0^2}{4} = 1 - 2\left(\frac{r_0^2}{8}\right),
+\]
+so Theorem~\ref{thm:w2-stability} yields $\max_j |n Q_j(w)| > 1$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:delta0-partial} (Partial Origin-Corner Theorems)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:delta0-partial}]
+\emph{(1) Small $\ell^1$-norm.} Let $L' := \sum_{k=1}^{n-2} |w_k|$. On
+$t \in [0, 1]$, $|\prod_{k=1}^{n-2}(1 - t w_k) - 1| \le e^{t L'} - 1$.
+Integrating against $(1 - t)$ gives
+$|Q_0(w) - \frac{1}{2}| \le \int_0^1 (1-t)(e^{tL'}-1)\,dt
+= \frac{e^{L'}-1-L'}{(L')^2} - \frac{1}{2}$, hence
+$|n Q_0(w)| \ge n\bigl(1 - \frac{e^{L'}-1-L'}{(L')^2}\bigr)$, which is strictly
+positive for $L' < L_* \approx 1.79328$ (the unique positive root of
+$e^L - 1 - L = L^2$), giving $|n Q_0| > 1$ for $L' \le 1$ ($n \ge 4$) and
+$L' \le 1.79$ ($n \ge 400$).
+
+\emph{(2) All 1-outlier configurations ($w = (1, z, \dots, z)$, $n \ge 3$,
+$z \in \C\setminus\{0, 1\}$).}
+Direct integration gives $n Q_{\mathrm{bulk}}(z) = 1 + \frac{1 - 1/z}{n-1}$.
+If $z \notin \overline{B(\frac{1}{2}, \frac{1}{2})}$, then $\re(1 - 1/z) > 0$,
+so $|n Q_{\mathrm{bulk}}(z)| > 1$. If $z \in \overline{B(\frac{1}{2}, \frac{1}{2})}
+\setminus\{0, 1\}$, set $u := 1 - z \in \overline{B(\frac{1}{2}, \frac{1}{2})}
+\setminus\{0, 1\}$; then
+\[
+  f(u) := n Q_0(1 - u) = \frac{n(1-u) - 1 + u^n}{(n-1)(1-u)^2}
+  = \frac{1}{n-1}\sum_{m=1}^{n-1}\frac{1 - u^m}{1 - u}.
+\]
+On $\partial B(\frac{1}{2}, \frac{1}{2}) \setminus \{0, 1\}$, write
+$u = \cos\theta\,e^{i\theta}$ ($\theta \in (-\pi/2, \pi/2)\setminus\{0\}$),
+so $1 - u = -i\sin\theta\,e^{i\theta}$ and $u/(1-u) = i\cot\theta$. Summing
+the geometric series yields
+\[
+  \re\big(f(u) - 1\big) = \frac{\cot\theta}{n-1}\im\!\left(\frac{1 - u^{n-1}}{-i\sin\theta\,e^{i\theta}}\right)
+  = \frac{\cos^2\theta\big(1 - \cos^{n-2}\theta \cos((n-2)\theta)\big)}{(n-1)\sin^2\theta} > 0,
+\]
+while $f(1) = n/2 > 1$ and $f(0) = 1$. By the Minimum Principle for harmonic
+$\re f$, $\re(n Q_0(z)) > 1$ on $\overline{B(\frac{1}{2}, \frac{1}{2})}\setminus\{1\}$.
+
+\emph{(3) All antipodal 2-outlier configurations ($w = (1, -1, z, \dots, z)$,
+$n \ge 20$, $z \in \C\setminus\{0\}$).}
+Exact integration gives $n Q_{\mathrm{bulk}}(z) = 1 + \frac{2}{n-2} -
+\frac{2}{z^2(n-1)(n-2)}$ and
+$n Q_1(z) = n\int_0^1 (1 - t^2)(1 + tz)^{n-3}\,dt
+= \frac{2(1+z)^{n-1}((n-1)z - 1) - n(n-1)z^2 + 2}{(n-2)(n-1)z^3}$.
+If $|\im z| \ge |\re z|$, then $\re(-1/z^2) \ge 0$, so
+$\re(n Q_{\mathrm{bulk}}(z)) \ge 1 + \frac{2}{n-2} > 1$. Otherwise, by symmetry
+$z \mapsto \pm z, \bar z$, assume $z = x + iy$ with $x > y \ge 0$, and set
+$u := (n-1)x > 0$. If $u \ge 1.87$, the triangle inequality gives $|n Q_1(z)| > 1$
+whenever $h_n(u) := 2(1 + \frac{u}{n-1})^{n-1}(u-1) - \frac{2n}{n-1}u^2 - 2
+- \frac{2\sqrt{2}(n-2)}{(n-1)^2}u^3 > 0$; $h_n(u) \ge h_{20}(u)$ is monotone
+increasing in $n$, and $h_{20}^{(k)}(1.87) > 0$ for $k = 0,1,2,3$ while
+$h_{20}^{(4)}(u) = \frac{12240}{19^{18}}(u+3)(u+19)^{15} > 0$. If
+$0 < u < 1.87$, writing $1 + tz = r(t)e^{i\phi(t)}$ gives
+$1 \le r(t)^{n-3} \le e^{u + u^2/19}$ and $0 \le (n-3)\phi(t) \le u t \le 1.87 t$;
+splitting $[0, 1]$ at $\pi/(2u)$ yields $\re Q_1(z) > 0.163$, hence
+$|n Q_1(z)| > 3.2 > 1$ for $n \ge 20$.
+
+\emph{(4) Drifting clusters above $\sqrt{K/n}$.}
+In Subcase~1 of Theorem~\ref{thm:rescaled-max}, replacing the Markov bound
+$\eta \le 80 R_n \varepsilon$ with the direct outlier count
+$\eta = K_n/(n-1)$ preserves every step once $K_n R_n^2 \le c_1 n$ and
+$n \ge 5000(R_n + 1.1)^2$. Part~(5) was already proved in Section~\ref{sec:lock3}.
+\end{proof}
+
+% ============================================================================
+\section{Lock~1: Unconditional Proof of Conjecture~(P1) via Balayage,
+Weighted Equilibrium Duality, and 2D ACF Monotonicity}
+\label{sec:lock1}
+% ============================================================================
+
+This section proves Main Theorem~\ref{thm:main2} unconditionally through the
+gap-free chain
+\[
+  \textbf{(2D ACF)} \implies \textbf{(USGC)} \implies \textbf{(M1)}
+  \implies \textbf{(S1)} \implies \textbf{Conjecture (P1)}.
+\]
+
+\subsection{Two-Step Balayage Reduction: (S1) $\implies$ (P1)}
+
+By rescaling $w \mapsto w/m_1(\mu)$, Conjecture~(P1) is equivalent to its
+normalized form: for every compactly supported $\mu \in \cP(\C)$ with
+$\int w\,d\mu(w) = 1$ and $\mu \neq \delta_1$,
+$\cW_0(\mu) \cap \supp(\mu) \cap \{|w| > 1\} \neq \emptyset$.
+
+\begin{theorem}[Two-Step Balayage Reduction]\label{thm:balayage}
+Suppose Conjecture~(P1) fails for some compactly supported $\mu \in \cP(\C)$
+with $\int w\,d\mu(w) = 1$ and $\mu \neq \delta_1$, i.e.\
+$\cW_0(\mu) \cap \supp(\mu) \cap \{|w| > 1\} = \emptyset$. Then there exists a
+compactly supported $\nu \in \cP(\C)$ such that:
+\begin{enumerate}
+  \item $\supp(\nu) \subset \{|w| \ge 1\}$ and $\nu(\{|w| > 1\}) > 0$;
+  \item $\int_{\C} w\,d\nu(w) = 1$;
+  \item $h_\nu(w) := V_\nu(w) - \log|w| \ge 0$ for every
+    $w \in \supp(\nu) \cap \{|w| > 1\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Poisson balayage onto $\partial\D$).}
+For $u \in \D$, let $\pi_u$ be harmonic measure on $\partial\D$ viewed from
+$u$, and set $\hat\mu := \mu|_{\{|w| \ge 1\}} + \int_{|u| < 1} \pi_u\,d\mu(u)$.
+Then $\supp(\hat\mu) \subset \{|w| \ge 1\}$, $\hat\mu(\{|w|>1\}) = \mu(\{|w|>1\}) > 0$,
+and $\int w\,d\hat\mu = 1$ (since $\zeta \mapsto \zeta$ is harmonic on $\D$).
+By the Poisson integral formula and Green's function $g_\D(w, u) > 0$,
+$h_{\hat\mu}(w) = h_\mu(w)$ for all $|w| \ge 1$ and $h_{\hat\mu}(w) \ge h_\mu(w)$
+on $\C \setminus \{0\}$. Hence $\cW_0(\hat\mu) \subset \cW_0(\mu)$ and
+$\cW_0(\hat\mu) \cap \supp(\hat\mu) \cap \{|w| > 1\} = \emptyset$.
+
+\emph{Step 2 (Subharmonic replacement outside $\cW_0(\hat\mu)$).}
+Since $\hat\mu(\{0\}) = 0$, $h_{\hat\mu}(w) \to +\infty$ as $w \to 0$, so
+$0 \notin \overline{\{h_{\hat\mu} < 0\}}$. Define on $\C \setminus \{0\}$
+\[
+  \tilde h(w) := \begin{cases}
+    h_{\hat\mu}(w), & w \in \cW_0(\hat\mu), \\
+    \max\big(h_{\hat\mu}(w),\,0\big), & w \in (\C\setminus\{0\}) \setminus \cW_0(\hat\mu).
+  \end{cases}
+\]
+Clearly $\tilde h$ is subharmonic on $\cW_0(\hat\mu)$ and on
+$(\C\setminus\{0\}) \setminus \overline{\cW_0(\hat\mu)}$. At any
+$w_0 \in \partial\cW_0(\hat\mu)$, upper semicontinuity gives
+$h_{\hat\mu}(w_0) \ge 0$, so $\tilde h(w_0) = h_{\hat\mu}(w_0)$ while
+$\tilde h \ge h_{\hat\mu}$ everywhere; hence every circular mean of $\tilde h$
+around $w_0$ is $\ge \tilde h(w_0)$ (passing to its u.s.c.\ regularization
+$\tilde h^*$ preserves $\tilde h^* = \tilde h$ quasi-everywhere and
+$\tilde h^* = h_{\hat\mu}$ near $0$ and $\infty$). The Riesz measure
+$\tilde\mu := \frac{1}{2\pi}\Delta(\tilde h^* + \log|w|)$ is a compactly
+supported probability measure with $h_{\tilde\mu} = h_{\hat\mu}$ near $\infty$
+(hence $\int w\,d\tilde\mu = 1$), $\{h_{\tilde\mu} < 0\} = \cW_0(\hat\mu)$, and
+$\tilde\mu(\cW_0(\hat\mu) \cap \{|w| > 1\}) = 0$.
+
+\emph{Step 3 (Final Poisson balayage and ruling out $\nu = \delta_1$).}
+Apply Step~1 once more to $\tilde\mu$ to obtain $\nu := \widehat{\tilde\mu}$
+supported on $\{|w| \ge 1\}$ with $\int w\,d\nu = 1$, $h_\nu = h_{\tilde\mu}$ on
+$\{|w| \ge 1\}$, and $h_\nu \ge 0$ on $\supp(\nu) \cap \{|w| > 1\}$.
+If $\nu = \delta_1$, then for all $|w| \ge 1$,
+$\tilde h^*(w) = h_{\delta_1}(w) = \log|1 - 1/w|$, which is strictly negative
+on the open set $R := \{|w| > 1,\;\re(w) > 1/2\}$. Thus
+$R \subset \cW_0(\hat\mu) \subset \cW_0(\mu)$. However, $\int \re(w)\,d\mu = 1$
+and $\mu \neq \delta_1$ force $\supp(\mu)$ to meet $\{|w| > 1,\;\re(w) \ge 1\}
+\subset R$, contradicting $\cW_0(\mu) \cap \supp(\mu) \cap \{|w| > 1\} = \emptyset$.
+Hence $\nu(\{|w| > 1\}) > 0$.
+\end{proof}
+
+\subsection{Self-Contained Lemmas: Maria-Split Lower Semicontinuity \& 2D ACF Monotonicity}
+
+\begin{lemma}[Maria-Split Lower Semicontinuity Near Support]\label{lem:maria}
+Let $\lambda \in \cP(S)$ be a compactly supported Borel probability measure on
+$S := \supp(\lambda) \subset \C$, let $t > 0$ and $F \in \R$, and set
+$g(u) := t(V_\lambda(u) - F) + \re(u)$. If $g(u) \ge 0$ for every $u \in S$,
+then $\lambda$ has no atoms and $\liminf_{u \to u_0} g(u) \ge 0$ for every
+$u_0 \in S$.
+\end{lemma}
+
+\begin{proof}
+If $\lambda(\{u_0\}) > 0$, then $V_\lambda(u_0) = -\infty$, contradicting
+$g(u_0) \ge 0$. Fix $u_0 \in S$, set $U_\lambda(u) := -V_\lambda(u)$, and for
+any $\rho > 0$ split $\lambda = \lambda_1 + \lambda_2$ with
+$\lambda_1 := \lambda|_{D(u_0, \rho)}$ and $\lambda_2 := \lambda|_{\C \setminus D(u_0, \rho)}$.
+Then $S_1 := \supp(\lambda_1)$ is compact and contains $u_0$. For any $u \in \C$,
+pick $u^* \in S_1$ nearest to $u$. For all $w \in S_1$,
+$|u^* - w| \le |u^* - u| + |u - w| \le 2|u - w|$, so
+$U_{\lambda_1}(u) \le U_{\lambda_1}(u^*) + \lambda_1(\C)\log 2$. Adding
+$U_{\lambda_2}(u)$ and using $U_\lambda(u^*) \le \frac{1}{t}\re(u^*) - F$
+(since $u^* \in S$) gives
+\[
+  U_\lambda(u) \le \frac{1}{t}\re(u^*) - F
+  + \big(U_{\lambda_2}(u) - U_{\lambda_2}(u^*)\big)
+  + \lambda(D(u_0, \rho))\log 2.
+\]
+As $u \to u_0$, $|u^* - u_0| \le 2|u - u_0| \to 0$ and $U_{\lambda_2}$ is
+continuous on $D(u_0, \rho)$, so
+$\limsup_{u \to u_0} U_\lambda(u) \le \frac{1}{t}\re(u_0) - F + \lambda(D(u_0, \rho))\log 2$.
+Letting $\rho \downarrow 0$ sends $\lambda(D(u_0, \rho)) \to \lambda(\{u_0\}) = 0$,
+yielding $\liminf_{u \to u_0} g(u) \ge 0$.
+\end{proof}
+
+\begin{lemma}[Self-Contained 2D Alt--Caffarelli--Friedman Monotonicity Formula]
+\label{lem:acf}
+Let $h \in C^\infty(\C)$ satisfy:
+\begin{enumerate}
+  \item $\Delta h \ge 0$ everywhere on $\C$, and $\Delta h \equiv 0$ on $\{h < 0\}$;
+  \item $h(z_0) = 0$ and $a := |\nabla h(z_0)| > 0$, with $h$ harmonic near $z_0$;
+  \item For some $t, C \in \R$, as $|z| \to \infty$,
+    $h(z) = \re(z) + t\log|z| + C + O(|z|^{-1})$ and
+    $\nabla h(z) = (1, 0) + O(|z|^{-1})$.
+\end{enumerate}
+For $r > 0$, define
+\[
+  I_1(r) := \iint_{D(z_0, r) \cap \{h < 0\}} |\nabla h|^2\,dA, \quad
+  I_2(r) := \iint_{D(z_0, r) \cap \{h > 0\}} |\nabla h|^2\,dA, \quad
+  \Phi(r) := \frac{I_1(r)\,I_2(r)}{r^4}.
+\]
+Then $\Phi$ is monotonically non-decreasing on $(0, \infty)$, with
+$\lim_{r \to 0^+} \Phi(r) = \frac{\pi^2}{4}|\nabla h(z_0)|^4$ and
+$\lim_{r \to +\infty} \Phi(r) = \frac{\pi^2}{4}$. Consequently,
+$|\nabla h(z_0)| \le 1$.
+\end{lemma}
+
+\begin{proof}
+Translate $z_0 = 0$, and set $u_1 := (-h)_+$ and $u_2 := h_+$, both nonnegative
+and subharmonic on $\C$ ($-h$ is harmonic on $\{h < 0\}$).
+
+\emph{Step 1 (Non-emptiness of both phases on every circle).}
+Since $h$ is harmonic near $0$ with $h(0) = 0$ and $\nabla h(0) \neq 0$,
+$I_1(r) > 0$ and $I_2(r) > 0$ for all $r > 0$. For every $r > 0$, the open sets
+$E_1(r) := \{\theta \in [0, 2\pi) : h(r e^{i\theta}) < 0\}$ and
+$E_2(r) := \{\theta \in [0, 2\pi) : h(r e^{i\theta}) > 0\}$ are both non-empty
+(otherwise $u_j \equiv 0$ on $\partial D(0, r)$ would force $u_j \equiv 0$ on
+$D(0, r)$ by the subharmonic Maximum Principle). Since $E_1(r) \cap E_2(r) = \emptyset$,
+their Lebesgue measures $\ell_j(r) := |E_j(r)|$ satisfy
+$0 < \ell_1(r), \ell_2(r) < 2\pi$ and $\ell_1(r) + \ell_2(r) \le 2\pi$.
+
+\emph{Step 2 (Divergence-Theorem energy bound).}
+Fix $r > 0$. By Sard's theorem, almost every $\eta > 0$ is a regular value of
+both $h$ on $D(0, r)$ and $h|_{\partial D(0, r)}$. On
+$\Omega_{2,\eta} := \{z \in D(0, r) : h(z) > \eta\}$, $(h-\eta)\Delta h \ge 0$,
+so the Divergence Theorem gives
+\[
+  \iint_{\Omega_{2,\eta}} |\nabla h|^2\,dA
+  \le \iint_{\Omega_{2,\eta}} \nabla \cdot \big((h - \eta)\nabla h\big)\,dA
+  = \int_{\partial D(0, r) \cap \{h > \eta\}} (h - \eta)\frac{\partial h}{\partial r}\,ds.
+\]
+Letting $\eta \downarrow 0$ along regular values (Monotone Convergence on the
+LHS, Dominated Convergence on the RHS) yields
+$I_2(r) \le \int_{E_2(r)} h(re^{i\theta})\,\partial_r h(re^{i\theta})\,r\,d\theta$.
+The identical argument for $-h$ on $\{h < -\eta\}$ (where $\Delta(-h) \equiv 0$)
+gives $I_1(r) = \int_{E_1(r)} (-h(re^{i\theta}))\,\partial_r(-h)(re^{i\theta})\,r\,d\theta$.
+
+\emph{Step 3 (Wirtinger + AM--GM + Harmonic--Arithmetic Mean).}
+In polar coordinates, $I_1, I_2$ are locally absolutely continuous on
+$(0, \infty)$ with
+$I_j'(r) = \int_{E_j(r)} \bigl[(\partial_r h)^2 + r^{-2}(\partial_\theta h)^2\bigr]r\,d\theta$
+for a.e.\ $r > 0$. Decomposing the proper open subset $E_j(r) \subset \mathbb{S}^1$
+into disjoint open arcs $(a_k, b_k)$ of length $L_k \le \ell_j(r)$ on which
+$h(re^{i\theta})$ vanishes at the endpoints, Fourier sine expansion (1D Wirtinger
+inequality) gives
+$\int_{E_j(r)} (\partial_\theta h)^2\,d\theta \ge (\pi/\ell_j(r))^2 \int_{E_j(r)} h^2\,d\theta$.
+Applying AM--GM with weight $\pi/(r\ell_j(r))$ in Step~2 yields, for a.e.\ $r > 0$,
+\[
+  I_j(r) \le \frac{r\ell_j(r)}{2\pi}\int_{E_j(r)}
+  \left[\left(\frac{\partial h}{\partial r}\right)^2 + \frac{1}{r^2}\left(\frac{\partial h}{\partial \theta}\right)^2\right]r\,d\theta
+  = \frac{r\ell_j(r)}{2\pi}\,I_j'(r) \qquad (j = 1, 2).
+\]
+Dividing by $I_j(r) > 0$, summing over $j = 1, 2$, and applying the
+Harmonic--Arithmetic Mean inequality with $\ell_1(r) + \ell_2(r) \le 2\pi$:
+\[
+  \frac{d}{dr}\log\Phi(r)
+  = \frac{I_1'(r)}{I_1(r)} + \frac{I_2'(r)}{I_2(r)} - \frac{4}{r}
+  \ge \frac{2\pi}{r}\left(\frac{1}{\ell_1(r)} + \frac{1}{\ell_2(r)}\right) - \frac{4}{r}
+  \ge \frac{2\pi}{r}\cdot\frac{4}{\ell_1(r) + \ell_2(r)} - \frac{4}{r} \ge 0.
+\]
+Hence $\Phi$ is monotonically non-decreasing on $(0, \infty)$.
+
+\emph{Step 4 (Limits at $0^+$ and $+\infty$).}
+As $r \to 0^+$, rotating so $\nabla h(0) = (a, 0)$ gives $h(x+iy) = ax + O(r^2)$
+and $|\nabla h|^2 = a^2 + O(r)$ on $D(0, r)$, so $I_j(r) = \frac{\pi}{2}a^2 r^2 + O(r^3)$
+($j = 1, 2$) and $\Phi(0^+) = \frac{\pi^2}{4} a^4$.
+As $r \to +\infty$, $h(\rho e^{i\phi}) = \rho\cos\phi + t\log\rho + C + O(\rho^{-1})$
+and $|\nabla h|^2 = 1 + O(\rho^{-1})$, so both $E_1(\rho)$ and $E_2(\rho)$ have
+angular measure $\pi + O(\rho^{-1}\log\rho)$; integrating over $\rho \in [R_0, r]$
+gives $I_j(r) = \frac{\pi}{2}r^2 + O(r\log r)$ and $\Phi(+\infty) = \frac{\pi^2}{4}$.
+Monotonicity yields $\frac{\pi^2}{4}|\nabla h(0)|^4 \le \frac{\pi^2}{4}$, i.e.\
+$|\nabla h(0)| \le 1$.
+\end{proof}
+
+\subsection{Proof of Main Theorem~\ref{thm:main2} (USGC, Conjecture~P1, and UHRC)}
+
+\begin{proof}[Proof of Main Theorem~\ref{thm:main2}]
+\emph{Part~(1) (USGC).}
+Fix any $z_0 \in D_- := \{g < 0\}$. If $\nabla g(z_0) = 0$, $|\nabla g(z_0)| = 0 < 1$
+trivially, so assume $|\nabla g(z_0)| > 0$. Set $\delta := -g(z_0) > 0$ and
+shift $g'(u) := g(u) + \delta = t(V_\lambda(u) - F') + \re(u)$ ($F' := F - \delta/t$),
+so $g'(z_0) = 0$, $\nabla g'(z_0) = \nabla g(z_0)$, and $g'(u) \ge \delta$ on $S$.
+By Lemma~\ref{lem:maria} and compactness of $S$, there exists $r_0 > 0$ such
+that $g'(u) \ge \delta/2$ on $S_{2r_0} := \{u : \dist(u, S) \le 2r_0\}$.
+Pick $0 < \varepsilon < \min(r_0, \frac{1}{2}\dist(z_0, S))$, let
+$\rho_\varepsilon \in C_c^\infty(D(0, \varepsilon))$ be a nonnegative radial
+mollifier with $\iint \rho_\varepsilon\,dA = 1$, and set
+$\lambda_\varepsilon := \lambda * \rho_\varepsilon$ and
+$g_\varepsilon := g' * \rho_\varepsilon = t(V_{\lambda_\varepsilon} - F') + \re \in C^\infty(\C)$.
+Then: (i) $\Delta g_\varepsilon = 2\pi t \lambda_\varepsilon \ge 0$ on $\C$
+with $\supp(\lambda_\varepsilon) \subset S_\varepsilon$; (ii) for $u \in S_\varepsilon$,
+$g_\varepsilon(u) \ge \delta/2 > 0$, so $\Delta g_\varepsilon \equiv 0$ on
+$\{g_\varepsilon < 0\}$; (iii) by the harmonic Mean Value Property,
+$g_\varepsilon \equiv g'$ on $\C \setminus S_\varepsilon$, hence in
+$D(z_0, \varepsilon)$ and near $\infty$. Applying Lemma~\ref{lem:acf} to
+$h := g_\varepsilon$ gives $|\nabla g(z_0)| = |\nabla g_\varepsilon(z_0)| \le 1$.
+
+Thus the holomorphic function $2\partial_z g(z) = 1 + t\int_S \frac{d\lambda(w)}{z - w}$
+satisfies $|2\partial_z g(z)| \le 1$ on $D_-$. Every connected component of
+$D_-$ is unbounded (otherwise $g \equiv 0$ on a bounded component by the
+Maximum/Minimum Principle since $g = 0$ on $\partial D_-$ by Lemma~\ref{lem:maria}),
+and near $\infty$ $\{g < 0\}$ has a single component where
+$2\partial_z g(z) = 1 + t/z + O(|z|^{-2})$ is non-constant ($t > 0$). Thus
+$D_-$ is connected and the Maximum Modulus Principle forces
+$|\nabla g(z)| = |2\partial_z g(z)| < 1$ strictly for every $z \in D_-$.
+
+\emph{Part~(2) (Conjecture~P1).}
+First observe the barrier consequence \textbf{(M1)}: under the hypotheses of
+Part~(1), if $g(0) = -1$, then $\overline{\D} \subset D_-$. Indeed, let
+$u_0 \in \partial D_-$ minimize $|u_0| = \dist(0, \partial D_-) > 0$, so
+$[0, u_0) \subset D_-$. Whether $u_0 \notin S$ (continuity) or $u_0 \in S$
+(Lemma~\ref{lem:maria}), $\lim_{s \to 1^-} g(s u_0) = 0$. Since
+$|\nabla g(s u_0)| < 1$ strictly on $[0, 1)$, $\theta := \int_0^{1/2} |\nabla g(s u_0)|\,ds < 1/2$,
+and for all $\rho \in (1/2, 1)$,
+$g(\rho u_0) - g(0) = \int_0^\rho \nabla g(s u_0)\cdot u_0\,ds \le |u_0|(\theta + \rho - 1/2)$.
+Letting $\rho \uparrow 1$ yields $1 \le |u_0|(\theta + 1/2) < |u_0|$, so
+$\dist(0, \partial D_-) > 1$ and $\overline{\D} \subset D_-$.
+
+Now suppose for contradiction that Conjecture~(P1) fails for some compactly
+supported $\mu \in \cP(\C)$ with $\int w\,d\mu = 1$ and $\mu \neq \delta_1$,
+and let $\nu = \nu_{\mathrm{circ}} + \nu_{\mathrm{out}}$
+($\nu_{\mathrm{circ}} := \nu|_{\partial\D}$, $\nu_{\mathrm{out}} := \nu|_{\{|w|>1\}}$)
+be the measure produced by Theorem~\ref{thm:balayage}. Set
+$K := \overline{\supp(\nu) \cap \{|w| > 1\}} \subset \{|w| \ge 1\}$. By upper
+semicontinuity of $h_\nu$ on $\C \setminus \{0\}$, $h_\nu \ge 0$ everywhere on
+$K$; hence $V_{\nu_{\mathrm{out}}}(w) \ge \log|w| - V_{\nu_{\mathrm{circ}}}(w)
+> -\infty$ on $K$, so $\nu_{\mathrm{out}}$ has finite logarithmic energy and
+assigns zero mass to polar sets. Let $\Omega_K$ be the unbounded component of
+$\C \setminus K$. We consider three exhaustive subcases:
+\begin{itemize}
+  \item \emph{Subcase A ($\nu_{\mathrm{circ}} = 0$ or $0 \notin \Omega_K$).}
+    Let $\omega_K \in \cP(\partial\Omega_K)$ be the unweighted equilibrium
+    measure of $K$, with $V_{\omega_K}(u) = \log\capc(K) + g_{\Omega_K}(u, \infty)$
+    q.e.\ on $\C$. By Fubini,
+    \[
+      0 \le \int_K h_\nu\,d\omega_K
+      = \int_{\partial\D} g_{\Omega_K}(u, \infty)\,d\nu_{\mathrm{circ}}(u)
+        - g_{\Omega_K}(0, \infty).
+    \]
+    If $\nu_{\mathrm{circ}} = 0$ and $0 \in \Omega_K$, the RHS is
+    $-g_{\Omega_K}(0, \infty) < 0$, contradiction. If $0 \notin \Omega_K$, then
+    since $\D$ is connected and disjoint from $K$, $\overline{\D}$ is disjoint
+    from $\Omega_K$, so $g_{\Omega_K}(\cdot, \infty) \equiv 0$ on $\overline{\D}$
+    and $\int_{\partial\Omega_K} h_\nu\,d\omega_K = 0$. Since $h_\nu \ge 0$ on
+    $K$ and $h_\nu$ is bounded and harmonic on $\Omega_K$, this forces
+    $h_\nu \equiv 0$ on $\Omega_K$, contradicting
+    $h_\nu(w) = -\re(1/w) + O(|w|^{-2})$ at $\infty$.
+  \item \emph{Subcase B ($\supp(\nu_{\mathrm{out}}) \subset \{\re(w) \le 1\}$).}
+    Since $\re(w) \le 1$ on $\partial\D$ and $\int \re(w)\,d\nu = 1$, we get
+    $\supp(\nu) \subset \{\re(w) = 1\}$. Writing $u = 1 + i\tau$ on $\supp(\nu)$
+    gives $\int \tau\,d\nu = 0$ and $M := \max\{\tau : 1 + i\tau \in \supp(\nu)\} > 0$
+    (up to conjugation). For every $y > M$, concavity of $\log$ gives
+    $h_\nu(1 + iy) = \int \log(y - \tau)\,d\nu - \log\sqrt{1+y^2}
+    \le \log(y/\sqrt{1+y^2}) < 0$, and by monotone convergence
+    $h_\nu(1 + iM) \le \log(M/\sqrt{1+M^2}) < 0$, contradicting $h_\nu \ge 0$ on $K$.
+  \item \emph{Subcase C ($0 \in \Omega_K$, $\nu_{\mathrm{circ}} \neq 0$, and
+    $\nu_{\mathrm{out}}(\{\re(w) > 1\}) > 0$).}
+    Since $\nu_{\mathrm{out}}$ has finite energy, there exists $\delta > 0$ with
+    $\capc(K_\delta) > 0$, where $K_\delta := K \cap \{\re(w) \ge 1 + \delta\}$.
+    For each $b \ge 0$, let $\lambda_b \in \cP(K)$ be the unique weighted
+    logarithmic equilibrium measure for external field $Q(u) = -b\re(u)$ with
+    modified Robin constant $F(b)$ (Saff--Totik~\cite[Theorem~I.1.3]{SaffTotik1997}):
+    $V_{\lambda_b}(u) + b\re(u) \le F(b)$ q.e.\ on $K$ and $\ge F(b)$
+    everywhere on $S_b := \supp(\lambda_b)$. Define
+    $\Delta(b) := F(b) - V_{\lambda_b}(0) - b$, which is continuous on $[0, \infty)$
+    (since $0 \notin K$). At $b = 0$, $\lambda_0 = \omega_K$, so
+    $\Delta(0) = -g_{\Omega_K}(0, \infty) < 0$. As $b \to +\infty$, integrating
+    $V_{\lambda_b}(u) + b\re(u) \le F(b)$ against $\omega_{K_\delta}$ gives
+    $F(b) \ge \log\capc(K_\delta) + b(1+\delta)$, while $V_{\lambda_b}(0) = O(1)$,
+    so $\Delta(b) \ge \delta b - O(1) \to +\infty$. By the Intermediate Value
+    Theorem, there exists $b_* > 0$ with $\Delta(b_*) = 0$.
+
+    Set $t := 1/b_* > 0$ and
+    $g(u) := t(V_{\lambda_{b_*}}(u) - F(b_*)) + \re(u)
+    = t(V_{\lambda_{b_*}}(u) - V_{\lambda_{b_*}}(0)) + \re(u) - 1$.
+    Then $g(0) = -1$, $g \ge 0$ everywhere on $S := \supp(\lambda_{b_*}) \subset K$,
+    and $g \le 0$ q.e.\ on $K$ (hence $\nu_{\mathrm{out}}$-a.e.). By \textbf{(M1)}
+    above, $g(u) < 0$ strictly for all $u \in \overline{\D}$. By Fubini's
+    theorem and $\int \re(u)\,d\nu(u) = 1$,
+    \[
+      0 \le \int_S h_\nu(w)\,d\lambda_{b_*}(w)
+      = b_*\int_{\partial\D \cup K} g(u)\,d\nu(u)
+      = b_*\underbrace{\int_{\partial\D} g\,d\nu_{\mathrm{circ}}}_{< 0}
+        + b_*\underbrace{\int_K g\,d\nu_{\mathrm{out}}}_{\le 0} < 0,
+    \]
+    contradiction! This proves Conjecture~(P1) unconditionally.
+\end{itemize}
+
+\emph{Part~(3) (UHRC).}
+Exhausting $\Omega$ from within by finitely-connected smooth domains
+$\Omega_n \uparrow \Omega$ containing $z_0$ and $\infty$, we may assume
+$\partial\Omega$ is a finite union of smooth Jordan curves. Set
+$t := -P_\Omega(z_0)/G_\Omega(z_0) \in \R$ and extend
+$g := P_\Omega + t\,G_\Omega$ to $\C$ by $g \equiv 0$ on $\C \setminus \Omega$.
+Then $u_1 := (-g)_+$ and $u_2 := g_+$ are nonnegative continuous subharmonic
+functions on $\C$ with $u_1 u_2 \equiv 0$, harmonic on $\{u_j > 0\} \subset \Omega$,
+and $g(z) = \re(z) + t\log|z| + C + O(|z|^{-1})$ as $z \to \infty$. Applying
+Steps~1--4 of Lemma~\ref{lem:acf} directly to $u_1, u_2$ (on
+$\{u_j > \eta\} \subset \Omega$, $u_j$ is $C^\infty$ and harmonic) yields
+$|\nabla g(z_0)| \le 1$. Equality forces $\Phi(r) \equiv \pi^2/4$ for all
+$r > 0$, hence $\ell_1(r) = \ell_2(r) = \pi$ and $g(z) = \re(z - z_0)$
+identically, forcing $\partial\Omega \subset \{g = 0\} = \{\re(z) = \re(z_0)\}$.
+\end{proof}
+
+% ============================================================================
+\section{Assembly of Main Theorem~\ref{thm:main1}, Numerical Verification,
+and Outlook}
+\label{sec:assembly}
+% ============================================================================
+
+\begin{proof}[Proof of Main Theorem~\ref{thm:main1}]
+Suppose for contradiction that for some $\delta, \eta > 0$, there exists a
+sequence of degrees $n_m \to \infty$ and non-extremal normalized polynomials
+$P_{n_m} \in \cP_{n_m}$ satisfying \eqref{eq:non-origin} and
+$M_{n_m}(P_{n_m}) \le 1$. By Banach--Alaoglu / Prokhorov compactness of
+$\cP(\overline{\D})$, pass to a subsequence (still denoted $n \to \infty$) so
+that $\mu_n \rightharpoonup \mu \in \cP(\overline{\D})$. Since
+$\{w \in \overline{\D} : |w| \ge \delta\}$ is closed, the Portmanteau Theorem
+gives
+\[
+  \mu\big(\{|w| \ge \delta\}\big)
+  \ge \limsup_{n\to\infty} \mu_n\big(\{|w| \ge \delta\}\big) \ge \eta > 0,
+\]
+and therefore $\mu \neq \delta_0$. Every $\mu \in \cP(\overline{\D}) \setminus \{\delta_0\}$
+falls into one of three exhaustive cases:
+\begin{enumerate}
+  \item \emph{$m_1(\mu) = 0$}: Main Theorem~\ref{thm:main4} gives
+    $M_n(P_n) \to +\infty$, contradicting $M_n(P_n) \le 1$.
+  \item \emph{$m_1(\mu) \neq 0$ and $\Var(\mu) = 0$ (i.e.\ $\mu = \delta_{z_*}$
+    with $z_* = m_1(\mu) \in \overline{\D} \setminus \{0\}$)}:
+    Setting $r_0 := |z_*| > 0$, weak-$\ast$ convergence on compact
+    $\overline{\D}$ implies $W_1(\mu_n, \delta_{z_*}) \to 0$. Thus for all
+    sufficiently large $n$, $W_1(\mu_n, \delta_{z_*}) \le \varepsilon_{\mathrm{unif}}(r_0)$
+    and $n \ge N_{\mathrm{unif}}(r_0)$, so Main Theorem~\ref{thm:main3}
+    (Corollary~\ref{cor:punctured-dirac}) yields $M_n(P_n) > 1$, contradiction.
+  \item \emph{$m_1(\mu) \neq 0$ and $\Var(\mu) > 0$ (i.e.\ $\mu \neq \delta_{m_1(\mu)}$)}:
+    By Main Theorem~\ref{thm:main2}(2) (Conjecture~P1), there exists
+    $w_* \in \cW_0(\mu) \cap \supp(\mu)$ with $|w_*| > |m_1(\mu)|$. Because
+    $\mu_n \rightharpoonup \mu$ and $w_* \in \supp(\mu)$, there exist indices
+    $j_n$ with $w_{j_n}^{(n)} \to w_*$ (hence $\zeta_{j_n}^{(n)} \to 1/w_* \in V_0(\mu)$).
+    Theorem~\ref{thm:contour-descent} then gives
+    $\lim_{n\to\infty} |n Q_{j_n}(w^{(n)})| = |w_*|/|m_1(\mu)| > 1$,
+    contradicting $M_n(P_n) \le 1$.
+\end{enumerate}
+Every case yields a contradiction, completing the proof.
+\end{proof}
+
+\subsection{Reproducible High-Precision Numerical Verification}
+
+Every quantitative theorem, identity, and boundary edge case in this paper has
+been independently checked by standalone Python/\texttt{mpmath}/\texttt{SymPy}
+verification scripts included in the repository's \texttt{scripts/} directory
+(Table~\ref{tab:verification}), with zero violations across all suites.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of reproducible verification suites (\texttt{scripts/}).}
+\label{tab:verification}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X c@{}}
+\toprule
+Script & Target & Scope \& Precision & Result \\
+\midrule
+\texttt{verify\_multiconn.py} & Thm.~\ref{thm:main2} (Lock~1) &
+  2D ACF monotonicity $\Phi(r) \uparrow \pi^2/4$ on 3-circle, 2-segment,
+  $\alpha = 0.7218 > 1/2$ slit, and 2-disk domains; $10{,}000$ non-equilibrium
+  USGC tests; 21 multiply-connected UHRC domains; 4 multi-component M1 tests
+  incl.\ $K \cap \partial\D \neq \emptyset$. & \textbf{PASS} \\
+\texttt{verify\_lock2.py} & Thms.~\ref{thm:main3}, \ref{thm:delta0-partial} (Lock~2) &
+  SymPy + 80--600-digit \texttt{mpmath}: explicit thresholds of
+  Thm.~\ref{thm:rescaled-max} \& Cor.~\ref{cor:punctured-dirac}; 7-outlier exact
+  cancellation ($|nQ_0| = 1.76\times 10^{-69}$, $|nQ_{j_*}| = 1.1843 > 1$);
+  macroscopic and $\sqrt{n}$ counter-outliers; 1-outlier harmonic identity and
+  2-outlier antipodal $h_{20}$ positivity. & \textbf{PASS} \\
+\texttt{verify\_lock3.py} & Thm.~\ref{thm:main4} (Lock~3) &
+  160-digit \texttt{mpmath}, 9 suites: $m_{S^1}$, $(1-p)\delta_0 + p\,m_{S^1}$
+  ($p = 0.01..0.5$), super-exponentially tiny roots ($10^{-200}$), multi-scale
+  ladders, uniform disk law, drifting zero-mean, and concrete $n = 271$
+  crossing ($M_{\mathrm{LB}} = 1.0048 > 1$). & \textbf{PASS} \\
+\texttt{verify\_steepest\_descent.py} & Thm.~\ref{thm:contour-descent} &
+  80-digit \texttt{mpmath}: straight-line failure + curved $V_0(\mu)$ recovery;
+  single-flow-line interior-trap example; 7-outlier cancellation; $10{,}000+$
+  P1 stress tests. & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The Sole Remaining Residual Corner ($\mu = \delta_0$) and Formalization Roadmap}
+
+Theorem~\ref{thm:main1} reduces the complete asymptotic Dual Smale Mean Value
+Conjecture ($n \ge N_0$) to the single point $\mu_n \rightharpoonup \delta_0$
+inside $\cP(\overline{\D})$—and, in view of Theorem~\ref{thm:delta0-partial},
+specifically to two sharply delineated micro-regimes:
+\begin{enumerate}
+  \item \emph{Sub-$\sqrt{\log n/n}$ critical cluster window ($K \ge 2$ general
+    outliers)}: its $O(1/n)$ scaling limit ($L_n = \sum |w_k| = O(1)$ with
+    nonzero tiny-root drift $\alpha := \lim \sum_{|w_k| < \delta_n} w_k \neq 0$)
+    reduces to an elementary entire-function problem: for
+    $F'(z) = e^{-\alpha z}\prod_{m=0}^{K-1}(1 - a_m z)$ ($a_0 = 1$,
+    $|a_m| \le 1$), does $F(1/a_m) = 0$ for all $m$ imply
+    $|\alpha F(\infty/\alpha)| = |\sum_{r=0}^K (-1)^r r!\,e_r(a)/\alpha^r| > 1$?
+  \item \emph{Continuously multi-scale spread $\delta_0$}: sequences where no
+    quantile rescaling $u_k^{(n)} = w_k^{(n)}/r_n$ produces a compactly
+    supported limit $\nu \neq \delta_0$ on $\C$ (whereas any sequence admitting
+    such a compact quantile limit reduces directly to Theorem~\ref{thm:main1}
+    by scale invariance of $Q_j$).
+\end{enumerate}
+
+In parallel with attacking this final $\delta_0$ corner, we plan to formalize
+the analytic theorems of this paper—starting with the self-contained
+finite-$n$ bounds (Lemma~\ref{lem:local-ball}, Theorems~\ref{thm:w2-stability},
+\ref{thm:rescaled-max}, and~\ref{thm:main4}) and the 2D ACF monotonicity
+proof (Lemma~\ref{lem:acf} and Theorem~\ref{thm:main2})—in Lean~4 / Mathlib4
+across subsequent revisions of the companion repository.
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{AdamczewskiColbrook2026}
+T.~Adamczewski and M.~J.~Colbrook,
+\emph{From boundary geometry to counterexamples in Smale's mean value problem},
+arXiv:2610.36158 (2026).
+
+\bibitem{ACF1984}
+H.~W.~Alt, L.~A.~Caffarelli, and A.~Friedman,
+\emph{Variational problems with two phases and their free boundaries},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{282} (1984), no.~2, 431--461.
+
+\bibitem{Dubinin2019}
+V.~N.~Dubinin,
+\emph{On the dual mean-value conjecture for complex polynomials},
+Math.\ Notes \textbf{106} (2019), no.~1, 134--137.
+
+\bibitem{DubininSugawa2009}
+V.~N.~Dubinin and T.~Sugawa,
+\emph{Dual mean value problem for complex polynomials},
+Proc.\ Japan Acad.\ Ser.\ A Math.\ Sci.\ \textbf{85} (2009), no.~9, 135--137.
+
+\bibitem{HKK2019}
+A.~Hinkkanen, I.~R.~Kayumov, and D.~M.~Khammatova,
+\emph{Dual Smale's mean value conjecture},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{147} (2019), no.~12, 5227--5237.
+
+\bibitem{HKK2025}
+A.~Hinkkanen, I.~R.~Kayumov, and D.~M.~Khammatova,
+\emph{Dual Smale's mean value conjecture for $n = 7$},
+Constr.\ Approx.\ \textbf{61} (2025), 603--613.
+
+\bibitem{JatarNg2026a}
+A.~Jatar and T.~W.~Ng,
+\emph{Smale's mean value conjecture and its dual conjecture for complex polynomials},
+arXiv:2608.27047 (2026).
+
+\bibitem{JatarNg2026b}
+A.~Jatar and T.~W.~Ng,
+\emph{Smale's mean value constant and admissible univalent Blaschke pairs},
+arXiv:2610.21472 (2026).
+
+\bibitem{KK2026}
+I.~R.~Kayumov and D.~M.~Khammatova,
+\emph{On an inequality related to Dual Smale's mean value conjecture},
+J.\ Math.\ Anal.\ Appl.\ \textbf{556} (2026), Part~2, 130108.
+
+\bibitem{Ng2007}
+T.~W.~Ng,
+\emph{Smale's mean value conjecture for odd polynomials},
+J.\ Aust.\ Math.\ Soc.\ \textbf{75} (2003), 409--427.
+
+\bibitem{NgZhang2016}
+T.~W.~Ng and Y.~Zhang,
+\emph{Smale's mean value conjecture for finite Blaschke products},
+preprint (2016).
+
+\bibitem{SaffTotik1997}
+E.~B.~Saff and V.~Totik,
+\emph{Logarithmic Potentials with External Fields},
+Grundlehren der mathematischen Wissenschaften, vol.~316, Springer, Berlin, 1997.
+
+\bibitem{Smale1981}
+S.~Smale,
+\emph{The fundamental theorem of algebra and complexity theory},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{4} (1981), no.~1, 1--36.
+
+\bibitem{Tang2025}
+Q.~Tang,
+\emph{Dual Smale's mean value conjecture for odd polynomials},
+arXiv:2510.16875 (2025).
+
+\bibitem{Tao2022}
+T.~Tao,
+\emph{Sendov's conjecture for sufficiently high degree polynomials},
+Acta Math.\ \textbf{229} (2022), no.~2, 341--392.
+
+\bibitem{Tischler1989}
+D.~Tischler,
+\emph{Critical points and values of complex polynomials},
+J.\ Complexity \textbf{5} (1989), no.~4, 438--456.
+
+\end{thebibliography}
+
+\end{document}
