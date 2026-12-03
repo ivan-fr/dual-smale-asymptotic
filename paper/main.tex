@@ -686,12 +686,116 @@ $M_n \to +\infty$.
 \begin{remark}[Concrete thresholds and penetration into $\delta_0$]
 When $\delta = 1$, $K = n - 1$, and $m_1^{(n)} = 0$ (e.g.\ roots of unity),
 \eqref{eq:master-lock3} already exceeds $1$ at $n = 271$ ($M_{\mathrm{LB}} =
-1.0048 > 1$). Furthermore, even when $\mu_n \rightharpoonup \delta_0$
-($K_n = o(n)$), \eqref{eq:master-lock3} forces $M_n \to +\infty$ whenever
+1.0048 > 1$; or $n = 269$ with the exact ratio $\frac{n}{n-1}$). Furthermore,
+even when $\mu_n \rightharpoonup \delta_0$ ($K_n = o(n)$),
+\eqref{eq:master-lock3} forces $M_n \to +\infty$ whenever
 $|m_1^{(n)}| = O(n^{-1/2})$ and
 $K_n \ge \frac{(2\log 4 + \varepsilon)n}{\log n}$ (proving
 Theorem~\ref{thm:delta0-partial}(5)).
 \end{remark}
+
+\begin{theorem}[Sharpened Principal Univalence, $4\times$ Lock~3 Improvement, and Ramified Blaschke Inequalities]
+\label{thm:univalence-sharp}
+Let $P \in \cP_n$ ($n \ge 2$) have critical points $\zeta_0, \dots, \zeta_{n-2}$
+with $|\zeta_0| = \min_k |\zeta_k|$ and harmonic mean
+$H := \big(\frac{1}{n-1}\sum_{k=0}^{n-2}|\zeta_k|^{-1}\big)^{-1}$.
+\begin{enumerate}
+  \item \textbf{(5-Line Unconditional Principal Univalence Bounds)}
+    For every $n \ge 2$,
+    \begin{equation}\label{eq:univalence-5line}
+      n\,\frac{r_n}{|\zeta_0|}
+      \ge 1 - \left(1 - \sin\frac{\pi}{2(n-1)}\right)^n
+      > 1 - e^{-\pi/2} \approx 0.79212,
+      \qquad
+      n\,\frac{r_n}{H} \ge \frac{n}{2(n-1)} > \frac{1}{2}.
+    \end{equation}
+    Consequently, $M_n(P) > 0.79212$ whenever $|P(\zeta_0)| \ge r_n$, and
+    $M_n(P) > 1/2$ whenever any critical point $\zeta_k$ with $|\zeta_k| \le H$
+    satisfies $|P(\zeta_k)| \ge r_n$.
+  \item \textbf{($4\times$ Sharpened Lock~3 Univalence Bound)}
+    For normalized $P \in \cP_n$ ($\max_k |w_k| = 1$):
+    \begin{itemize}
+      \item For all $n \ge 5$,
+        \[
+          (n-1)\,r_n \ge \frac{1 - e^{-\pi/2}}{2}
+          \min\!\left(\frac{1}{|m_1^{(n)}|},\;\sqrt{\frac{4(n-1)}{\pi}}\right)
+          \qquad \left(\frac{1 - e^{-\pi/2}}{2} \approx 0.39606\right),
+        \]
+        improving Lemma~\ref{lem:univalence}(2) by $3.96\times$.
+      \item When $m_1^{(n)} = 0$ and $n \ge 8$,
+        \[
+          (n-1)\,r_n \ge \left(\int_0^1 e^{-\frac{\pi}{2} s^2}\,ds\right)
+          \sqrt{\frac{\pi}{2}(n-1)} \approx 0.81859\,\sqrt{n-1},
+        \]
+        cutting the concrete Lock~3 roots-of-unity crossing $M_{\mathrm{LB}} > 1$
+        from $n = 271$ down to $n = 26$ ($M_{\mathrm{LB}} = 1.0065 > 1$).
+    \end{itemize}
+  \item \textbf{(Two Sharp Ramified Blaschke Derivative Inequalities)}
+    For any degree-$d$ finite Blaschke product $f : \D \to \D$ with $f(0) = 0$
+    and critical points $u_1, \dots, u_{d-1} \in \D$,
+    \begin{equation}\label{eq:blaschke-jensen}
+      |f'(0)| \le d \prod_{k=1}^{d-1} |u_k|.
+    \end{equation}
+    Moreover, if $u_0 \in \D \setminus \{0\}$ ($r := |u_0|$) is a critical point
+    of $f$ of multiplicity $m \ge 1$ with $v_0 := f(u_0)$ and
+    $s := |v_0|/r^{m+1} \in [0, 1]$, then (sharply, with equality when $m + 1 = d$)
+    \begin{equation}\label{eq:blaschke-sp}
+      \big(1 - |v_0|^2\big)\,|f'(0)|
+      \le (m + 1)\,|v_0|\,\frac{1 - r^2}{r} + r^{m+1}\big(1 - s^2\big).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Rescale so $|\zeta_0| = 1$, i.e.\ $P'(z) = \prod_{k=0}^{n-2}(1 - w_k z)$
+with $|w_k| \le 1$. On $D(0, \rho)$ with $\rho := \sin\frac{\pi}{2(n-1)}$,
+$|\arg P'(z)| \le \sum_k \arcsin(|w_k|\rho) < (n-1)\arcsin(\rho) = \frac{\pi}{2}$,
+so $\re P' > 0$ and $P$ is univalent on $D(0, \rho)$ by Noshiro--Warschawski.
+Letting $v \in \partial P(D(0, \rho))$ minimize $|v|$ and lifting $[0, v)$ via
+$P^{-1}$ to a smooth curve $\gamma \subset D(0, \rho)$ from $0$ to
+$\partial D(0, \rho)$, the lower bound $|P'(z)| \ge (1 - |z|)^{n-1}$ gives
+$r_n \ge |v| = \int_\gamma |P'(z)|\,|dz| \ge \int_0^\rho (1 - r)^{n-1}\,dr
+= \frac{1 - (1-\rho)^n}{n}$. Since $n\sin\frac{\pi}{2(n-1)} > \frac{\pi}{2}$
+for every $n \ge 2$ (as $\sin x \ge x(1 - x^2/6)$ and
+$(1 + \frac{1}{m})(1 - \frac{\pi^2}{24 m^2}) > 1$ for $m = n - 1 \ge 1$),
+$1 - (1 - \rho)^n > 1 - e^{-n\rho} > 1 - e^{-\pi/2}$. For the harmonic mean,
+with $S_1 := \sum_k |w_k| = (n-1)/H$, on $D(0, 1/S_1)$ we have
+$|\arg P'(z)| \le \sum_k \arcsin(|w_k||z|) < \frac{\pi}{2} S_1 |z| < \frac{\pi}{2}$,
+so $P$ is univalent on $D(0, 1/S_1)$, and Bernoulli's inequality
+$\prod_k(1 - |w_k|r) \ge 1 - S_1 r$ yields
+$r_n \ge \int_0^{1/S_1}(1 - S_1 r)\,dr = \frac{1}{2 S_1} = \frac{H}{2(n-1)}$.
+
+(2) Using the exact same Noshiro--Warschawski + lifted-curve integration on
+$F(u) := (n-1)P(u/(n-1))$ with $|\log F'(u)| \le |m_1^{(n)}|r + \frac{r^2}{n-1}$
+for $r = |u| \le \frac{n-1}{2}$: choosing
+$R := \min\!\big(\frac{\pi}{4|m_1^{(n)}|}, \sqrt{\frac{\pi(n-1)}{4}}\big)
+\le \frac{n-1}{2}$ ($n \ge 5$) gives $|\arg F'| < \frac{\pi}{2}$ on $D(0, R)$
+and $|F'(u)| \ge e^{-\frac{\pi}{2} r/R}$, so
+$(n-1)r_n \ge \int_0^R e^{-\frac{\pi}{2} r/R}\,dr
+= \frac{1 - e^{-\pi/2}}{\pi/2} R
+= \frac{1 - e^{-\pi/2}}{2}\min\!\big(|m_1^{(n)}|^{-1},\,\sqrt{\frac{4(n-1)}{\pi}}\big)$.
+When $m_1^{(n)} = 0$ and $n \ge 8$, taking $R := \sqrt{\frac{\pi(n-1)}{2}}
+\le \frac{n-1}{2}$ gives $|F'(u)| \ge e^{-\frac{\pi}{2}(r/R)^2}$ and
+$(n-1)r_n \ge R\int_0^1 e^{-\frac{\pi}{2}s^2}\,ds$.
+
+(3) Write $f(u) = e^{i\alpha} p(u)/p^*(u)$ where $p(u) = \prod_{j=1}^d (u - a_j)$
+($a_1 = 0$) and $p^*(u) = \prod_{j=1}^d(1 - \bar a_j u)$. The numerator
+$Q(u) = p'(u)p^*(u) - p(u)(p^*)'(u)$ factors as
+$Q(u) = c\prod_{k=1}^{d-1}(u - u_k)(1 - \bar u_k u)$ with
+$|c| = |f'(0)|/\prod_{k=1}^{d-1}|u_k|$ (the case $f'(0) = 0$ is trivial).
+Since $\frac{1}{2\pi}\int_0^{2\pi}\log|e^{i\theta} - a|\,d\theta = 0$ for every
+$a \in \D$, Jensen's inequality gives
+$\log|c| = \frac{1}{2\pi}\int_0^{2\pi}\log|f'(e^{i\theta})|\,d\theta
+\le \log\!\big(\frac{1}{2\pi}\int_0^{2\pi}|f'(e^{i\theta})|\,d\theta\big)
+= \log d$, proving \eqref{eq:blaschke-jensen}. For \eqref{eq:blaschke-sp},
+let $T(u) := \frac{u - u_0}{1 - \bar u_0 u}$ and
+$S(v) := \frac{v - v_0}{1 - \bar v_0 v}$. Since $S \circ f$ vanishes to order
+$m + 1$ at $u_0$, $S(f(u)) = T(u)^{m+1}\widetilde B(T(u))$ for a holomorphic
+self-map $\widetilde B : \D \to \overline{\D}$ with
+$|\widetilde B(-u_0)| = |v_0|/r^{m+1} = s$. Differentiating at $u = 0$ and
+applying Schwarz--Pick $|\widetilde B'(-u_0)| \le \frac{1 - s^2}{1 - r^2}$
+yields \eqref{eq:blaschke-sp}.
+\end{proof}
 
 % ============================================================================
 \section{Lock~2: Quantitative Near-Dirac, Lens-Boundary, and Partial $\delta_0$ Closure}
@@ -1864,6 +1968,115 @@ $\{|\arg w| \le \frac{\pi}{4} - \eta\}$ gives either $\gamma \neq 0 \implies
 both yield $M_n \gtrsim n/D_n \to +\infty$.
 \end{proof}
 
+% ----------------------------------------------------------------------------
+\subsection{Universal Finite-$n$ 2D ACF Contraction and All-Finite-$n$, All-$K$ Exact-Cancellation Closure}
+\label{subsec:finite-n-acf}
+% ----------------------------------------------------------------------------
+
+Remarkably, our 2D ACF monotonicity engine also operates \emph{directly on
+finite-degree polynomials} $P \in \cP_n$ without taking any asymptotic limit
+$n \to \infty$. Pulling back via the exact $2\pi i n$-periodic covering
+$z(w) := \zeta_*(1 - e^{-w/n})$—which sends $0 \leftrightarrow 0$,
+$\zeta_* \leftrightarrow \re(w) = +\infty$, and $\infty \leftrightarrow \re(w) = -\infty$—and
+replacing $-g$ on the component $V_a^{(0)}$ by the interior Green's function
+$G_{V_a^{(0)}}(\cdot, \zeta_*)$ (whose sole pole is sent to $+\infty \notin \C$)
+yields a universal finite-$n$ contraction that upgrades
+Theorem~\ref{thm:delta0-v11}(1) to \emph{every finite $n \ge 3$ and every
+$1 \le K \le n - 2$}, including linearly growing $K_n = \lfloor c n\rfloor$:
+
+\begin{theorem}[Universal Finite-$n$ 2D ACF Contraction and All-Finite-$n$, All-$K$ Closure]
+\label{thm:finite-n-acf}
+Let $P \in \cP_n$ ($n \ge 2$).
+\begin{enumerate}
+  \item \textbf{(Universal Finite-$n$ 2D ACF / Angular-Derivative Bound)}
+    For every $a \in \C \setminus \{0\}$, let $V_a^{(0)}$ be the unique
+    connected component of $\{z \in \C : |P(z) - a| < |a|\}$ with
+    $0 \in \partial V_a^{(0)}$. For every $\zeta_* \in V_a^{(0)}$, let
+    $\phi : \D \to V_a^{(0)}$ be the Riemann map with $\phi(0) = \zeta_*$,
+    $\phi(1) = 0$, and let $B(u) := 1 - P(\phi(u))/a : \D \to \D$ ($B(1) = 1$).
+    Then
+    \begin{equation}\label{eq:finite-n-acf}
+      \left|n\,\frac{a}{\zeta_*}\right|
+      \ge |\zeta_*|\,\frac{\partial G_{V_a^{(0)}}(z, \zeta_*)}{\partial\nu}\Big|_{z=0}
+      \qquad\Longleftrightarrow\qquad
+      \left|n\,\frac{a}{\zeta_*}\right|^2 \ge \frac{n}{B'(1)}.
+    \end{equation}
+  \item \textbf{(Sharp Local-Multiplicity Dual Smale)}
+    If $\zeta_*$ is a critical point of $P$ of multiplicity $m \ge 1$ with
+    $c := P(\zeta_*) \neq 0$, $0 \in \partial V_c^{(0)}$, and $V_c^{(0)}$
+    contains no other root of $P(z) = c$ besides $\zeta_*$, then
+    $B(u) = u^{m+1}$ and
+    \[
+      \left|n\,\frac{P(\zeta_*)}{\zeta_*}\right|
+      \ge \sqrt{\frac{n}{m + 1}} \ge 1,
+    \]
+    with equality if and only if $m + 1 = n$ (i.e.\ $P = P_{n, c}$).
+  \item \textbf{(All-Finite-$n$, All-$K$ Exact-Cancellation Contraction)}
+    For every integer $n \ge 3$, every $K \in \{1, \dots, n - 2\}$ (including
+    linearly growing $K = \lfloor c n\rfloor$), every $z_n \in \C \setminus \{0\}$,
+    and every $a_0, \dots, a_{K-1} \in \C \setminus \{0, z_n\}$ (distinct or
+    coinciding), let $P_n'(z) = (1 - z_n z)^{n-1-K}\prod_{m=0}^{K-1}(1 - a_m z)$
+    with $P_n(0) = 0$. If $P_n(1/a_m) = 0$ for all $m = 0, \dots, K - 1$, then
+    $c := P_n(1/z_n) \neq 0$, $0 \in \partial V_c^{(0)}$, and strictly for
+    every finite $n \ge 3$,
+    \begin{equation}\label{eq:finite-n-allk}
+      \left|n\,\frac{P_n(1/z_n)}{1/z_n}\right| > \sqrt{\frac{n}{n - K}} > 1.
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Pull back via $z(w) := \zeta_*(1 - e^{-w/n})$ ($z(0) = 0$,
+$z'(0) = \zeta_*/n$, $z(w) \neq \zeta_*$ for all $w \in \C$) and define
+\[
+  u_1(w) := \begin{cases}
+    G_{V_a^{(0)}}(z(w), \zeta_*), & z(w) \in V_a^{(0)}, \\
+    0, & \text{otherwise},
+  \end{cases}
+  \qquad
+  u_2(w) := \max\!\left(\log\left|1 - \frac{P(z(w))}{a}\right|,\; 0\right).
+\]
+Both $u_1, u_2$ are continuous, nonnegative, subharmonic on $\C$, harmonic on
+$\{u_j > 0\}$, and satisfy $u_1 u_2 \equiv 0$. At the regular boundary point
+$w = 0$, $|\nabla u_2(0)| = \frac{|\zeta_*|}{n|a|}$ and
+$|\nabla u_1(0)| = \frac{|\zeta_*|}{n}\frac{\partial G_{V_a^{(0)}}}{\partial\nu}|_0$,
+so $\Phi(0^+) = \frac{\pi^2}{4}|\nabla u_1(0)|^2|\nabla u_2(0)|^2$. For
+$\re(w) > C$, $u_1(w) = -\log|z(w) - \zeta_*| + O(1) = \frac{1}{n}\re(w) + O(1)$
+($|\nabla u_1| \to \frac{1}{n}$); for $\re(w) < -C$,
+$u_2(w) = -\re(w) + O(1)$ ($|\nabla u_2| \to 1$). By $2\pi i n$-periodicity and
+conformal invariance of the 2D Dirichlet integral on each fundamental strip
+$\{|\re(w)| \le C,\; 0 \le \im(w) < 2\pi n\}$, the strip contributes $O(r)$ to
+$I_1(r), I_2(r)$, yielding $I_1(r) = \frac{\pi r^2}{2 n^2} + O(r)$,
+$I_2(r) = \frac{\pi r^2}{2} + O(r)$, and $\Phi(+\infty) = \frac{\pi^2}{4 n^2}$.
+By Lemma~\ref{lem:acf}, $\Phi(0^+) \le \Phi(+\infty)$, i.e.\
+$\frac{|\zeta_*|^2}{n|a|}\frac{\partial G_{V_a^{(0)}}}{\partial\nu}|_0 \le 1$.
+Since $G_{V_a^{(0)}}(\phi(u), \zeta_*) = -\log|u|$ gives
+$\frac{\partial G_{V_a^{(0)}}}{\partial\nu}|_0 = |\phi'(1)|^{-1}$ and
+differentiating $B(u) = 1 - P(\phi(u))/a$ at $u = 1$ ($P'(0) = 1$, $B'(1) > 0$)
+gives $B'(1) = |\phi'(1)|/|a|$, substitution yields \eqref{eq:finite-n-acf}.
+
+(2) Under the hypothesis, $B$ has $u = 0$ as its sole zero of order $m + 1$
+and $B(1) = 1$, so $B(u) = u^{m+1}$ and $B'(1) = m + 1$.
+
+(3) First, $c := P_n(1/z_n) \neq 0$: otherwise letting $\xi_1, \dots, \xi_r$
+($r \ge 1$) be the distinct points among $\{1/a_m\}$ with multiplicities $k_i$
+in $P_n'$ ($\sum k_i = K$), the root multiplicities of $P_n$ at $0$, $1/z_n$,
+and $\xi_1, \dots, \xi_r$ would total at least
+$1 + (n - K) + \sum_{i=1}^r(k_i + 1) = n + 1 + r \ge n + 2 > n$, impossible.
+Set $F(z) := 1 - P_n(z)/c$. Every critical point $\xi_i$ satisfies
+$F(\xi_i) = 1$, so $\{|F| < 1\}$ contains no critical point other than $1/z_n$
+(of order $n - 1 - K$). Hence $\{|F| < 1\}$ decomposes into the degree-$(n - K)$
+component $V \ni 1/z_n$ plus $K$ disjoint simply-connected degree-$1$ dead zones
+$U_1, \dots, U_K$. Since $F$ has no critical points with $|F| > 1$, the
+components of $\{|F| < R\}$ can merge only at $R = 1$, so every $\partial U_j$
+must meet at least one critical point $\xi_i$ (a $1$-point of $F$). Because
+$F : U_j \to \D$ has degree $1$, $F$ admits a unique $1$-point on $\partial U_j$;
+hence the regular $1$-point $0 \neq \xi_i$ must lie on $\partial V$
+($V = V_c^{(0)}$). Applying (1)--(2) with $m + 1 = n - K$—with strict
+monotonicity $\Phi(0^+) < \Phi(+\infty)$ forced by the $K \ge 1$ nonempty
+periodic dead zones $z^{-1}(U_j)$—yields \eqref{eq:finite-n-allk}.
+\end{proof}
+
 % ============================================================================
 \section{Assembly of Main Theorem~\ref{thm:main1}, Numerical Verification,
 and Outlook}
@@ -1963,39 +2176,65 @@ Script & Target & Scope \& Precision & Result \\
   $|x|^\beta$ univalence bounds; real-positive Bernoulli \& complex sectors;
   compactified 2D ACF $\Phi(r)$; finite-$K$ hybrids ($Q_{\mathrm{out}} < 10^{-116}$);
   Chebyshev barrier \& shifted-circle identity ($3.5\times 10^{-139}$). & \textbf{PASS} \\
+\texttt{verify\_finite\_n\_acf.py} & Thms.~\ref{thm:univalence-sharp}, \ref{thm:finite-n-acf} &
+  50-digit \texttt{mpmath}, 6 suites: direct finite-$n$ 2D ACF monotonicity
+  $\Phi(r)$ ($n = 3, 4, 5$); all-finite-$n$ growing-$K_n$ exact cancellation up
+  to $n = 50, K = 35$; 5-line principal univalence bounds; $4\times$ Lock~3
+  sharpening ($n = 26$ crossing); ramified Blaschke Jensen \& Schwarz--Pick
+  bounds; Chebyshev $n R_n^{\max}/L_n \to 0$ barrier. & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{The Two Remaining Micro-Residuals Inside $\mu = \delta_0$ and Formalization Roadmap}
+\subsection{Remaining Micro-Residuals Inside $\mu = \delta_0$, Effective $N_0$, and Pure-Kernel Lean~4.36.0 Formalization}
 
-Main Theorem~\ref{thm:main1} and Theorem~\ref{thm:delta0-v11} reduce the
-complete unconditional asymptotic Dual Smale Mean Value Conjecture
-($n \ge N_0$) to just \emph{two clean micro-residuals} inside the single
-origin-collapsing point $\mu_n \rightharpoonup \delta_0$ (with $L_n = e^{o(n)}$
-and rescaled zero-excess limit $\tilde\nu_n \rightharpoonup \tilde\nu \in
-\cP(\overline{\D})$, $I_* = I(\tilde\nu) \le \log 4$, $\tilde\nu(\{0\}) = 0$,
-$\supp(\tilde\nu) \subset \cL_{\tilde\nu}$):
+Main Theorem~\ref{thm:main1} and the $\delta_0$ theorems of
+Section~\ref{sec:origin} reduce the complete unconditional asymptotic Dual Smale
+Mean Value Conjecture ($n \ge N_0$) to two narrow remaining micro-residuals
+inside $\mu_n \rightharpoonup \delta_0$ ($L_n = e^{o(n)}$, rescaled zero-excess
+limit $\tilde\nu \in \cP(\overline{\D})$, $I(\tilde\nu) \le \log 4$,
+$\tilde\nu(\{0\}) = 0$, $\supp(\tilde\nu) \subset \cL_{\tilde\nu}$):
 \begin{enumerate}
-  \item \textbf{(R2) Zero-log-excess escaping outliers \& growing $K_n \to \infty$}:
-    extending Locks~1--3 on compactly supported rescaled measures
-    ($0 \notin \supp(\tilde\nu)$) to tolerate $o(n)$ escaping outliers
-    $\tilde w_k \to \infty$ with $\frac{1}{n}\sum_{|\tilde\zeta_k|<\varepsilon}
-    \log(1/|\tilde\zeta_k|) \to 0$ (including growing $K_n \to \infty$ in the
-    sub-$\sqrt{\log n/n}$ single-cluster window).
-  \item \textbf{(R3) Asymmetric/one-sided origin-touching clouds}:
-    closing limits $\tilde\nu$ with $0 \in \supp(\tilde\nu)$,
-    $0 < I(\tilde\nu) \le \log 4$, and $\supp(\tilde\nu) \subset \cL_{\tilde\nu}$
-    (such as $\tilde\nu = \mathrm{Unif}([0,1])$, where empirically
-    $M_n \sim n/\log n \to +\infty$).
+  \item \textbf{(R2) Balanced high-scale growing-$K_n$ outliers and sub-$\sqrt{\log n/n}$ window}:
+    closing $K_n \to \infty$ with $K_n L_n \gg n$ and vanishing first moment
+    $m_1(\sigma) = 0$, together with growing $K_n \gtrsim \sqrt{\log n}$ in the
+    single-cluster cancellation window (where Theorem~\ref{thm:finite-n-acf}(3)
+    already resolves the exact-cancellation locus for \emph{every} finite $n$
+    and \emph{every} $1 \le K \le n - 2$).
+  \item \textbf{(R3) Wide-sector asymmetric origin-touching clouds}:
+    closing $\tilde\nu$ with $0 \in \supp(\tilde\nu)$ outside the narrow sector
+    $|\arg\tilde\zeta_k| \le \frac{\pi}{4} - \eta$ (where all real-positive
+    clouds and narrow sectors are already closed by
+    Theorem~\ref{thm:r3-wave4}).
 \end{enumerate}
 
-In parallel with attacking this final $\delta_0$ corner, we plan to formalize
-the analytic theorems of this paper—starting with the self-contained
-finite-$n$ bounds (Lemma~\ref{lem:local-ball}, Theorems~\ref{thm:w2-stability},
-\ref{thm:rescaled-max}, and~\ref{thm:main4}) and the 2D ACF monotonicity
-proof (Lemma~\ref{lem:acf} and Theorem~\ref{thm:main2})—in Lean~4 / Mathlib4
-across subsequent revisions of the companion repository.
+\begin{remark}[Compactness-Free Effective Lock~1 Architecture]
+Locks~2 and~3 (Theorems~\ref{thm:main3}, \ref{thm:main4}, and
+\ref{thm:univalence-sharp}) are already 100\% effective. To make
+Main Theorem~\ref{thm:main1} effective with a moderate polynomial threshold
+$N_0(\delta, \eta)$—avoiding Prokhorov $\varepsilon$-nets and weak-$\ast$
+compactness altogether—one applies Quantitative Conjecture~(P1) directly to the
+finite-$n$ empirical measure $\mu_n$. Level-$-c$ Two-Step Balayage (replacing
+$\max(h_{\hat\mu}, 0)$ by $\max(h_{\hat\mu}, -c)$ in Section~\ref{sec:lock1})
+preserves $\int w\,d\nu = 1$ and reduces an explicit threshold
+$N_0(\delta, \eta)$ cleanly to a quantitative USGC contraction margin
+$1 - |\nabla g| \ge \kappa > 0$ from Lemma~\ref{lem:acf}. Numerically,
+the minimax bottleneck depth scales purely as $c(\mu) \gtrsim \frac{7}{32}|m_1(\mu)|^2$
+(independent of $\Var(\mu)$) and the escaping excess as
+$\Delta_{\mathrm{esc}}(\mu) \ge \frac{1}{2}\Var(\mu)$.
+\end{remark}
+
+\paragraph{Pure-kernel Lean~4.36.0 formalization.}
+The companion directory \texttt{lean/} already formalizes and machine-verifies
+$55$ foundational theorems across five Lean~4.36.0 / Mathlib4 modules
+(\texttt{Basic}, \texttt{WeierstrassAndStability}, \texttt{OriginCornerAlgebra},
+\texttt{CapacityTruncation}, and \texttt{ACFAlgebra}), checked automatically on
+GitHub Actions CI with zero \texttt{sorry}, zero \texttt{admit}, zero
+\texttt{native\_decide}, and an automated \texttt{\#print axioms} gate
+(\texttt{CheckAxioms.lean}) enforcing strictly standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]}. Additional modules covering
+the Exact Golden Inequality, Real-Positive Bernoulli, Ces\`aro--Fej\'er
+half-disk, and Centered Local Ball are in active development.
 
 % ============================================================================
 \begin{thebibliography}{99}
