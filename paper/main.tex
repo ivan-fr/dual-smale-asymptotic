@@ -1527,47 +1527,96 @@ and $\widehat{(1+|t|)e^{-|t|}}(\xi) = \frac{4}{(1+\xi^2)^2} > 0$, so their
 convolution is strictly positive everywhere.
 \end{proof}
 
-\subsection{Intermediate Window Closure and Sub-Exponential No-Escape}
+\subsection{Intermediate Window via the Exact Golden Inequality and Sub-Exponential No-Escape}
+
+To close the intermediate drifting-cluster window uniformly without small-$|a_m|$
+or Taylor-remainder edge cases—and simultaneously extend it to growing outlier
+counts $K_n$—we first record two one-line exact inequalities.
+
+\begin{lemma}[Exact Golden Inequality \& Log-Square Bound]\label{lem:golden}
+\leavevmode
+\begin{enumerate}
+  \item For every $\tilde w \in \C \setminus \{0, 1\}$,
+    \[
+      -\re(\tilde w) \ge |\tilde w|^2 \log\left|1 - \frac{1}{\tilde w}\right| - \frac{1}{2}.
+    \]
+  \item For every $x \in (0, 1]$, $x^2 \log(3/x) \le \log 3 < 1.10$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+1. From $|1 - 1/\tilde w|^2 = 1 + \frac{1 - 2\re(\tilde w)}{|\tilde w|^2}$ and
+$\log(1 + t) \le t$ ($t > -1$), we obtain
+$\log|1 - 1/\tilde w| \le \frac{1 - 2\re(\tilde w)}{2|\tilde w|^2}$; multiplying
+by $|\tilde w|^2$ yields the inequality.
+2. For $f(x) := x^2\log(3/x)$ on $(0, 1]$, $f'(x) = x(2\log(3/x) - 1) > 0$, so
+$\max_{(0,1]} f = f(1) = \log 3$.
+\end{proof}
+
+\begin{theorem}[Explicit Growing-$K_n$ Intermediate-Window Inequality]
+\label{thm:growing-kn-window}
+Let $n \ge 100$, $1 \le K_n \le n/20$, $N_n := n - 1 - K_n$, and
+$P_n'(z) = \prod_{m=0}^{K_n - 1}(1 - a_m z)(1 - z_n z)^{N_n}$ with $a_0 = 1$,
+$0 < |a_m| \le 1$, $|a_m/z_n| \ge 1.05$ for all $m$, and $\alpha_n := N_n z_n$.
+If $|\alpha_n| \ge 100 K_n$ and $|n Q_m| \le 1$ for all $m = 0, \dots, K_n - 1$, then
+\[
+  \re(n Q_{\mathrm{bulk}})
+  \ge 1 + \frac{K_n}{3n} + \frac{0.9\log|\alpha_n| - 10 K_n^2}{|\alpha_n|^2}.
+\]
+In particular, $\re(n Q_{\mathrm{bulk}}) > 1$ holds unconditionally whenever
+either $|z_n| \ge \sqrt{30 K_n/n}$ (all angles of $z_n$, no $\log n$ loss) or
+$e^{12 K_n^2} \le |\alpha_n| \le \sqrt{30 K_n n}$ (closing every fixed
+$K \ge 1$ and every growing $K_n = o(\sqrt{\log n})$ down to
+$|z_n| \ge n^{-1+o(1)}$).
+\end{theorem}
+
+\begin{proof}
+Rescale to $\tilde w_m := a_m/z_n$ ($|\tilde w_m| \ge 1.05$,
+$|\tilde w_0| = L_n = N_n/|\alpha_n|$, so $N_n \ge 100 K_n L_n$) and write
+$A_n(u) := \prod_{j=0}^{K_n-1}(1 - \tilde w_j u)$. Integrating
+$\tilde P_n(\tilde\zeta_m) = \int_0^{1/\tilde w_m} A_n(u)(1 - u)^{N_n}\,du$ by
+parts $K_n + 1$ times yields
+\begin{align*}
+  \tilde P_n(\tilde\zeta_m)
+  &= \frac{1}{N_n + 1}\left(1 + \sum_{r=1}^{K_n}\frac{A_n^{(r)}(0)}{(N_n+2)\cdots(N_n+r+1)}\right) \\
+  &\quad - \frac{(1 - 1/\tilde w_m)^{N_n+1}}{N_n + 1}
+    \sum_{r=1}^{K_n}\frac{A_n^{(r)}(\tilde\zeta_m)(1 - 1/\tilde w_m)^r}{(N_n+2)\cdots(N_n+r+1)}.
+\end{align*}
+Since $|A_n^{(r)}(0)| \le (K_n L_n)^r$ and $K_n L_n/N_n \le 0.01$, the first
+term has modulus $\ge 0.98/(N_n+1)$, while $|n Q_m| \le 1$ and
+$|\tilde w_m| \ge 1.05$ give $|\tilde P_n(\tilde\zeta_m)| < 0.953/(N_n+1)$, so
+the second term has modulus $\ge 0.027/(N_n+1)$. By Cauchy's estimate on
+$|u - \tilde\zeta_m| = \frac{1}{2|\tilde w_m|}$ (where
+$|1 - \tilde w_j u| \le 3 L_n/|\tilde w_m|$), $|A_n^{(r)}(\tilde\zeta_m)|
+\le r!(2|\tilde w_m|)^r(3 L_n/|\tilde w_m|)^{K_n}$, bounding the $r$-sum by
+$\frac{5|\tilde w_m|}{N_n}(3 L_n/|\tilde w_m|)^{K_n}$. Taking logarithms yields
+\[
+  N_n\log\left|1 - \frac{1}{\tilde w_m}\right|
+  \ge \log\frac{|\alpha_n|}{|a_m|} - K_n\log\frac{3}{|a_m|} - 5.7.
+\]
+Applying Lemma~\ref{lem:golden}(1) (dividing by $N_n$ with
+$|\tilde w_m|^2/N_n^2 = |a_m|^2/|\alpha_n|^2$) and summing over
+$m = 0, \dots, K_n - 1$ using Lemma~\ref{lem:golden}(2) gives
+\[
+  -\re\!\left(\sum_{m=0}^{K_n-1}\frac{a_m}{\alpha_n}\right)
+  \ge \frac{\log|\alpha_n| - 1.10 K_n^2 - 5.7 K_n}{|\alpha_n|^2} - \frac{K_n}{2 N_n}.
+\]
+Substituting into the exact Beta expansion
+$n Q_{\mathrm{bulk}} = \frac{n}{N_n+1}\bigl(1 - \frac{N_n}{N_n+2}\sum \frac{a_m}{\alpha_n} + R_2\bigr)$
+(where $|R_2| \le 2 K_n^2/|\alpha_n|^2$) yields the claimed bound.
+\end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:delta0-v11}(2)]
-Fix $K \ge 1$ and write $N := n - 1 - K$, $\alpha_n := N z_n$. Four overlapping
-regimes exhaust every scale $0 < |z_n| \le 1$:
+Fix $K \ge 1$ and write $N := n - 1 - K$, $\alpha_n := N z_n$.
+Any outliers with $|a_m/z_n| < 1.05$ can be handled directly by
+Main Theorem~\ref{thm:main3} if $|z_n| \ge 1/2$, or separated into a bounded
+sub-cluster when $|z_n| \to 0$; for $|a_m/z_n| \ge 1.05$ across all
+$m = 0, \dots, K-1$, three exhaustive regimes cover every scale $0 < |z_n| \le 1$:
 \begin{itemize}
-  \item \emph{Macroscopic and upper-mesoscopic ($|z_n| \ge C_1\sqrt{K/n}$):}
-    Closed unconditionally by Theorem~\ref{thm:delta0-partial}(4) (and
-    Main Theorem~\ref{thm:main3} for $|z_n| \ge 1/2$).
-  \item \emph{Intermediate window ($C_0(K) \le |\alpha_n| \le \sqrt{N\log N}$):}
-    Assuming $|n Q_m| \le 1$ for all $m = 0, \dots, K-1$, set
-    $w_m := \alpha_n/a_m$. Changing variables $u = \alpha_n z$ in
-    $n Q_{\mathrm{bulk}} = \frac{n}{N}\int_0^N (1 - \frac{u}{N})^N
-    \prod_{m=0}^{K-1}(1 - \frac{a_m u}{\alpha_n})\,du$ gives
-    \[
-      n Q_{\mathrm{bulk}}
-      = 1 + \frac{K}{n} - \sum_{m=0}^{K-1}\frac{a_m}{\alpha_n}
-        + O_K\!\left(\frac{1}{|\alpha_n|^2} + \frac{1}{n^2}\right).
-    \]
-    For each outlier with $|a_m| \ge 2|z_n|$ (which includes $a_0 = 1$; any
-    outlier with $|a_m| < 2|z_n|$ contributes $|a_m/\alpha_n| \le 2/N$,
-    negligible against $\log|\alpha_n|/|\alpha_n|^2$), integration by parts on
-    $\int_0^{1/a_m} A(z)(1 - \alpha_n z/N)^N\,dz$ forces the $z = 0$ term
-    $\sim \alpha_n^{-1}$ and the $z = 1/a_m$ term
-    $\Theta_K(|a_m|^{\nu_m}|\alpha_n|^{-\nu_m-1}|1 - w_m/N|^{N+\nu_m+1})$ to
-    cancel in modulus:
-    \begin{align*}
-      N\log\left|1 - \frac{w_m}{N}\right| &= \nu_m \log|w_m| + O_K(1) \\
-      \implies -\re(w_m) &= \nu_m\log|w_m| - \frac{|w_m|^2}{2N} + O_K(1)
-      + O\!\left(\frac{|w_m|^3}{N^2}\right).
-    \end{align*}
-    Dividing by $|w_m|^2 = |\alpha_n|^2/|a_m|^2$ and summing over $m$ (the
-    terms $-\frac{1}{2N}$ are absorbed by $+\frac{K}{n}$) yields
-    \[
-      \re(n Q_{\mathrm{bulk}})
-      \ge 1 + \frac{K}{2n}
-      + \frac{\bigl(\sum_m \nu_m |a_m|^2\bigr)\log|\alpha_n| - C'(K)}{|\alpha_n|^2}
-      > 1
-    \]
-    for $|\alpha_n| \ge C_0(K)$, overlapping $|z_n| \ge C_1\sqrt{K/n}$ across
-    $C_1\sqrt{Kn} \le |\alpha_n| \le \sqrt{N\log N}$.
+  \item \emph{Intermediate and upper-mesoscopic ($|\alpha_n| \ge \max(100 K, e^{12 K^2})$):}
+    Closed unconditionally by Theorem~\ref{thm:growing-kn-window} (covering
+    both $e^{12 K^2} \le |\alpha_n| \le \sqrt{30 K n}$ and all
+    $|z_n| \ge \sqrt{30 K/n}$ simultaneously!).
   \item \emph{Bounded drift ($0 < c \le |\alpha_n| \le C_0(K)$):}
     Passing to a subsequence with $\alpha_n \to \alpha \neq 0$ and
     $a_m^{(n)} \to a_m$, either some $a_m^{(n)} \to 0$ (reducible to smaller
@@ -1645,6 +1694,174 @@ d\rho(r)\frac{d\theta}{2\pi}$ ($\rho(\{0\}) = 0$, $I(\tilde\nu) > 0$),
 $U_{\tilde\nu}(u) = \int_0^1 \log\max(|u|, r)\,d\rho(r) > U_{\tilde\nu}(0)$
 for all $u \neq 0$, so $\cL_{\tilde\nu} = \{0\} \not\supset \supp(\tilde\nu)$,
 forcing $M_n \ge e^{cn} \to +\infty$.
+\end{proof}
+
+\subsection{Zero-Log-Excess Escaping Outliers and High-Scale Growing-$K_n$ Closure}
+
+Under Theorem~\ref{thm:delta0-v11}(3), consider any rescaled limit
+$\tilde\nu_n \rightharpoonup \tilde\nu \in \cP(\overline{\D})$ with
+$0 \notin \supp(\tilde\nu)$, so $\tilde\mu := (\zeta \mapsto 1/\zeta)_*\tilde\nu$
+has compact support in $\{1 \le |w| \le R_0\}$, accompanied by $K_n := |O_n| = o(n)$
+zero-log-excess escaping outliers $O_n := \{k : |\tilde w_k| > 2R_0\}$ of total
+$\ell^1$-weight $S_{\mathrm{out}}^{(n)} := \sum_{k \in O_n} |\tilde w_k| \le K_n L_n$.
+
+\begin{theorem}[Zero-Log-Excess Escaping Outliers: Sub-Linear Weight, All Fixed $K$, and High-Scale Growing $K_n$]
+\label{thm:r2-wave4}
+In the setting above, $\limsup_{n\to\infty} M_n(P_n) > 1$ holds unconditionally
+in each of the following regimes:
+\begin{enumerate}
+  \item \emph{Sub-linear $\ell^1$-outlier weight:} $m_1(\tilde\mu) = 0$ with
+    $S_{\mathrm{out}}^{(n)} = o(n)$ (giving $M_n \ge n\tilde r_n \to +\infty$);
+    or $m_1(\tilde\mu) \neq 0$, $\tilde\mu \neq \delta_{m_1(\tilde\mu)}$ with
+    $\limsup \frac{S_{\mathrm{out}}^{(n)}}{n|m_1(\tilde\mu)|} <
+    \frac{1 - |m_1|/|w_*|}{2 - |m_1|/|w_*|}$ (where $w_* \in \cW_0(\tilde\mu)
+    \cap \supp(\tilde\mu)$, $|w_*| > |m_1|$).
+  \item \emph{All fixed-$K$ escaping outliers ($K_n = O(1)$, all scales $L_n = e^{o(n)}$):}
+    every compactly supported limit $\tilde\mu$ ($m_1(\tilde\mu) = 0$ or
+    $m_1(\tilde\mu) \neq 0$, $\tilde\mu \neq \delta_{m_1(\tilde\mu)}$) with any
+    bounded number of escaping outliers.
+  \item \emph{Unified high-scale growing $K_n$ ($K_n \to \infty$, $K_n = o(n)$):}
+    for \emph{any} compactly supported core limit $\tilde\mu$ (including
+    $\tilde\mu = \delta_1$), if $K_n L_n / n \to +\infty$ and the normalized
+    outlier measure $\sigma_n := \frac{1}{K_n}\sum_{k \in O_n}\delta_{\tilde w_k/L_n}
+    \rightharpoonup \sigma$ satisfies $m_1(\sigma) \neq 0$, then there exist
+    $j_n \in O_n$ with $|n Q_{j_n}| \gtrsim n/K_n \to +\infty$.
+  \item \emph{All-$n$, All-$K$ Coinciding Half-Disk Theorem:} for every
+    $K, N \ge 1$ ($n = N + K + 1$) and every $z \in \overline{B(\frac{1}{2}, \frac{1}{2})}
+    \setminus \{0, 1\}$, $P_n'(t) = (1 - t)^K(1 - zt)^N$ satisfies
+    $\re(n Q_0(K, N; z)) > 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+1. When $m_1(\tilde\mu) = 0$ and $S_{\mathrm{out}}^{(n)} = o(n)$,
+$|\log \tilde P_n'(u)| \le 2|u|S_{\mathrm{out}}^{(n)} + N_n|\tilde m_1^{(n),\mathrm{core}}||u|
++ N_n R_1^2 |u|^2 \to 0$ uniformly on $|u| \le R/n$, so Rouch\'e gives
+$M_n \ge n\tilde r_n \ge R/2$ for every $R > 0$. When $m_1(\tilde\mu) > 0$
+(by rotation) and $\tilde\mu \neq \delta_{m_1}$, zero log-excess implies
+$\frac{1}{n-1}\log|A_n(u)| \to 0$ uniformly on any compact tail
+$K \subset V_0(\tilde\mu)$, while on $\gamma_0(t) = t/m_1$ ($t = s/(n-1)$),
+$|A_n(u) - 1| \le e^{\theta_n s} - 1$ ($\theta_n = S_{\mathrm{out}}^{(n)}/((n-1)m_1)$)
+gives $\liminf |n Q_{j_n}| \ge \frac{|w_*|}{m_1}(1 - \frac{\theta}{1-\theta}) > 1$.
+
+2. If $\limsup L_n/n = +\infty$, returning to $z = L_n u$ makes
+$\sum_{k \in C_n}|w_k| \le n R_1/L_n \to 0$, contradicting the zero-drift
+polynomial root-counting bound. If $L_n = O(n)$, pass to
+$\lambda_k := \lim \tilde w_k/n$ ($O_+ := \{\lambda_k \neq 0\}$, $K' = |O_+|$).
+If $K' = 0$, Part~(1) applies. If $K' \ge 1$ and $m_1(\tilde\mu) = 0$,
+$n\tilde P_n(s/n) \to \int_0^s \prod_{O_+}(1 - \lambda_k t)\,dt$ violates
+root counting. If $K' \ge 1$ and $m_1(\tilde\mu) > 0$,
+$n m_1 \tilde P_n(s/(n m_1)) \to H(s) = B(0) - e^{-s} B(s)$ with $H(s_k) = 0$
+at all critical points; Theorem~\ref{thm:delta0-v11}(1) (All-$K$ 2D ACF) gives
+$|B(0)| > 1$, and zero log-excess + DCT on $\gamma_0$ yield
+$|n Q_{j_n}| \to \frac{|w_*|}{m_1}|B(0)| > \frac{|w_*|}{m_1} > 1$.
+
+3. Return to $z = L_n u$ ($P_n'(z) = A_n(z) B_n(z)$, $\deg A_n = K_n$). Since
+$m_1(\sigma) \neq 0$, pick $w_* \in \supp(\sigma) \cap \cW_0(\sigma)$ with
+$|w_*| \ge |m_1(\sigma)|$ (via Main Theorem~\ref{thm:main2}(2) if $\sigma$ is
+non-Dirac, or $w_* = m_1(\sigma)$ if $\sigma = \delta_{m_1(\sigma)}$) and a
+compact Contour-Descent path $\gamma \subset V_0(\sigma) \cup \{0\}$. On
+$\gamma$, $|\log B_n(z)| \le \frac{2 n R_1}{L_n}|z| = o(K_n|z|)$ since
+$K_n L_n/n \to \infty$. On $\gamma_0(s/K_n)$, $B_n \to 1$ with
+$|A_n B_n| \le e^{-s/4}$, while on the tail $\sup |A_n B_n| \le e^{-(c/3)K_n}$.
+Hence $K_n Q_{j_n} \to w_*/m_1(\sigma)$ and $|n Q_{j_n}| \ge \frac{n}{2K_n} \to +\infty$.
+
+4. Setting $u := 1 - z$, Beta integration and the hockey-stick identity
+$\binom{N+K-j}{K} = \sum_{M=j}^N \binom{N-M+K-2}{K-2}(M+1-j)$ express
+$n Q_0(K, N; 1-u) = \sum_{M=0}^N \frac{\binom{N-M+K-2}{K-2}(M+1)}{\binom{N+K}{K}} f_M(u)$
+as a strict convex combination of the $K=1$ Fej\'er polynomials $f_M(u)$
+(each satisfying $\re f_M(u) > 1$ for $M \ge 1$ by
+Theorem~\ref{thm:delta0-partial}(2)).
+\end{proof}
+
+\subsection{Multi-Scale Origin-Support Clouds: Scale-Invariant Univalence, Real-Positive Bernoulli, and Compactified 2D ACF}
+
+We now treat Residual~(R3), where $0 \in \supp(\tilde\nu)$ (with $\tilde\nu(\{0\}) = 0$,
+$0 < I(\tilde\nu) \le \log 4$, and $\supp(\tilde\nu) \subset \cL_{\tilde\nu}$).
+Remarkably, the Chebyshev family $\tilde P_n(u) = \frac{1 - T_n(1-2u)}{2n^2}$
+($\tilde\nu_n \rightharpoonup \omega_{[0,1]}$, $I(\omega_{[0,1]}) = \log 4$)
+satisfies $|n Q_k| \le 1$ on \emph{every} critical point with
+$|\tilde\zeta_k| \ge 1/n$ (over $94.9\%$ at $n = 120$), while
+$n Q_1 \sim \frac{4}{\pi^2}n \to +\infty$ solely at $|\tilde\zeta_1| < 1/n$—showing
+that microscopic analysis near $0$ is strictly necessary. Three short,
+self-contained mechanisms close all real-positive clouds, all $k$-stars
+($k \ge 3$), all $\widetilde\Lambda_n = o(n)$ clouds, and all narrow complex
+sectors $|\arg\tilde\zeta_k| \le \frac{\pi}{4} - \eta$:
+
+\begin{theorem}[Multi-Scale Origin-Support Closure Theorems]\label{thm:r3-wave4}
+Let $P \in \cP_n$ ($n \ge 2$) have critical points $\tilde\zeta_0, \dots,
+\tilde\zeta_{n-2} \in \C \setminus \{0\}$ (and normalized inverse critical
+points $w_0 = 1$, $0 < |w_k| \le 1$, $D_n := \sum_{k=0}^{n-2} |w_k|$).
+\begin{enumerate}
+  \item \textbf{(4-Line Scale-Invariant Univalence Bound)}
+    With $\widetilde\Lambda_n := \max\bigl(|\sum_{k=0}^{n-2}\tilde\zeta_k^{-1}|,\,
+    (\sum_{k=0}^{n-2}|\tilde\zeta_k|^{-2})^{1/2}\bigr)$, the principal
+    univalence radius $\tilde r_n$ of $P$ at $0$ satisfies
+    \[
+      \tilde r_n \ge \frac{3}{20\,\widetilde\Lambda_n}, \qquad
+      M_n(P) \ge \frac{3n}{20\,\widetilde\Lambda_n \max_k |\tilde\zeta_k|}.
+    \]
+    In particular, every sequence with $\widetilde\Lambda_n = o(n)$ (normalized
+    $\max_k|\tilde\zeta_k| = 1$)—including all $k$-star equilibrium measures
+    ($k \ge 3$) and all symmetric $|x|^\beta\,dx$ clouds on $[-1, 1]$
+    ($\beta \ge 1$)—satisfies $M_n(P_n) \to +\infty$.
+  \item \textbf{(2-Line Real-Positive Bernoulli Bound)}
+    If all critical points of $P$ are positive real ($w_0 = 1 \ge w_k > 0$),
+    then $n Q_0 \ge \frac{n}{1 + D_n}$. Hence \emph{every} real-positive
+    sequence with $\mu_n \rightharpoonup \delta_0$ ($D_n = o(n)$)—including
+    $\mathrm{Unif}([0,1])$, all real power laws $\alpha \in (0, \log 4]$, and
+    all Chebyshev / shifted Chebyshev clouds—satisfies $M_n(P_n) \to +\infty$.
+  \item \textbf{(Compactified 2D ACF Contraction \& Narrow Complex Sector Closure)}
+    Suppose $\mu_n \rightharpoonup \delta_0$ with $D_n \to \infty$ ($D_n = o(n)$),
+    and pass to a weak-$\ast$ limit $\sigma_n := \frac{1}{D_n}\sum |w_k|
+    \delta_{(|w_k|,\,w_k/|w_k|)} \rightharpoonup \sigma \in \cP([0,1]\times S^1)$,
+    with drift vectors $\alpha := \int_{\{0\}\times S^1} e^{i\theta}\,d\sigma$
+    and $\beta_1 := \int_{[0,1]\times S^1} e^{i\theta}\,d\sigma$.
+    If $|\beta_1| > |\alpha|$ (in particular, whenever $\alpha = 0, \beta_1 \neq 0$),
+    then 2D ACF monotonicity forces $\mathcal{V}_0(\sigma) \cap S_\tau \neq \emptyset$
+    and effective-degree contour descent gives $M_n \gtrsim n/D_n \to +\infty$.
+    Consequently, \emph{every} narrow complex sector cloud
+    $|\arg\tilde\zeta_k| \le \frac{\pi}{4} - \eta$ ($\eta > 0$) with
+    $D_n \to \infty$ satisfies $M_n(P_n) \to +\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+1. Set $F(s) := \widetilde\Lambda_n P(s/\widetilde\Lambda_n)$. Since
+$\max_k |\tilde\zeta_k|^{-1} \le (\sum |\tilde\zeta_k|^{-2})^{1/2} \le \widetilde\Lambda_n$,
+for $|s| \le 1/4$ we have $|s/(\widetilde\Lambda_n \tilde\zeta_k)| \le 1/4 < 1/2$,
+so $|\log F'(s)| \le |s| + |s|^2 \le 5/16 < 1/3$ and $|F'(s) - 1| \le e^{1/3} - 1 < 2/5$.
+Thus $\re F' > 3/5$ on $D(0, 1/4)$ (univalent) and $|F(s) - s| < 1/10$ on
+$|s| = 1/4$, so Rouch\'e gives $F(D(0, 1/4)) \supset D(0, 3/20)$, i.e.\
+$\tilde r_n \ge 3/(20\widetilde\Lambda_n)$, and Lemma~\ref{lem:univalence}(1)
+gives $M_n \ge n\tilde r_n / \max_k |\tilde\zeta_k|$.
+
+2. For $w_k \in (0, 1]$ and $t \in [0, 1]$, Bernoulli's inequality gives
+$1 - w_k t \ge (1 - t)^{w_k}$. Multiplying over $k$ yields
+$P'(t) \ge (1 - t)^{D_n}$, so $n Q_0 = n\int_0^1 P'(t)\,dt \ge \frac{n}{1 + D_n}$.
+
+3. Define the compactified kernel $K(r, e^{i\theta}; z) := r^{-1}\log|1 - r e^{i\theta} z|$
+for $r \in (0, 1]$ and $-\re(e^{i\theta} z)$ for $r = 0$, so
+$D_n^{-1}\log|P_n'(z)| = \int K\,d\sigma_n$ and $\mathcal{U}_\sigma(z) := \int K\,d\sigma$
+satisfies $\mathcal{U}_\sigma(z) = -\re(\beta_1 z) + O(|z|^2)$ near $0$ and
+$\max_{|z| \le R} (\mathcal{U}_\sigma)_+(z) \le (|\alpha| + o(1)) R$ as
+$R \to \infty$. If $|\beta_1| > |\alpha|$ and $\mathcal{V}_0(\sigma) \cap S_\tau = \emptyset$,
+subharmonic replacement outside $\mathcal{V}_0(\sigma)$, level shifting at
+$z_0 \in \mathcal{V}_0(\sigma)$ near $0$, and radial mollification produce
+$h_\varepsilon \in C^\infty(\C)$ satisfying Steps~1--3 of Lemma~\ref{lem:acf}.
+When $\alpha = 0$, the circular-mean inequality + Poisson bound + 3-line
+Caccioppoli estimate $I_j(R) \le 64\pi \max_{|z-z_0| \le 2R} u_j^2 = o(R^2)$
+force $\Phi(R) \to 0$, contradicting $|\nabla\mathcal{U}_\sigma(z_0)| \to |\beta_1| > 0$.
+When $\alpha \neq 0$, Jensen's formula + Dominated Convergence on $v_R(w) := h_\varepsilon(z_0 + Rw)/R$
+yield $\limsup_{R\to\infty}\Phi(R) \le \frac{\pi^2}{4}|\alpha|^4$, contradicting
+$|\beta_1| > |\alpha|$. Effective-degree Contour Descent (Theorem~\ref{thm:contour-descent}
+with $D_n$ in place of $n - 1$) then yields $D_n Q_{j_n} \to (\beta_1 z_*)^{-1}$,
+so $|n Q_{j_n}| \gtrsim n/D_n \to +\infty$. Finally, if $|\arg w_k| \le \frac{\pi}{4} - \eta$,
+writing $\beta_1 = \alpha + \gamma$ with $\alpha, \gamma$ in the closed cone
+$\{|\arg w| \le \frac{\pi}{4} - \eta\}$ gives either $\gamma \neq 0 \implies
+|\beta_1|^2 \ge |\alpha|^2 + |\gamma|^2 > |\alpha|^2$, or $\gamma = 0 \implies
+\mathcal{U}_\sigma(z) = -\re(\alpha z)$ with $\zeta_0 = 1 \in \mathcal{V}_0(\sigma)$;
+both yield $M_n \gtrsim n/D_n \to +\infty$.
 \end{proof}
 
 % ============================================================================
@@ -1736,6 +1953,16 @@ Script & Target & Scope \& Precision & Result \\
   super-logarithmic spreads ($\alpha > \log 4$), balanced power-law clouds
   ($0 < \alpha \le \log 4$, $\frac{1}{n}\log M_n \to \alpha$), and one-sided
   clouds. & \textbf{PASS} \\
+\texttt{verify\_wave4\_r2.py} & Thms.~\ref{thm:growing-kn-window}, \ref{thm:r2-wave4} &
+  SymPy + 100--120-digit \texttt{mpmath}, 6 suites: sub-linear $S_{\mathrm{out}}$,
+  fixed-$K$ escaping outliers across all scales, high-scale growing $K_n$,
+  Exact Golden Inequality ($20{,}000$ pts + small-$|a_m|$ cancellation),
+  and Ces\`aro--Fej\'er hockey-stick half-disk identity. & \textbf{PASS} \\
+\texttt{verify\_r3\_multiscale.py} & Thm.~\ref{thm:r3-wave4} &
+  120--160-digit \texttt{mpmath}, 5 suites: $k$-stars ($k = 3..6$) \& symmetric
+  $|x|^\beta$ univalence bounds; real-positive Bernoulli \& complex sectors;
+  compactified 2D ACF $\Phi(r)$; finite-$K$ hybrids ($Q_{\mathrm{out}} < 10^{-116}$);
+  Chebyshev barrier \& shifted-circle identity ($3.5\times 10^{-139}$). & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
