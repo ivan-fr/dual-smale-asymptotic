@@ -59,7 +59,6 @@ theorem acf_dead_zone_step {r ℓ₁ ℓ₂ δ₀ : ℝ}
     linarith
   have hid : (2 * Real.pi / r) * (4 / s) - 4 / r = 4 * (2 * Real.pi - s) / (r * s) := by
     field_simp [ne_of_gt hr, ne_of_gt hs_pos]
-    ring
   have hstep2 : 4 * δ₀ / (r * s) ≤ 4 * (2 * Real.pi - s) / (r * s) := by
     apply div_le_div_of_nonneg_right _ (by positivity)
     linarith
@@ -128,7 +127,6 @@ theorem acf_dead_zone_integral_pos {r₁ r₂ δ₀ : ℝ}
     convert (Real.hasDerivAt_log hr_ne).const_mul c using 1
     dsimp only [c]
     field_simp [hr_ne, ne_of_gt hden_pos]
-    ring
   have hcont : ContinuousOn (fun r : ℝ => 4 * δ₀ / (r * (2 * Real.pi - δ₀))) (Set.uIcc r₁ r₂) := by
     apply ContinuousOn.div continuousOn_const
     · exact continuousOn_id.mul continuousOn_const
@@ -177,7 +175,7 @@ theorem maria_split_triangle {E : Type*} [SeminormedAddCommGroup E]
       = ‖(u_star - u) + (u - w)‖ := by rw [sub_add_sub_cancel]
     _ ≤ ‖u_star - u‖ + ‖u - w‖ := norm_add_le _ _
     _ = ‖u - u_star‖ + ‖u - w‖ := by rw [norm_sub_rev]
-    _ ≤ ‖u - w‖ + ‖u - w‖ := add_le_add_right (hmin w hw) _
+    _ ≤ ‖u - w‖ + ‖u - w‖ := by linarith [hmin w hw]
     _ = 2 * ‖u - w‖ := by ring
 
 /-- Specialized Maria-Split Triangle Inequality on `ℂ`. -/

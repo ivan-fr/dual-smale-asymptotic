@@ -259,7 +259,8 @@ theorem w2Sq_eq_varAbs_add_norm_sq {m : ℕ} (hm : 1 ≤ m) (w : Fin m → ℂ) 
 theorem moment2_eq_varAbs_add_norm_meanW_sq {m : ℕ} (hm : 1 ≤ m) (w : Fin m → ℂ) :
     moment2 m w = varAbs m w + ‖meanW m w‖ ^ 2 := by
   have h := w2Sq_eq_varAbs_add_norm_sq hm w 0
-  unfold w2Sq moment2 at h ⊢
+  unfold w2Sq at h
+  unfold moment2
   simpa using h
 
 /-- **Exact Unit-Disk Parallel-Axis Identity** (all `m ≥ 1`):
@@ -272,7 +273,6 @@ theorem parallel_axis_unit_disk {m : ℕ} (hm : 1 ≤ m) (w : Fin m → ℂ) :
       nsmul_eq_mul, mul_one]
     unfold moment2
     field_simp [hm_ne]
-    ring
   rw [h1, moment2_eq_varAbs_add_norm_meanW_sq hm w]
   ring
 
@@ -331,7 +331,6 @@ theorem inv_meanW_norm_sub_one_ge_half_varAbs {m : ℕ} (hm : 1 ≤ m) (w : Fin 
     rw [norm_div, norm_one]
     change 1 / r - 1 = (1 - r) / r
     field_simp [ne_of_gt hr_pos]
-    ring
   linarith
 
 /-- Degree-`n` form (`n ≥ 2`) of the reciprocal-mean lower bound. -/
@@ -356,7 +355,6 @@ theorem w2Sq_one_eq {m : ℕ} (hm : 1 ≤ m) (w : Fin m → ℂ) :
   simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, ← Finset.mul_sum]
   field_simp [hm_ne]
-  ring
 
 /-- Lower bound `(1 - Re(meanW))^2 ≤ W_2(μ_m, δ_1)^2`. -/
 theorem sq_one_sub_re_meanW_le_w2Sq_one {m : ℕ} (hm : 1 ≤ m) (w : Fin m → ℂ) :
