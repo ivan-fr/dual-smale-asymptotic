@@ -272,6 +272,7 @@ theorem integral_schwarz_pick_ge {h : ℝ} (hh0 : 0 ≤ h) (hh1 : h ≤ 1) :
     refine (continuousOn_const.sub continuousOn_id).div (continuousOn_const.add continuousOn_id) ?_
     intro s hs
     rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hs
+    change (1 : ℝ) + s ≠ 0
     exact ne_of_gt (by linarith [hs.1])
   have hcont_r : ContinuousOn (fun s : ℝ => (1 - s) / (1 + h * s)) (Set.uIcc (0 : ℝ) 1) := by
     refine (continuousOn_const.sub continuousOn_id).div
@@ -279,10 +280,14 @@ theorem integral_schwarz_pick_ge {h : ℝ} (hh0 : 0 ≤ h) (hh1 : h ≤ 1) :
     intro s hs
     rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hs
     have : 0 ≤ h * s := mul_nonneg hh0 hs.1
+    change (1 : ℝ) + h * s ≠ 0
     exact ne_of_gt (by linarith)
+  have hint_l : IntervalIntegrable (fun s : ℝ => (1 - s) / (1 + s)) MeasureTheory.volume 0 1 :=
+    hcont_l.intervalIntegrable
+  have hint_r : IntervalIntegrable (fun s : ℝ => (1 - s) / (1 + h * s)) MeasureTheory.volume 0 1 :=
+    hcont_r.intervalIntegrable
   have hmono := intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1)
-    hcont_l.intervalIntegrable hcont_r.intervalIntegrable
-    (fun s hs => schwarz_pick_integrand_mono hh0 hh1 hs.1 hs.2)
+    hint_l hint_r (fun s hs => schwarz_pick_integrand_mono hh0 hh1 hs.1 hs.2)
   rwa [integral_schwarz_pick_radial] at hmono
 
 /-- Self-contained rational lower bound `693 / 1000 < Real.log 2`, proved via FTC on `[0, 1/3]`
@@ -330,6 +335,7 @@ theorem log_two_gt_693_div_1000 : (693 / 1000 : ℝ) < Real.log 2 := by
       ((continuousOn_const.add continuousOn_id).mul (continuousOn_const.sub continuousOn_id)) ?_
     intro t ht
     rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1 / 3)] at ht
+    change ((1 : ℝ) + t) * (1 - t) ≠ 0
     exact mul_ne_zero (ne_of_gt (by linarith [ht.1])) (ne_of_gt (by linarith [ht.2]))
   have hnn : ∀ t ∈ Set.Icc (0 : ℝ) (1 / 3), 0 ≤ g' t := by
     intro t ht
@@ -436,11 +442,8 @@ theorem one_sub_exp_neg_le_one_sub_pow (n : ℕ) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (h
   have hpow : (1 - ρ) ^ n ≤ (Real.exp (-ρ)) ^ n :=
     pow_le_pow_left₀ (by linarith) h1 n
   have hexp_pow : (Real.exp (-ρ)) ^ n = Real.exp (-(n : ℝ) * ρ) := by
-    induction n with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, ih, ← Real.exp_add]
-      congr 1; push_cast; ring
+    rw [← Real.exp_nat_mul]
+    congr 1; ring
   rw [hexp_pow] at hpow
   linarith
 

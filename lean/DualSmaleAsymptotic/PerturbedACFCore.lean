@@ -115,6 +115,7 @@ theorem one_sub_one_add_mul_exp_neg_pos {x : ℝ} (hx : 0 < x) :
   have hlt : 1 + x < Real.exp x := one_add_lt_exp_of_pos hx
   have hmul := mul_lt_mul_of_pos_right hlt (Real.exp_pos (-x))
   rw [Real.exp_neg, mul_inv_cancel₀ (ne_of_gt (Real.exp_pos x))] at hmul
+  rw [Real.exp_neg]
   linarith
 
 /-- The `K = 1` sharp lower-bound profile function `k1SharpFun x = 1 - (1 - exp (-x)) / x`. -/
@@ -191,9 +192,11 @@ theorem k1SharpFun_strictMonoOn {x₁ x₂ : ℝ} (hx₁ : 0 < x₁) (h12 : x₁
       exact mul_le_mul_of_nonneg_left ht2_le hnum_nn
     exact le_trans hstep1 hstep2
   have hcont_c : Continuous (fun _ : ℝ => c) := continuous_const
+  have hint_rhs : IntervalIntegrable (fun t : ℝ => (1 - (1 + t) * Real.exp (-t)) / t ^ 2)
+      MeasureTheory.volume x₁ x₂ := hcont_rhs.intervalIntegrable
   have hmono := intervalIntegral.integral_mono_on (le_of_lt h12)
-    (hcont_c.intervalIntegrable x₁ x₂) hcont_rhs.intervalIntegrable hpt
-  have hftc_rhs := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont_rhs.intervalIntegrable
+    (hcont_c.intervalIntegrable x₁ x₂) hint_rhs hpt
+  have hftc_rhs := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint_rhs
   have hftc_lhs : ∫ _t in x₁..x₂, c = c * x₂ - c * x₁ := by
     have hdc : ∀ t ∈ Set.uIcc x₁ x₂, HasDerivAt (fun s : ℝ => c * s) c t := fun t _ =>
       ((hasDerivAt_id' t).const_mul c).congr_deriv (by ring)
@@ -300,8 +303,9 @@ theorem integral_exp_decay_perturbation {S : ℝ} (hS1 : S < 1) (T : ℝ) :
       have hnum : -(Real.exp (-(1 - S) * t) * -(1 - S)) = Real.exp (-(1 - S) * t) * (1 - S) := by
         ring
       rw [hnum, mul_div_cancel_right₀ _ h1mS_ne]
+    have hneg : HasDerivAt (fun s : ℝ => -s) (-1) t := (hasDerivAt_id' t).neg
     have hpart2 : HasDerivAt (fun s : ℝ => Real.exp (-s)) (-Real.exp (-t)) t :=
-      ((hasDerivAt_id' t).neg.exp).congr_deriv (by ring)
+      hneg.exp.congr_deriv (by ring)
     refine (hpart1.add hpart2).congr_deriv ?_
     have hexp_mul : Real.exp (-t) * Real.exp (S * t) = Real.exp (-(1 - S) * t) := by
       rw [← Real.exp_add]
