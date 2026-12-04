@@ -431,3 +431,27 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.zero_mean_n7_quad_max_bound
 #print axioms DualSmaleAsymptotic.zero_mean_n3_n4_n5_closure
 #print axioms DualSmaleAsymptotic.zero_mean_n6_n7_closure
+
+-- Module 21: DeepCase2Core.lean (22 theorems)
+#print axioms DualSmaleAsymptotic.golden_cstar_quadratic
+#print axioms DualSmaleAsymptotic.golden_cstar_reciprocal
+#print axioms DualSmaleAsymptotic.golden_cstar_strictMono
+#print axioms DualSmaleAsymptotic.endpoint_diff_deriv_pos
+#print axioms DualSmaleAsymptotic.ep_p1_fails_superhomogeneity
+#print axioms DualSmaleAsymptotic.ep_p2_passes_superhomogeneity
+#print axioms DualSmaleAsymptotic.caratheodory_toeplitz_unit_circle
+#print axioms DualSmaleAsymptotic.weighted_moment_coupling_S2
+#print axioms DualSmaleAsymptotic.quintic_M5_ge_three_quarters
+#print axioms DualSmaleAsymptotic.full_dual_smale_theta_ge_quarter
+#print axioms DualSmaleAsymptotic.multicomponent_bootstrap_theta
+#print axioms DualSmaleAsymptotic.multicomponent_bootstrap_sigma_ceiling
+#print axioms DualSmaleAsymptotic.multicomponent_bootstrap_kin_lb
+#print axioms DualSmaleAsymptotic.sextic_M6_beats_two_fifths
+#print axioms DualSmaleAsymptotic.kin_ge_three_n7_to_9
+#print axioms DualSmaleAsymptotic.kin_ge_three_n_ge_10
+#print axioms DualSmaleAsymptotic.centroid_split_Mn_lb
+#print axioms DualSmaleAsymptotic.exp_limit_I1_no_rhp_root
+#print axioms DualSmaleAsymptotic.lhp_centroid_split_closure_cert
+#print axioms DualSmaleAsymptotic.bieberbach_centroid_ceiling
+#print axioms DualSmaleAsymptotic.gronwall_L2_energy_ceiling
+#print axioms DualSmaleAsymptotic.deg2_secondary_curvature_lb

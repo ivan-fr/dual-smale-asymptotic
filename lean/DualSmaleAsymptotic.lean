@@ -18,3 +18,4 @@ import DualSmaleAsymptotic.ValleyBridgeCore
 import DualSmaleAsymptotic.Case2AndMasterMeasureCore
 import DualSmaleAsymptotic.RealAndKStarCore
 import DualSmaleAsymptotic.LocalACFAndZeroMeanCore
+import DualSmaleAsymptotic.DeepCase2Core
