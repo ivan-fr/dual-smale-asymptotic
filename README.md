@@ -5,15 +5,15 @@
 
 **Author:** Ivan Besevic (ESIEE-IT, France; ORCID: `0009-0004-4124-1465`)  
 **Short Core Paper (`16` pages, self-contained proof of Main Theorems 1–4):** [`paper/short_core.pdf`](paper/short_core.pdf) | [`paper/short_core.tex`](paper/short_core.tex)  
-**Extended Preprint (`v2.6`, effective $N_0$, $\mu = \delta_0$ partial closures & all-$n$ tests):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)  
-**Lean 4.36.0 Formalization (`548` audited lemmas and polynomial-level theorems across `27` modules, CI green):** [`lean/`](lean/)  
+**Extended Preprint (`v2.7`, effective $N_0$, $\mu = \delta_0$ partial closures & all-$n$ tests):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)  
+**Lean 4.36.0 Formalization (`568` audited auxiliary lemmas and polynomial-level theorems across `28` modules, CI green):** [`lean/`](lean/)  
 **Version History:** [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 
 ## Scope and Main Results
 
-This repository studies the **Dual Smale Mean Value Conjecture** (Dubinin–Sugawa 2009; Ng 2003/2007) for normalized complex polynomials $P(z) = z + a_2 z^2 + \dots + a_n z^n \in \mathbb{C}[z]$ ($a_n \neq 0$, $n \ge 2$) with critical points $\zeta_0, \dots, \zeta_{n-2} \in \mathbb{C} \setminus \{0\}$ and normalized inverse critical points $w_k := 1/\zeta_k \in \overline{\mathbb{D}} \setminus \{0\}$ ($w_0 = 1$):
+This repository studies the **Dual Smale Mean Value Conjecture** (Dubinin–Sugawa 2009; Ng 2003) for normalized complex polynomials $P(z) = z + a_2 z^2 + \dots + a_n z^n \in \mathbb{C}[z]$ ($a_n \neq 0$, $n \ge 2$) with critical points $\zeta_0, \dots, \zeta_{n-2} \in \mathbb{C} \setminus \{0\}$ and normalized inverse critical points $w_k := 1/\zeta_k \in \overline{\mathbb{D}} \setminus \{0\}$ ($w_0 = 1$):
 
 $$M_n(P) := \max_{0 \le j \le n-2} \left|n\,\frac{P(\zeta_j)}{\zeta_j}\right| \ge 1,$$
 
@@ -34,10 +34,10 @@ with equality if and only if $P(z) = \frac{1 - (1 - cz)^n}{nc}$.
 
 ## Scope of the Lean 4 Formalization and Python Scripts
 
-**Lean 4.36.0 (`lean/`):** Main Theorems 1–4 are proved on paper in [`paper/short_core.pdf`](paper/short_core.pdf) (16-page core extract) and [`paper/main.pdf`](paper/main.pdf) (extended monograph). The companion `lean/` directory formalizes **548 machine-checked auxiliary lemmas and polynomial-level theorems across 27 modules**, verified on CI with zero `sorry`, zero `admit`, zero `native_decide`, and an automated `#print axioms` audit (`CheckAxioms.lean`) restricting every declaration to `[propext, Classical.choice, Quot.sound]`. Specifically:
-- [`MainTheoremAndLock3.lean`](lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean) states Main Theorem 1 for an actual Mathlib polynomial `P : Polynomial ℂ` (via the exact FTC bridge `eval_div_eq_dualSmaleQ_poly`) and certifies `effective_N0_half_half_le_7_85e10` ($N_0(0.5, 0.5) < 7.85 \times 10^{10}$).
-- [`PrincipalUnivalenceLock3.lean`](lean/DualSmaleAsymptotic/PrincipalUnivalenceLock3.lean) **proves unconditionally** for every `P : Polynomial ℂ` the principal univalence radius lower bound of Lemma `lem:univalence` (uniform derivative bound $\|P'(z) - 1\| < 2/5$, Noshiro–Warschawski injectivity, Picard covering of $B(0, \frac{3}{5}R)$, critical-point exclusion, and clopen sublevel separation), **reducing Main Theorem 4 (Lock 3)** (`lock3_main_theorem4_from_lemniscate_poly`, `lock3_strict_gt_one_from_lemniscate_poly`) to the single classical potential-theoretic hypothesis `LemniscateConnectedAndCapacity` (connectedness of $\{|P| < r\}$ and the Fekete–Szegő/Koebe-$1/4$ capacity bound of Lemma `lem:no-escape`).
-- Locks 1 and 2 remain declared transparently as named analytic hypotheses (`Lock1EffectiveAnalyticHyp`, `Lock2EffectiveAnalyticHyp`) whose complex-analytic proofs (2D ACF, balayage/P1, contour descent, $W_2$/$W_1$ stability) are on paper while their algebraic/real-analytic sub-lemmas are checked in Modules 2, 5, 8–10, 12–13, 15, and 17.
+**Lean 4.36.0 (`lean/`):** Main Theorems 1–4 are proved on paper in [`paper/short_core.pdf`](paper/short_core.pdf) (16-page core extract) and [`paper/main.pdf`](paper/main.pdf) (extended monograph). The companion `lean/` directory formalizes **568 machine-checked auxiliary lemmas and polynomial-level theorems across 28 modules**, verified on CI with zero `sorry`, zero `admit`, zero `native_decide`, and an automated `#print axioms` audit (`CheckAxioms.lean`) restricting every declaration to `[propext, Classical.choice, Quot.sound]`. Specifically:
+- **Lock 2 (100% unconditional in Lean 4 — zero analytic hypotheses):** [`UnconditionalLock2.lean`](lean/DualSmaleAsymptotic/UnconditionalLock2.lean) proves Wave-10 Lock 2 (`lock2_wave10_unconditional_poly`) **unconditionally** for every actual non-extremal Mathlib polynomial `P : Polynomial ℂ` (`0 < varAbs`) with $1/R_0 < \|m_1^{(n)}\|$, $R^2 \operatorname{Var}(\mu_n) \le 0.55$, and $n \ge 140 R_0^4 + 60001$ (covering all four subbranches: Centered Local Ball at $\rho = 1/4$, Branches 1a/1b, and Chebyshev-free Branches 2.1/2.2 via `variance_modulus_miracle`, Weierstrass perturbation, and AM–GM tails), completely eliminating `Lock2EffectiveAnalyticHyp` from `main_theorem_1_effective_unconditional_lock2_poly`, `main_theorem_1_half_half_unconditional_lock2_poly`, and `main_theorem_1_from_lemniscate_and_unconditional_lock2_poly`.
+- **Lock 3 (principal univalence unconditional in Lean 4; reduced to one classical lemma):** [`PrincipalUnivalenceLock3.lean`](lean/DualSmaleAsymptotic/PrincipalUnivalenceLock3.lean) proves unconditionally for every `P : Polynomial ℂ` the principal univalence radius lower bound of Lemma `lem:univalence` (uniform derivative bound $\|P'(z) - 1\| < 2/5$, Noshiro–Warschawski injectivity, Picard covering of $B(0, \frac{3}{5}R)$, critical-point exclusion, and clopen sublevel separation), reducing Main Theorem 4 (`lock3_main_theorem4_from_lemniscate_poly`, `lock3_strict_gt_one_from_lemniscate_poly`) to the single classical potential-theoretic hypothesis `LemniscateConnectedAndCapacity` (connectedness of $\{|P| < r\}$ and the Fekete–Szegő/Koebe-$1/4$ capacity bound of Lemma `lem:no-escape`).
+- **Threshold assembly & Lock 1 boundary:** [`MainTheoremAndLock3.lean`](lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean) establishes the FTC bridge `eval_div_eq_dualSmaleQ_poly` for `P : Polynomial ℂ` and certifies `effective_N0_half_half_le_7_85e10` ($N_0(0.5, 0.5) < 7.85 \times 10^{10}$). Lock 1 (`Lock1EffectiveAnalyticHyp`) remains declared transparently as a named analytic hypothesis whose complex-analytic proof (2D ACF, two-step balayage/P1, contour descent) is on paper while its algebraic/real-analytic sub-lemmas are checked in Modules 5, 9–10, 12–13, 15, and 17.
 
 **Python verification scripts (`scripts/`):** The 26 standalone scripts (`mpmath`, `sympy`, `numpy`) fall into two distinct categories:
 1. *Numerical consistency checks* (`verify_multiconn.py`, `verify_lock2.py`, `verify_lock3.py`, `verify_steepest_descent.py`, `verify_effective_lock1.py`, `verify_wave15_delta0_splus.py`, etc.): high-precision checks of intermediate inequalities and adversarial test families, serving as sanity checks rather than proofs of Main Theorems 1–4.
@@ -52,7 +52,7 @@ In GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), t
 ```text
 dual-smale-asymptotic/
 ├── .github/workflows/ci.yml           # Lean 4.36.0 build + axiom gate + Python verification CI
-├── lean/                              # 548 audited auxiliary lemmas & polynomial theorems (27 modules)
+├── lean/                              # 568 audited auxiliary lemmas & polynomial theorems (28 modules)
 │   ├── DualSmaleAsymptotic/
 │   │   ├── Basic.lean                 # Dual Smale quotient, scale invariance, parallel-axis identity
 │   │   ├── WeierstrassAndStability.lean # Weierstrass canonical factor, AM-GM tail, lens overlap
@@ -81,14 +81,15 @@ dual-smale-asymptotic/
 │   │   ├── Wave15Delta0AndWallACore.lean # Two-tier signed prefix [0.928,1], Cesaro-(C,2), trapping & trichotomy
 │   │   ├── MainTheoremAndLock3.lean   # Real P : Polynomial ℂ Main Thm 1, Lock 3 & N0(1/2,1/2) < 7.85e10
 │   │   ├── PrincipalUnivalenceLock3.lean # Unconditional Lemma lem:univalence & single-input Lock 3
-│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (548 items)
+│   │   ├── UnconditionalLock2.lean    # 100% unconditional Wave-10 Lock 2 for real P : Polynomial ℂ
+│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (568 items)
 │   ├── lakefile.toml
 │   ├── lake-manifest.json
 │   └── lean-toolchain
 ├── paper/
 │   ├── short_core.tex                 # Standalone 16-page core article (Main Theorems 1-4)
 │   ├── short_core.pdf                 # Compiled core article (16 pages, 0 Overfull \hbox, 0 Undefined)
-│   ├── main.tex                       # Full extended preprint (v2.6)
+│   ├── main.tex                       # Full extended preprint (v2.7)
 │   └── main.pdf                       # Compiled extended preprint (tectonic, 0 Overfull \hbox, 0 Undefined)
 ├── scripts/                           # 26 standalone Python/mpmath/SymPy verification scripts
 ├── CHANGELOG.md                       # Complete version history (v1 to v2.5)
