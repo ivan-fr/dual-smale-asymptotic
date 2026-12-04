@@ -484,9 +484,8 @@ theorem deriv_sub_one_lt_two_fifths_on_disk {P : Polynomial ℂ} {n : ℕ}
       have hmu_ne : ‖meanW (n - 1) (invCrit ζ)‖ ≠ 0 := ne_of_gt hmu_pos
       have hscale_le : principalUnivalenceScale n (invCrit ζ) ≤ ‖meanW (n - 1) (invCrit ζ)‖⁻¹ := by
         unfold principalUnivalenceScale
-        split_ifs with h
-        · exact absurd h hm0
-        · exact min_le_left _ _
+        rw [ite_eq_right_iff.mpr (fun h => absurd h hm0)]
+        exact min_le_left _ _
       have hz_le_inv : ‖z‖ ≤ ‖meanW (n - 1) (invCrit ζ)‖⁻¹ / (6 * m) :=
         le_trans hz (div_le_div_of_nonneg_right hscale_le (by positivity))
       calc m * ‖meanW (n - 1) (invCrit ζ)‖ * ‖z‖
