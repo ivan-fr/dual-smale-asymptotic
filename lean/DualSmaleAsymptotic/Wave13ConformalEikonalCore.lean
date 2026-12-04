@@ -215,11 +215,8 @@ theorem conformal_eikonal_zero_wrapping_modulus (lam x y : ℝ) :
   have harg_im : (-(lam : ℂ) * ⟨x, y⟩).im = -lam * y := by
     simp [Complex.mul_im]
   have htrig_half : 1 - Real.cos (lam * y) = 2 * Real.sin (lam * y / 2) ^ 2 := by
-    have hadd : lam * y = lam * y / 2 + lam * y / 2 := by ring
-    have hcos_add : Real.cos (lam * y) =
-        Real.cos (lam * y / 2) * Real.cos (lam * y / 2) -
-          Real.sin (lam * y / 2) * Real.sin (lam * y / 2) := by
-      rw [hadd, Real.cos_add]
+    have hcos_add := Real.cos_add (lam * y / 2) (lam * y / 2)
+    rw [show lam * y / 2 + lam * y / 2 = lam * y by ring] at hcos_add
     have hpyth := Real.cos_sq_add_sin_sq (lam * y / 2)
     nlinarith
   have hmain :
@@ -387,11 +384,11 @@ theorem artanh_excess_nonneg_and_mono :
         _ = 1 - (1 + u ^ 2) * (1 - u ^ 2) := by rw [hc1]
         _ = u ^ 4 := by ring
         _ = (u ^ 4 / (1 - u ^ 2)) * (1 - u ^ 2) := hc2.symm
-    have hc : ContinuousOn (fun u : ℝ => u ^ 4 / (1 - u ^ 2)) (Set.uIcc (0 : ℝ) t) := by
-      refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
-      intro u hu
-      rw [Set.uIcc_of_le ht0] at hu
-      exact ne_of_gt (by nlinarith [hu.1, hu.2])
+    have hc : ContinuousOn (fun u : ℝ => u ^ 4 / (1 - u ^ 2)) (Set.uIcc (0 : ℝ) t) :=
+      ((continuous_id.pow 4).continuousOn).div
+        ((continuous_const.sub (continuous_id.pow 2)).continuousOn) (fun u hu => by
+          rw [Set.uIcc_of_le ht0] at hu
+          exact ne_of_gt (by nlinarith [hu.1, hu.2]))
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
     have hnn : 0 ≤ ∫ u in (0 : ℝ)..t, u ^ 4 / (1 - u ^ 2) := by
       refine intervalIntegral.integral_nonneg ht0 ?_
@@ -454,11 +451,12 @@ theorem artanh_excess_nonneg_and_mono :
           _ = 2 * u ^ 4 * (2 - u ^ 2) := by ring
           _ = (2 * u ^ 4 * (2 - u ^ 2) / (1 - u ^ 2) ^ 2) * (1 - u ^ 2) ^ 2 := hc3.symm
       have hcN : ContinuousOn (fun u : ℝ => 2 * u ^ 4 * (2 - u ^ 2) / (1 - u ^ 2) ^ 2)
-          (Set.uIcc (0 : ℝ) s) := by
-        refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
-        intro u hu
-        rw [Set.uIcc_of_le hs0] at hu
-        exact ne_of_gt (sq_pos_of_pos (by nlinarith [hu.1, hu.2]))
+          (Set.uIcc (0 : ℝ) s) :=
+        (((continuous_const.mul (continuous_id.pow 4)).mul
+          (continuous_const.sub (continuous_id.pow 2))).continuousOn).div
+          (((continuous_const.sub (continuous_id.pow 2)).pow 2).continuousOn) (fun u hu => by
+            rw [Set.uIcc_of_le hs0] at hu
+            exact ne_of_gt (sq_pos_of_pos (by nlinarith [hu.1, hu.2])))
       have hftcN := intervalIntegral.integral_eq_sub_of_hasDerivAt hdN hcN.intervalIntegrable
       have hnnN : 0 ≤ ∫ u in (0 : ℝ)..s, 2 * u ^ 4 * (2 - u ^ 2) / (1 - u ^ 2) ^ 2 := by
         refine intervalIntegral.integral_nonneg hs0 ?_
@@ -484,13 +482,13 @@ theorem artanh_excess_nonneg_and_mono :
     have hcH : ContinuousOn (fun u : ℝ => (u / (1 - u ^ 2) - eikArtanh u) / u ^ 2)
         (Set.uIcc a b) := by
       have hc1 : ContinuousOn (fun u : ℝ => u / (1 - u ^ 2)) (Set.uIcc a b) :=
-        ContinuousOn.div continuousOn_id (by fun_prop) (fun u hu => by
+        continuousOn_id.div ((continuous_const.sub (continuous_id.pow 2)).continuousOn) (fun u hu => by
           rw [Set.uIcc_of_le (le_of_lt hab)] at hu
           exact ne_of_gt (by nlinarith [hu.1, hu.2]))
       have hc2 : ContinuousOn eikArtanh (Set.uIcc a b) := fun u hu => by
         rw [Set.uIcc_of_le (le_of_lt hab)] at hu
         exact (w13_hasDerivAt_eikArtanh (by linarith [hu.1]) (by linarith [hu.2])).continuousAt.continuousWithinAt
-      exact ContinuousOn.div (hc1.sub hc2) (by fun_prop) (fun u hu => by
+      exact (hc1.sub hc2).div ((continuous_id.pow 2).continuousOn) (fun u hu => by
         rw [Set.uIcc_of_le (le_of_lt hab)] at hu
         exact ne_of_gt (sq_pos_of_pos (lt_of_lt_of_le ha hu.1)))
     have hftcH := intervalIntegral.integral_eq_sub_of_hasDerivAt hdH hcH.intervalIntegrable
@@ -797,9 +795,10 @@ theorem s2_log_quadratic_excess_mono :
         _ = u ^ 2 := by ring
         _ = (u ^ 2 / (1 - u)) * (1 - u) := (div_mul_cancel₀ _ (ne_of_gt h1mu_pos)).symm
     have hc : ContinuousOn (fun u : ℝ => u ^ 2 / (1 - u)) (Set.uIcc (0 : ℝ) t) :=
-      ContinuousOn.div (by fun_prop) (by fun_prop) (fun u hu => by
-        rw [Set.uIcc_of_le (le_of_lt ht0)] at hu
-        exact ne_of_gt (by linarith [hu.2]))
+      ((continuous_id.pow 2).continuousOn).div ((continuous_const.sub continuous_id).continuousOn)
+        (fun u hu => by
+          rw [Set.uIcc_of_le (le_of_lt ht0)] at hu
+          exact ne_of_gt (by linarith [hu.2]))
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
     have hnn : 0 ≤ ∫ u in (0 : ℝ)..t, u ^ 2 / (1 - u) := by
       refine intervalIntegral.integral_nonneg (le_of_lt ht0) ?_
@@ -835,9 +834,10 @@ theorem s2_log_quadratic_excess_mono :
         _ = u ^ 2 := by ring
         _ = (u ^ 2 / (1 + u)) * (1 + u) := (div_mul_cancel₀ _ (ne_of_gt h1pu_pos)).symm
     have hc : ContinuousOn (fun u : ℝ => u ^ 2 / (1 + u)) (Set.uIcc (0 : ℝ) w) :=
-      ContinuousOn.div (by fun_prop) (by fun_prop) (fun u hu => by
-        rw [Set.uIcc_of_le (le_of_lt hw0)] at hu
-        exact ne_of_gt (by linarith [hu.1]))
+      ((continuous_id.pow 2).continuousOn).div ((continuous_const.add continuous_id).continuousOn)
+        (fun u hu => by
+          rw [Set.uIcc_of_le (le_of_lt hw0)] at hu
+          exact ne_of_gt (by linarith [hu.1]))
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
     have hnn : 0 ≤ ∫ u in (0 : ℝ)..w, u ^ 2 / (1 + u) := by
       refine intervalIntegral.integral_nonneg (le_of_lt hw0) ?_
@@ -891,9 +891,10 @@ theorem s2_log_quadratic_excess_mono :
           _ = u ^ 2 := by ring
           _ = (u ^ 2 / (1 - u) ^ 2) * (1 - u) ^ 2 := hc3.symm
       have hch : ContinuousOn (fun u : ℝ => u ^ 2 / (1 - u) ^ 2) (Set.uIcc (0 : ℝ) s) :=
-        ContinuousOn.div (by fun_prop) (by fun_prop) (fun u hu => by
-          rw [Set.uIcc_of_le hs0] at hu
-          exact ne_of_gt (sq_pos_of_pos (by linarith [hu.2])))
+        ((continuous_id.pow 2).continuousOn).div
+          (((continuous_const.sub continuous_id).pow 2).continuousOn) (fun u hu => by
+            rw [Set.uIcc_of_le hs0] at hu
+            exact ne_of_gt (sq_pos_of_pos (by linarith [hu.2])))
       have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hdh hch.intervalIntegrable
       have hnn : 0 ≤ ∫ u in (0 : ℝ)..s, u ^ 2 / (1 - u) ^ 2 := by
         refine intervalIntegral.integral_nonneg hs0 ?_
@@ -950,18 +951,20 @@ theorem s2_log_quadratic_excess_mono :
         (fun u : ℝ => (u ^ 2 / (1 - u) + 2 * Real.log (1 - u) + 2 * u) / u ^ 3)
         (Set.uIcc a b) := by
       have hc1 : ContinuousOn (fun u : ℝ => u ^ 2 / (1 - u)) (Set.uIcc a b) :=
-        ContinuousOn.div (by fun_prop) (by fun_prop) (fun u hu => by
-          rw [Set.uIcc_of_le hab] at hu
-          exact ne_of_gt (by linarith [hu.2]))
+        ((continuous_id.pow 2).continuousOn).div ((continuous_const.sub continuous_id).continuousOn)
+          (fun u hu => by
+            rw [Set.uIcc_of_le hab] at hu
+            exact ne_of_gt (by linarith [hu.2]))
       have hc2 : ContinuousOn (fun u : ℝ => 2 * Real.log (1 - u)) (Set.uIcc a b) := fun u hu => by
         rw [Set.uIcc_of_le hab] at hu
         have hlin : HasDerivAt (fun v : ℝ => 1 - v) (-1) u :=
           ((hasDerivAt_const u (1 : ℝ)).sub (hasDerivAt_id' u)).congr_deriv (by ring)
         have h1mu_pos : 0 < 1 - u := by linarith [hu.2]
         exact (((Real.hasDerivAt_log (ne_of_gt h1mu_pos)).comp u hlin).const_mul 2).continuousAt.continuousWithinAt
-      exact ContinuousOn.div ((hc1.add hc2).add (by fun_prop)) (by fun_prop) (fun u hu => by
-        rw [Set.uIcc_of_le hab] at hu
-        exact ne_of_gt (pow_pos (lt_of_lt_of_le ha hu.1) 3))
+      exact ((hc1.add hc2).add ((continuous_const.mul continuous_id).continuousOn)).div
+        ((continuous_id.pow 3).continuousOn) (fun u hu => by
+          rw [Set.uIcc_of_le hab] at hu
+          exact ne_of_gt (pow_pos (lt_of_lt_of_le ha hu.1) 3))
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hdf hcf.intervalIntegrable
     have hnn : 0 ≤ ∫ u in a..b, (u ^ 2 / (1 - u) + 2 * Real.log (1 - u) + 2 * u) / u ^ 3 := by
       refine intervalIntegral.integral_nonneg hab ?_
@@ -1433,7 +1436,6 @@ theorem gronwall_fekete_szego_cumulant_ceiling {c₁ s₂ : ℂ} {r : ℝ} (_hr 
     (c₁ = 0 → ‖s₂‖ * r ^ 2 ≤ 6) := by
   dsimp only at hgronwall
   have hid := (gronwall_fekete_szego_inversion_identity c₁ s₂ r).2.2
-  dsimp only at hid
   rw [hid] at hgronwall
   have hnorm_r : ‖(r : ℂ)‖ ^ 2 = r ^ 2 := by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
@@ -1642,9 +1644,10 @@ theorem deg2_blaschke_dirichlet_norm_identity {β : ℝ} (hβ0 : 0 ≤ β) (hβ1
         _ = t ^ N := by ring
         _ = (t ^ N / (1 - t)) * (1 - t) := hc2.symm
     have hc : ContinuousOn (fun t : ℝ => t ^ N / (1 - t)) (Set.uIcc (0 : ℝ) x) :=
-      ContinuousOn.div (by fun_prop) (by fun_prop) (fun t ht => by
-        rw [Set.uIcc_of_le hx0] at ht
-        exact ne_of_gt (by linarith [ht.2]))
+      ((continuous_id.pow N).continuousOn).div ((continuous_const.sub continuous_id).continuousOn)
+        (fun t ht => by
+          rw [Set.uIcc_of_le hx0] at ht
+          exact ne_of_gt (by linarith [ht.2]))
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
     have h0 : -Real.log (1 - (0 : ℝ)) -
         ∑ k ∈ Finset.range N, (0 : ℝ) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) = 0 := by
@@ -1728,8 +1731,10 @@ theorem deg2_vieta_blaschke_area_bound {w_k r₁_inv r₂_inv : ℂ} {area β : 
     rw [← Real.sqrt_mul (div_nonneg harea (le_of_lt hpi_pos))]
     have h2eq : (2 : ℝ) = Real.sqrt 4 := by
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
-    conv_rhs => rw [h2eq]
-    rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4)]
+    have hstep : 2 * Real.sqrt (area / (2 * Real.pi) * Real.log (1 / (1 - β ^ 2))) =
+        Real.sqrt 4 * Real.sqrt (area / (2 * Real.pi) * Real.log (1 / (1 - β ^ 2))) := by
+      rw [← h2eq]
+    rw [hstep, ← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4)]
     congr 1
     have h2pi_ne : 2 * Real.pi ≠ 0 := ne_of_gt (by linarith)
     have hpi_ne : Real.pi ≠ 0 := ne_of_gt hpi_pos
