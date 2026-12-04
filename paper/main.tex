@@ -42,7 +42,7 @@
 \email{ivan.besevic@edu.esiee-it.fr}
 \thanks{ORCID: \texttt{0009-0004-4124-1465}. Accompanying reproducible
 high-precision verification scripts and pure-kernel Lean~4.36.0 formalization
-($481$ audited theorems across $24$ modules, CI green) are hosted at
+($506$ audited theorems across $25$ modules, CI green) are hosted at
 \url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
 
 \date{December 4, 2026}
@@ -1516,7 +1516,7 @@ yields $b_2^2 - b_3 = -\frac{1}{6}(\frac{1}{2}c_1^2 + s_2)r_n^2$, bounded by~$1$
 via Gronwall's Area Theorem.
 \end{proof}
 
-\begin{theorem}[Wave-14 Unconditional Degree $n = 10$ Beat-Goel, 3-Line Fej\'er--GWS $60^\circ$-Cone, All-$n$ High-$\lambda$ Wall-A Closure on ${[0.962, 1]}$, Full Confluent Hessians, \& Parabolic Wall-B Compression]
+\begin{theorem}[Wave-14 Unconditional Degree $n = 10$ Beat-Goel, 3-Line Fej\'er--GWS $60^\circ$-Cone, Prefix-Dichotomy Framework, Full Confluent Hessians, \& Parabolic Wall-B Compression]
 \label{thm:w14-walla-n10-wallb}
 Let $P \in \cP_n$ ($n \ge 2$) with $S_1 = \sum_{k=0}^{n-2} |w_k|$,
 $S_2 = \sum_{k=0}^{n-2} |w_k|^2$, $c_1 = \sum_{k=0}^{n-2} w_k$,
@@ -1544,16 +1544,17 @@ $\lambda = |c_1|/S_1$, and $Q_k := P(\zeta_k)/\zeta_k$.
     $\overline{D(1, 1)}$. Hence whenever all critical points of $P$ lie in
     \emph{any} closed $60^\circ$ sector (arbitrary positive moduli),
     $M_n(P) \ge \re(n Q_0) \ge \frac{1}{2} > \frac{2}{5}$ for every $n \ge 2$.
-  \item \textbf{(Continuous Forbidden RHP Cone on $[0.50, 1]$ \& First-Ever Unconditional All-$n$ High-$\lambda$ Wall-A Closure on $[0.962, 1]$)}
-    Continuous-$(\lambda, \phi_0)$ outward-rounded LP weak-duality
-    Cauchy-path certification forbids $|\arg(w_0/c_1)| \le \gamma_0(\lambda)$
-    across all $\lambda \in [0.50, 1]$ ($\gamma_0$ rising from $5.5^\circ$ on
-    $[0.50, 0.60]$ to $40.0^\circ$ on $[0.95, 1.00]$). Coupling a
-    non-increasing step-function threshold $\gamma(W_k)$ with $I(u_R) > 1 - \lambda_a$
-    yields a continuous 4-variable $(\lambda, u, \alpha, \phi_k)$ prefix
-    dichotomy certifying \emph{$M_n(P) > \frac{2}{5}$ unconditionally for every
-    $n \ge 2$ and every $\lambda \in [0.962, 1.00]$} (zero $\alpha_{\mathrm{in}}$
-    or multiplicity assumption).
+  \item \textbf{(Step-Function Prefix Dichotomy Framework; $\theta$-Complete Upgrade in Theorem~\ref{thm:w15-n11-walla-cesaro})}
+    Coupling a non-increasing step-function angular threshold $\gamma(W_k)$
+    with $I(u_R) > 1 - \lambda_a$ yields a continuous 4-variable
+    $(\lambda, u, \alpha, \phi_k)$ prefix dichotomy and LP weak-duality
+    Cauchy-path certification. (Audit note: the preliminary fixed-$R_0$
+    tail truncation in \texttt{verify\_wave14\_walla\_n10.py} Part~3 does
+    not cover $\theta \to 0$ on $\lambda \in [0.50, 0.72]$; Theorem~\ref{thm:w15-n11-walla-cesaro}(1)--(2)
+    completely replaces Parts~3--4 with a $\theta$-complete proof integrating
+    genuinely to $1/\theta$ including $R_0 = \infty$, certifying the forbidden
+    RHP cone on $[0.750, 1.000]$ and closing ALL $n \ge 2$ on
+    $\lambda \in [0.928, 1.000]$ unconditionally.)
   \item \textbf{(Full $2(n-2)$-DOF Confluent Hessians, Shifted Operator $H_\gamma$, \& Outer-Weight Bridges)}
     At confluent $(1 - z)^{n-1}$ along scale-orthogonal tangents,
     $L(0, 2)^2$, $L(1, 2)^2$, and $\Psi_1 = L(1, 1)$ have exact diagonal
@@ -1611,6 +1612,82 @@ the outer-weight bridges.
 $\Lambda(\kappa, \eta)$ with $\sigma$-free B\&B closes the 6-step staircase;
 pulling back $P' = \widetilde{P}_{\mathrm{in}}' B_{\mathrm{out}}$ along the
 radial lift $\widetilde{\gamma}$ proves the rebalanced identity.
+\end{proof}
+
+\begin{theorem}[Wave-15 $\theta$-Complete All-$n$ Wall-A Closure on ${[0.928, 1]}$, $\theta$-Complete RHP Cone on ${[0.750, 1]}$, Ces\`aro-$(C, 2)$ Weighted-Fej\'er \& Wider Sectors, and Degree $n = 11$ Certification]
+\label{thm:w15-n11-walla-cesaro}
+Let $P \in \cP_n$ ($n \ge 2$) with moduli ordered
+$|w_0| \ge |w_1| \ge \dots \ge |w_{n-2}| > 0$, $\sum_{j=0}^{n-2} |w_j| = 1$,
+$\theta := |w_0| \in (0, 1/4.31]$, and $\lambda = |\sum w_j| \in [0, 1]$.
+\begin{enumerate}
+  \item \textbf{($\theta$-Complete Unconditional All-$n$ Wall-A Closure on $\lambda \in [0.928, 1.000]$)}
+    Combining four elementary all-$n$ lemmas---the \emph{Modulus-Ordered
+    Prefactor Lemma} ($n|w_k| \ge 1 - (1-\alpha)W_k + \alpha\theta$), the
+    \emph{Atomic-Jump Lemma} ($W_1 = \theta \ge \theta_{\mathrm{lo}}$),
+    \emph{Exact-$w_0$-Factorization} of $(1 - \theta e^{i\phi_0} z)$ from $P'$,
+    and the \emph{Sign-Flip-Safe Two-Tier Signed Prefix Dichotomy}
+    ($1 - \lambda \ge \min(I_{\mathrm{Case\,1}}, I_{\mathrm{Case\,2}})$)---with
+    genuine tail integration to $1/\theta$ (including $R_0 = \infty$ on
+    $\theta \in (0, 0.08]$) across 32 $(\lambda, \theta)$-bands ($217$ prefix
+    steps, \texttt{verify\_wave15\_n11\_walla.py}) certifies
+    \emph{$M_n(P) > \frac{2}{5}$ unconditionally for EVERY $n \ge 2$ and
+    EVERY $\lambda \in [0.928, 1.000]$} (zero $\alpha_{\mathrm{in}}$
+    assumption; $+89.5\%$ deeper than $[0.962, 1]$).
+  \item \textbf{($\theta$-Complete Continuous Forbidden RHP Cone on $\lambda \in [0.750, 1.000]$)}
+    Stratifying all $\theta \in (0, 1/4.31]$ (with $R_{0,\max} = \infty$ on
+    $(0, 0.08]$) certifies that every $P \in \cP_n$ ($n \ge 2$) with
+    $M_n(P) \le \frac{2}{5}$ satisfies $|\arg(w_0/c_1)| > \gamma_0(\lambda)$,
+    where $\gamma_0 = 12.5^\circ$ on $[0.750, 0.800]$, $21.0^\circ$ on
+    $[0.800, 0.850]$, $26.5^\circ$ on $[0.850, 0.900]$, $33.0^\circ$ on
+    $[0.900, 0.928]$, and $36.0^\circ$ on $[0.928, 1.000]$ (completely
+    resolving the $\theta \to 0$ truncation gap of Wave~14).
+  \item \textbf{(Sharp Maximality of $\overline{D(1, 1)}$, Radial-Modulated Sectors up to $180^\circ$, \& All-$n$ Ces\`aro-$(C, 2)$ Weighted-Fej\'er Theorem)}
+    Zeros of $n G_n(1 - z)$ accumulate on all of $|z| = 1$, proving
+    $\overline{D(1, 1)}$ is the unique maximal uniform circular domain for
+    $n G_n$ (while finite-$n$ extended disks $\overline{D(1, R_n)}$ hold with
+    $R_3 = 1.1971, \dots, R_{11} = 1.0153$). Whenever $|w_j/w_0| \le r \le 1$
+    and $|\arg(w_j/w_0)| \le \arccos(r/2)$ for all $j \ge 1$ (cone opening
+    $2\arccos(r/2) \to 180^\circ$ as $r \to 0$), $w_j/w_0 \in \overline{D(1,1)}$
+    and $M_n(P) \ge \frac{1}{2} > \frac{2}{5}$ for all $n \ge 2$ (in
+    particular, any closed sector of opening $\Omega \in (60^\circ, 120^\circ]$
+    with $w_0$ within $60^\circ - \Omega/2$ of the bisector satisfies
+    $M_n \ge \frac{1}{2}$). Moreover, for every $n \ge 3$ and all
+    $w_1, \dots, w_{n-3} \in \overline{D(1, 1)}$,
+    \[
+      \re\!\left(n\int_0^1 (1 - t)^2 \prod_{j=1}^{n-3}(1 - w_j t)\,dt\right)
+      \;\ge\; \frac{1}{2} + \frac{1}{(n-1)(n-2)} \;>\; \frac{1}{2}.
+    \]
+  \item \textbf{(Degree $n = 11$ Beat-Goel Certification: 9/10 Slices + 88.6\% of Slice~C Rim Closed)}
+    Combining~(1) with \texttt{mpmath.iv} $F_{\mathrm{Eik}}(\le 0.928) \ge 0.83513$
+    and multi-point linear-combination GWS unconditionally closes
+    $K = 1..6$ globally ($M_{11} \ge 0.54275$), Slice~A ($K = 7, M = 3$,
+    $M_{11} \ge 0.40503$), Slice~B ($K = 8, M = 2$, $M_{11} \ge 0.40500$),
+    and Slice~C ($K = 9, M = 1$) for all $|w_3| \le 0.820$
+    ($M_{11} \ge 0.40200$), plus $88.6\%$ of the 4-large-root rim
+    $0.820 < |w_3| \le |w_2| \le |w_1| \le 1$ and its worst 6D corner
+    ($6{,}759$ 6D leaves, $M_{11} \ge 0.40200$), leaving only $11.4\%$ of
+    Slice~C's 6D rim (where a 112-point $p = 4$ audit finds
+    $\min |L_4| = 0.9319 > 2.3\times 0.40$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(1)--(2)~Summing $k|w_k| \ge \alpha W_k$, $(n-1-k)|w_k| \ge 1 - W_k$, and
+$+|w_k| = \alpha\theta$ proves the prefactor lemma; in Case~1 ($S \ge 0$ on
+$[0, u_R]$), Cauchy--Schwarz on $[u_R, 1]$ gives
+$\int_{u_R}^1(1 - \cos\phi) \ge \kappa S(u_R) - \frac{1-u_R}{2}\kappa^2$;
+in Case~2 (first zero-crossing $S(u_*) = 0$), linearity of $G(u_*; \kappa_2)$
+on each step $[u_{s-1}, u_s]$ reduces the minimum to endpoints.
+(3)~$|1 - r e^{i\Delta\phi}|^2 = 1 - 2r\cos\Delta\phi + r^2 \le 1$ for
+$\cos\Delta\phi \ge r/2$; for the Ces\`aro-$(C, 2)$ kernel
+$C_n(z) = \sum_{k=0}^{n-2} c_k z^k$ with
+$c_k = \frac{(n-1-k)(n-2-k)}{(n-1)(n-2)}$, constant second differences
+$\Delta^2 c_k \equiv \frac{2}{(n-1)(n-2)}$ express
+$2\re C_n(e^{i\theta}) - 1$ as a positive Abel sum of Fej\'er kernels with
+constant term $\frac{2}{(n-1)(n-2)}$.
+(4)~Multi-point linear-combination GWS ($p \le 4$) with exact 1st-order
+Taylor + $R_2$ bounds and 1D affine reduction ($M = 1$) certifies all
+claimed $n = 11$ regions.
 \end{proof}
 \label{sec:lock2}
 % ============================================================================
@@ -3369,8 +3446,100 @@ $\theta \in (0, \frac{\pi}{2})$ ($a = \theta/\pi$), the exterior conformal map
 $f(w) = (w - 1)^{2a}(w + 1)^{2(1-a)}/w$ gives origin density exponent
 $\alpha(\theta) = \frac{1}{2(1-a)} \in (\frac{1}{2}, 1)$ for $\omega_{E_\theta}$,
 forcing $\int |\zeta|^{-1}\,d\omega_{E_\theta} = +\infty$ inside a strict
-half-plane, so Theorem~\ref{thm:wave7-delta0}(1) yields $M_n \to +\infty$
-(and $z \mapsto -z$ covers $\theta \in (\frac{\pi}{2}, \pi)$).
+half-plane, so Theorem~\ref{thm:wave7-delta0}(1) (coupled with
+Theorem~\ref{thm:w15-delta0-splus}(4) for the $D_n = O(1)$ branch) yields
+$M_n \to +\infty$ (and $z \mapsto -z$ covers $\theta \in (\frac{\pi}{2}, \pi)$).
+\end{proof}
+
+\begin{theorem}[Wave-15 Origin-Corner $\mu = \delta_0$ Endgame: Universal $O(K\log K)$/$O(K)$ Trapping for \textup{(R2-final)} \& Complete Local Exterior-Angle Trichotomy for \textup{(R3-final)}]
+\label{thm:w15-delta0-splus}
+Inside the origin-collapsing corner $\mu_n \rightharpoonup \delta_0$:
+\begin{enumerate}
+  \item \textbf{(Universal $W_{\max}$-Independent $O(K\log K)$ Trapping for \textup{(R2-final)} --- Zero Symmetry)}
+    For every $K \ge 1$ and $P(w) = \int_0^w e^{-t}\prod_{k=1}^K(t - w_k)\,dt$,
+    the exact ratio identity
+    $\frac{P(w) - c_K}{P'(w)} = -\sum_{m=0}^K m!\,e_m((w - w_1)^{-1}, \dots, (w - w_K)^{-1})$
+    implies $|P(w) - c_K| \le \frac{3}{2}|P'(w)|$ whenever
+    $S_w(w) := \sum_{k=1}^K |w - w_k|^{-1} \le \frac{1}{3}$. Coupled with
+    logarithmic-shell good-circle pigeonhole and Theorem~\ref{thm:w11-local-acf}(1),
+    whenever $r_g > |c_K|$ ($\alpha := (r_g - |c_K|)/r_g > 0$),
+    $\overline{U_0(r_g)} \subset D(0, e W_{\mathrm{univ}})$ and
+    $\mathcal{M}(g_K) \ge r_g / (e W_{\mathrm{univ}})$ with
+    $W_{\mathrm{univ}} = \max(\frac{10000}{\alpha^2}, \frac{75}{\alpha}\sqrt{(K+1)\log^+(K/\beta_K)}, 2\beta_K, K(16\log(4K)+10))$.
+    This closes \emph{100\%} of non-real $360^\circ$ flat ACF-Q
+    ($c_* \in (0, \frac{1}{2}]$, $m_1(\sigma) = -c_*$, $m_p(\sigma) = 0$
+    $\forall p \ge 2$) whenever $|S_1^{(K)}| := |\beta_K + \sum u_k| \le C K/\log K$,
+    and \emph{100\%} of $\sigma = \delta_0$ opposing-drift ACF-Q with
+    $\widetilde\Lambda_w \le c/\log K$.
+  \item \textbf{(Shell-Adaptive $O(K)$ \& Power-Law Trapping)}
+    Whenever any annulus at $W \ge 10 K$ has shell count
+    $m(W) = \#\{W/e \le |w_k| \le e^2 W\} \le \frac{W}{40\log(4K)}$,
+    $W_{\mathrm{univ}}$ drops to $O(K)$ (closing \emph{100\%} of $S^1$/annulus
+    flat clouds + up to $O(K/\log K)$ arbitrary escaping outliers with
+    \emph{zero} rate assumption on $|S_1^{(K)}| = o(K)$). For power-law
+    densities $\sigma(\{|u| \le \varepsilon\}) = O(\varepsilon^\gamma)$, the
+    logarithmic factor shrinks to $(\log K)^{1/(\gamma+1)}$ ($(\log K)^{1/3}$
+    on the uniform disk).
+  \item \textbf{(Exact Flat-Potential $S^1$-Balayage Envelope)}
+    Every flat-potential measure $\sigma \in \cP(\overline{\D})$
+    ($m_1(\sigma) = -c_* \in [-\frac{1}{2}, 0]$, $m_p(\sigma) = 0$ $\forall p \ge 2$)
+    has unique $S^1$-balayage $d\hat\sigma(\theta) = (1 - 2c_*\cos\theta)\frac{d\theta}{2\pi}$
+    and obeys $h(z) = -c_*\re(z) + U_\sigma(z) \le \log|z| - c_*(|z| - |z|^{-1})\cos\phi$
+    for all $|z| \ge 1$ (strictly $< 0$ along all $x > 1$ at $c_* = \frac{1}{2}$).
+  \item \textbf{(10-Line $360^\circ$ Minimal-Type Entire-Function 2D ACF Rigidity --- Closing $D_n = O(1)$)}
+    No minimal-exponential-type entire function
+    $F(z) = \int_0^z \prod_{j=0}^\infty(1 - w_j^* t)\,dt$
+    ($\sum |w_j^*| < \infty, w_0^* \neq 0$, arbitrary $360^\circ$ complex zeros)
+    can vanish at all its critical points, proving $M_n = \Omega(n) \to +\infty$
+    for every $D_n = O(1), L_n/n \to \infty$ branch (patching the $D_n = O(1)$
+    regime of V-shapes and arc-tip equilibrium clouds).
+  \item \textbf{(Local Exterior-Reflex-Angle Closure, $\beta_{\max} > \pi$ --- Zero Global Half-Plane Hypothesis)}
+    If the equilibrium lemniscate satisfies
+    $\mathcal{L}_{\tilde\nu} \cap D(0, \rho_0) \subset \{|\arg(e^{i\phi} u)| \le \alpha\}$
+    ($\alpha < \frac{\pi}{2}$, local exterior angle $\beta_{\max} > \pi$), then
+    $\int_E |\zeta|^{-s}\,d\tilde\nu = +\infty$ for all
+    $s > \gamma = \frac{\pi}{2(\pi - \alpha)} \in [\frac{1}{2}, 1)$.
+    Localized wide half-plane chaining +~(4) close \emph{100\%} of ALL
+    $\beta_{\max} > \pi$ equilibrium clouds $\omega_E$ (all curved Jordan arcs
+    with endpoint $0$, all $240^\circ$--$359^\circ$ horseshoes/crescents/spiral
+    hooks, all locally half-plane asymmetric $k$-arm trees, and fractal dendrites).
+  \item \textbf{(Universal 3-Line Zero-Inverse-Mean Law \& Closure of All $360^\circ$ Asymmetric $\beta_{\max} < \pi$ Stars/Trees)}
+    For \emph{every} regular compact $E \subset \C$ with $0 \in E$ (zero
+    symmetry) and $\int_E |\zeta|^{-1}\,d\omega_E < \infty$,
+    $\tilde m_1(\omega_E) := \int_E \zeta^{-1}\,d\omega_E(\zeta) = 0$
+    identically. Whenever $\beta_{\max} < \pi$, local harmonic upper barriers
+    give $\omega_E(D(0, r)) \le C r^{\gamma''}$ ($\gamma'' > 1$), forcing
+    $L_n = o(n)$, $\widetilde\Lambda_n = o(n)$, and
+    $M_n \ge \frac{3n}{20\widetilde\Lambda_n} \to +\infty$ unconditionally for
+    \emph{100\%} of UI sequences on arbitrary $360^\circ$ asymmetric
+    $\beta_{\max} < \pi$ equilibrium clouds.
+  \item \textbf{(Knife-Edge $\beta_{\max} = \pi$ Shifted-Chebyshev Complex-Drift Non-Vanishing)}
+    For the shifted-Chebyshev model $F'(s) = e^{-\gamma s}\frac{\cos(s-\varphi)}{\cos\varphi}$
+    at smooth interior points of curved non-real arcs through $0$,
+    $\max(|I_+(\gamma, \varphi)|, |I_-(\gamma, \varphi)|) > 0$ strictly for
+    all $\gamma \in \C$ and all $\varphi \in (-\frac{\pi}{2}, \frac{\pi}{2})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(1)--(2)~Repeated integration by parts gives the ratio identity;
+$m!|e_m| \le S_w^m$ and $\sum_{m=0}^K (1/3)^m \le \frac{3}{2}$ yield
+$|P - c_K| \le \frac{3}{2}|P'|$, while Theorem~\ref{thm:w11-local-acf}(1)
+prevents $U_0(r_g)$ from crossing any good circle $S_w \le \frac{1}{3}$.
+(3)~By balayage of $\sigma$ onto $S^1$, matching moments $m_1 = -c_*$ and
+$m_p = 0$ ($p \ge 2$) uniquely determines $d\hat\sigma$ and raises the
+potential on $|z| \ge 1$.
+(4)~If $F(\zeta_j) = 0$ for all $j$, applying 2D ACF to $\log^+|F|$ and
+$\log^-|F|$ contradicts minimal exponential type $\Phi(r) \to 0$.
+(5)~Local Green barrier comparison gives $\omega_E(D(0, r)) \gtrsim r^\gamma$,
+coupled with localized wide half-plane chaining and~(4).
+(6)~For $z \notin E$, $g_E(z) = \int \log|z - \zeta|\,d\omega_E(\zeta) - \log\capc(E) \ge 0$
+with $g_E(0) = 0$ forces $\nabla g_E(0) = 0$ by Dominated Convergence under
+$\int |\zeta|^{-1}\,d\omega_E < \infty$, hence $\int \zeta^{-1}\,d\omega_E = 0$,
+and UI $|\tilde\zeta|^{-1}$ forces $\widetilde\Lambda_n = o(n)$.
+(7)~Closed-form integration for $\gamma \neq \pm i$ and the exact derivative
+$g'(\varphi) = 2\cos^2\varphi > 0$ at $\gamma = \pm i$ rule out simultaneous
+vanishing of $I_+$ and $I_-$.
 \end{proof}
 
 % ============================================================================
@@ -4240,8 +4409,20 @@ Script & Target & Scope \& Precision & Result \\
   \texttt{mpmath.iv} + multi-point GWS + 1D affine Rouch\'e + LP weak duality
   ($164\,\mathrm{s}$): unconditional $n = 10$ ($M_{10} \ge 0.402$, Slice~A
   $12\,\mathrm{s}$, Slice~B $112\,\mathrm{s}$), 3-line Fej\'er--GWS $60^\circ$
-  cone ($n = 2..50$, $9.5\times 10^{-14}$), RHP cone $[0.50, 1]$, \& all-$n$
-  Wall-A closure on $\lambda \in [0.962, 1]$. & \textbf{PASS} \\
+  cone ($n = 2..50$, $9.5\times 10^{-14}$), \& prefix-dichotomy framework
+  (Parts~3--4 superseded by $\theta$-complete \texttt{verify\_wave15\_n11\_walla.py}). & \textbf{PASS} \\
+\texttt{verify\_wave15\_delta0\_splus.py} & Thm.~\ref{thm:w15-delta0-splus} &
+  60-digit \texttt{mpmath}/\texttt{mpmath.iv} ($11\,\mathrm{s}$, 6 suites):
+  universal $O(K\log K)$/$O(K)$ trapping ($3.9\times 10^{-61}$), $S^1$-balayage
+  ($7.8\times 10^{-62}$), $240^\circ$--$330^\circ$ horseshoes \& $D_n = O(1)$
+  rigidity, 3-line $\tilde m_1(\omega_E) = 0$ ($1.2\times 10^{-61}$), \&
+  shifted-Chebyshev $\beta_{\max} = \pi$ ($1.1\times 10^{-59}$). & \textbf{PASS} \\
+\texttt{verify\_wave15\_n11\_walla.py} & Thm.~\ref{thm:w15-n11-walla-cesaro} &
+  \texttt{mpmath.iv} + 2-tier signed prefix + multi-point GWS ($681\,\mathrm{s}$):
+  $\theta$-complete Wall-A $[0.928, 1]$ ($36\,\mathrm{s}$, 32 bands),
+  $\theta$-complete RHP cone $[0.750, 1]$, Ces\`aro-$(C, 2)$ Weighted-Fej\'er
+  ($4.0\times 10^{-14}$), \& $n = 11$ ($K = 1..8$, Slice~C $|w_3| \le 0.82$
+  $+ 88.6\%$ rim + worst 6D corner). & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -4254,34 +4435,40 @@ $N_0'''(0.5, 0.5) = 7.85\times 10^{10}$) and compress the complete unconditional
 asymptotic Dual Smale Mean Value Conjecture ($n \ge N_0$) to two ultra-narrow
 non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 \begin{enumerate}
-  \item \textbf{(R2-final) Non-real $360^\circ$ flat ACF-Q with $c_* \in (0, \frac{1}{2}]$ \& $\sigma = \delta_0$ opposing drift}:
-    Theorems~\ref{thm:wave7-delta0}, \ref{thm:w9-r2}, and~\ref{thm:w11-local-acf}
-    now close \emph{100\%} of Residual~(R2-i) with $\sigma \neq \delta_0$
-    (completely removing the $\liminf K_n/\log n > 0$ requirement!),
-    \emph{100\%} of Conjecture~(ACF-Q) with $c_* = 0$ ($\sigma \neq \delta_0$),
-    \emph{100\%} of all closed-half-plane $\sigma \neq \delta_0$ clouds at
-    every angle $\phi$ and every $c_* \ge 0$, and \emph{100\%} of real-coefficient
-    LHP-inner-root $g_K$. Only genuinely non-real $360^\circ$ unbounded-aspect-ratio
-    flat potentials with $c_* \in (0, \frac{1}{2}]$ (whose $U_0(r_{P_K})$ is
-    trapped in the LHP by Theorem~\ref{thm:w11-local-acf}(2), forcing escape
-    exclusively through $\re(z) > 0$) plus non-half-plane $\sigma = \delta_0$
-    opposing drift survive.
-  \item \textbf{(R3-final) Genuinely non-real, non-symmetric low-capacity equilibrium-like clouds}:
-    Theorems~\ref{thm:wave7-delta0}, \ref{thm:w9-r3}, and~\ref{thm:w11-real-kstar-vshape}
-    now close \emph{100\%} of all real-axis clouds ($n \ge 2$), all real+imaginary
-    opposing-quadrupole cross-clouds ($n \ge 2$), all $k$-star real-ray clouds
-    ($k \ge 2$, including $\omega_{E_k}$), all complex $k$-fold symmetric clouds
-    ($k \ge 3$), all V-shape equilibrium clouds $\omega_{E_\theta}$
-    ($\forall\theta \in [0, \pi]$), the full open half-plane, all UI opposing-drift
-    clouds, and every cloud with $\mathcal{B}(\tilde\nu) \ge 0$ or
-    $I(\tilde\nu) > \log(1/\capc(E))$. Only genuinely non-real, non-symmetric
-    low-capacity outer-heavy equilibrium-like clouds plus non-UI $360^\circ$
-    opposing-drift / non-real genus-1 micro-slivers survive.
+  \item \textbf{(R2-final) Ultra-slow-cancellation $360^\circ$ dense flat ACF-Q \& high-drift $\sigma = \delta_0$}:
+    Theorems~\ref{thm:wave7-delta0}, \ref{thm:w9-r2}, \ref{thm:w11-local-acf},
+    and~\ref{thm:w15-delta0-splus}(1)--(3) now close \emph{100\%} of
+    Residual~(R2-i) with $\sigma \neq \delta_0$, \emph{100\%} of
+    Conjecture~(ACF-Q) with $c_* = 0$ or closed-half-plane or real-coefficient
+    LHP clouds, \emph{100\%} of non-real $360^\circ$ flat ACF-Q with
+    $|S_1^{(K)}| \le C K/\log K$ (and \emph{all} $|S_1^{(K)}| = o(K)$ on
+    $S^1$/annulus clouds with $O(K/\log K)$ outliers), and \emph{100\%} of
+    $\sigma = \delta_0$ opposing drift with $\widetilde\Lambda_w \le c/\log K$.
+    Only flat ACF-Q with $c_* \in (0, \frac{1}{2}]$ simultaneously having
+    ultra-slow first-moment cancellation $\frac{K}{\log K} \ll |S_1^{(K)}| \ll K$
+    (or $(\log K)^{1/(\gamma+1)}$ for power-law densities) and dense critical
+    points $m(W) > \frac{W}{40\log(4K)}$ across every annulus up to $O(\log K)$,
+    plus $\sigma = \delta_0$ opposing drift with $\widetilde\Lambda_w \gg 1/\log K$,
+    survive.
+  \item \textbf{(R3-final) Knife-edge $\beta_{\max} = \pi$ non-lattice curved arcs \& non-UI / interior-germ slivers}:
+    Theorems~\ref{thm:wave7-delta0}, \ref{thm:w9-r3}, \ref{thm:w11-real-kstar-vshape},
+    and~\ref{thm:w15-delta0-splus}(4)--(7) now close \emph{100\%} of all
+    equilibrium clouds $\omega_E$ with local exterior angle $\beta_{\max} > \pi$
+    (curved Jordan arcs, $240^\circ$--$359^\circ$ horseshoes/crescents/spirals,
+    local half-plane trees, fractal dendrites --- zero global half-plane
+    assumption!), \emph{100\%} of UI sequences on arbitrary $360^\circ$
+    asymmetric $\beta_{\max} < \pi$ stars/trees/continua, all $D_n = O(1)$
+    minimal-type entire limits, and shifted-Chebyshev models at
+    $\beta_{\max} = \pi$. Only knife-edge $\beta_{\max} = \pi$ smooth curved
+    non-real arcs under arbitrary non-lattice perturbations, non-UI sequences
+    on $\beta_{\max} < \pi$ / opposing-drift / genus-1 clouds, and
+    non-equilibrium zero-excess measures $\tilde\nu \neq \omega_E$ whose
+    lemniscate contains an open half-disk germ at~$0$ survive.
 \end{enumerate}
 
 \paragraph{Pure-kernel Lean~4.36.0 formalization.}
 The companion directory \texttt{lean/} formalizes and machine-verifies
-$481$ core theorems across twenty-four Lean~4.36.0 / Mathlib4 modules
+$506$ core theorems across twenty-five Lean~4.36.0 / Mathlib4 modules
 (\texttt{Basic}, \texttt{WeierstrassAndStability}, \texttt{OriginCornerAlgebra},
 \texttt{CapacityTruncation}, \texttt{ACFAlgebra}, \texttt{GoldenAndBernoulli},
 \texttt{CesaroFejerHalfDisk}, \texttt{CenteredLocalBallCore},
@@ -4292,7 +4479,8 @@ $481$ core theorems across twenty-four Lean~4.36.0 / Mathlib4 modules
 \texttt{ValleyBridgeCore}, \texttt{Case2AndMasterMeasureCore},
 \texttt{RealAndKStarCore}, \texttt{LocalACFAndZeroMeanCore},
 \texttt{DeepCase2Core}, \texttt{Wave12GWSAndUnivalenceCore},
-\texttt{Wave13ConformalEikonalCore}, and \texttt{Wave14FejerAndWallACore}),
+\texttt{Wave13ConformalEikonalCore}, \texttt{Wave14FejerAndWallACore}, and
+\texttt{Wave15Delta0AndWallACore}),
 verified 100\% green on GitHub Actions CI with zero \texttt{sorry}, zero
 \texttt{admit}, zero \texttt{native\_decide}, and an automated
 \texttt{\#print axioms} gate (\texttt{CheckAxioms.lean}) enforcing strictly
