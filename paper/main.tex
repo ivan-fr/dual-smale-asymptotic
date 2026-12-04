@@ -41,11 +41,11 @@
 \address{ESIEE-IT, France}
 \email{ivan.besevic@edu.esiee-it.fr}
 \thanks{ORCID: \texttt{0009-0004-4124-1465}. Accompanying reproducible
-high-precision verification scripts and revision history (including planned
-Lean~4 formalization) are hosted at
+high-precision verification scripts and pure-kernel Lean~4.36.0 formalization
+($409$ audited theorems across $21$ modules, CI green) are hosted at
 \url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
 
-\date{December 3, 2026}
+\date{December 4, 2026}
 
 \subjclass[2020]{Primary 30C10, 30C15; Secondary 31A15, 31A05, 35B05}
 \keywords{Dual Smale mean value conjecture, critical points of polynomials,
@@ -826,6 +826,103 @@ applying Schwarz--Pick $|\widetilde B'(-u_0)| \le \frac{1 - s^2}{1 - r^2}$
 yields \eqref{eq:blaschke-sp}.
 \end{proof}
 
+\begin{theorem}[Twin Sharp Zero-Mean ($a_2 = 0$) Inequalities, $U_n \ge 2$, Lock~3 at $n = 15$ / $n = 6$, and All-$P$ Closure for $n = 3..7$]
+\label{thm:w11-zero-mean}
+Let $n \ge 3$ and let $P \in \cP_n$ be normalized ($\max_k |w_k| = 1$) with zero
+mean $a_2 = 0$ ($\sum_{k=0}^{n-2} w_k = 0$).
+\begin{enumerate}
+  \item \textbf{(Twin 100\%-Sharp Derivative and Phase Bounds on $\D$)}
+    For every $z \in \D$,
+    \begin{equation}\label{eq:w11-zero-mean-sharp}
+      |P'(z)| \ge \big(1 - |z|^2\big)^{\frac{n-1}{2}},
+      \qquad
+      |\arg P'(z)| \le \frac{n-1}{2}\,\arcsin\big(|z|^2\big).
+    \end{equation}
+    Both bounds are sharp for every odd $n = 2m + 1 \ge 3$, attaining equality
+    at $P'(z) = (1 - z^2)^m$ (at $z = t \in (0, 1)$ for $|P'|$, and at
+    $z = t e^{\pm \frac{i}{2}\arccos(t^2)}$ for $|\arg P'|$).
+  \item \textbf{(Exact Closed-Form Zero-Mean Univalence $U_n \ge 2$ \& Equal-Modulus Closure)}
+    $P$ is univalent on $D\big(0, \sqrt{\sin\frac{\pi}{n-1}}\big)$, and
+    \begin{equation}\label{eq:w11-Un}
+      n\,r_n \ge U_n := n\int_0^{\sqrt{\sin\frac{\pi}{n-1}}}
+      (1 - t^2)^{\frac{n-1}{2}}\,dt \ge U_3 = 2
+      \qquad (\forall n \ge 3),
+    \end{equation}
+    where $U_n$ is strictly increasing in $n$ with
+    $\lim_{n\to\infty} U_n/\sqrt{n} = \sqrt{\frac{\pi}{2}}
+    \operatorname{erf}(\sqrt{\frac{\pi}{2}}) \approx 1.157662$ ($+41.4\%$ over
+    Theorem~\ref{thm:univalence-sharp}(2)). Consequently, every equal-modulus
+    zero-mean polynomial ($|\zeta_k| = R$, $a_2 = 0$) satisfies
+    $M_n(P) \ge U_n \ge 2$ for every $n \ge 3$ (and every $a_2 = 0$ polynomial
+    with $L_n/|\zeta_0| < U_n$ satisfies $M_n(P) > 1$). Substituting $U_n$ into
+    Master Lock~3~\eqref{eq:master-lock3} drops the $\delta = 1, K = n - 1$
+    crossing from $n = 26$ down to $n = 15$ ($4^{-1} U_{15}^{14/15} = 1.02699 > 1$,
+    matching the odd-$n$ theoretical floor of $4^{-1}(nr_n)^{(n-1)/n}$), and
+    Carath\'eodory's theorem on $0 \in \operatorname{conv}\{\zeta_k\} \subset S^1$
+    ($\diam(E_\varepsilon) \ge \sqrt{3}$, $\capc(E_\varepsilon) \ge \sqrt{3}/4$)
+    drops the equal-modulus lemniscate crossing to $n = 6$ ($1.05104 > 1$).
+  \item \textbf{(3-Line Induction Lemma \& Unconstrained All-$P$ Zero-Mean Closure for $n = 3..7$)}
+    For every $m \ge 1$ and $w_1, \dots, w_m \in \overline{\D}$ with
+    $\sum_{j=1}^m w_j = -1$, the elementary symmetric polynomials satisfy
+    \begin{equation}\label{eq:w11-elem-ind}
+      \big|e_{m-1}(w) + e_m(w)\big| \le 1 - |e_m(w)|^2 \le 1.
+    \end{equation}
+    With no restriction on $|w_k|$ ($1 \le |\zeta_k| < \infty$), integrating
+    $P'(z) = (1 - z)\sum_{k=0}^{n-2}(-1)^k e_k z^k$ over $[0, 1]$ yields
+    $M_3(P) = 2$, $M_4(P) \ge \frac{7}{3}$, $M_5(P) \ge \frac{9}{4}$,
+    $M_6(P) \ge \frac{21}{10}$, and $M_7(P) \ge \frac{178}{105} \approx 1.6952 > 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Set $m := n - 1$ and $t := |z| \in (0, 1)$. With $x_k := \re(w_k z) \in [-t, t]$
+($\sum x_k = 0$), strict concavity of $\log(1 - x)$ on $[-t, t]$ gives
+$\log|1 - w_k z| \ge \log(1 - x_k) \ge \frac{t + x_k}{2t}\log(1 - t)
++ \frac{t - x_k}{2t}\log(1 + t)$; summing yields $|P'(z)| \ge (1 - t^2)^{m/2}$.
+For $|\arg P'(z)|$, set $\theta_1 := \frac{1}{2}\arccos(t^2) \in (0, \frac{\pi}{4})$,
+$s := \sin\theta_1 = \sqrt{\frac{1-t^2}{2}}$, $c := \cos\theta_1 = \sqrt{\frac{1+t^2}{2}}$,
+$u := t/s > 0$, $M := \frac{1}{2}\arctan u$, and solve
+$c_* t s + a_* t c = M$, $c_* c - a_* s = \frac{1}{2c}$ for $(a_*, c_*)$. The
+harmonic function $H(w) := -\arg(1 - w) - c_*\im(w) - a_*\re(w)$ attains its
+maximum on $|w| = t$, where $h(\theta) := H(t e^{i\theta})$ satisfies
+$h(\theta_1) = h(\theta_1 + \pi) = \frac{1}{2}\arcsin(t^2)$ and
+$h'(\theta_1) = h'(\theta_1 + \pi) = 0$. Since
+$(1 - 2t\cos\theta + t^2)h'(\theta)$ is a degree-$2$ trigonometric polynomial,
+$h'$ has at most $4$ zeros on $[0, 2\pi)$; Rolle's theorem places one in each
+open arc between $\theta_1$ and $\theta_1 + \pi$, so all $4$ zeros are simple.
+Direct differentiation gives $h''(\theta_1) = M - \frac{u(c+t)^2}{2c^2} < 0$
+and $h''(\theta_1 + \pi) = \frac{u(c-t)^2}{2c^2} - M
+< \frac{u}{2(1+u^2)} - \frac{1}{2}\arctan u < 0$, so $\theta_1$ and
+$\theta_1 + \pi$ are the global maxima of $h$. Summing over $w = w_k z$ (and
+conjugating) proves~\eqref{eq:w11-zero-mean-sharp}.
+
+(2) On $D(0, \sqrt{\sin\frac{\pi}{n-1}})$, \eqref{eq:w11-zero-mean-sharp} gives
+$|\arg P'(z)| < \frac{\pi}{2}$, so Noshiro--Warschawski and lifted-curve
+integration yield~\eqref{eq:w11-Un}. Substituting $t = u/\sqrt{n-1}$ makes the
+prefactor $n/\sqrt{n-1}$, upper limit $\sqrt{(n-1)\sin\frac{\pi}{n-1}}$, and
+integrand $(1 - u^2/(n-1))^{(n-1)/2}$ all strictly increasing in $n \ge 3$,
+with $U_3 = 3\int_0^1 (1 - t^2)\,dt = 2$. When all $|\zeta_k| = 1$ and
+$\sum \zeta_k = 0$, Carath\'eodory's theorem places $0$ in the convex hull of
+either $2$ antipodal points (diameter $2$) or $3$ points forming a non-obtuse
+triangle inscribed in $S^1$ (longest side $\ge \sqrt{3}$), giving
+$\capc(E_\varepsilon) \ge \frac{1}{4}\diam(E_\varepsilon) \ge \frac{\sqrt{3}}{4}$.
+
+(3) With $r_j := |w_j| \in [0, 1]$, $\sum \bar w_j = -1$ gives
+$e_{m-1} + e_m = \sum_{j=1}^m (1 - r_j^2)\prod_{k\neq j} w_k$, so
+$|e_{m-1} + e_m| \le F_m(r) := \sum_{j=1}^m (1 - r_j^2)\prod_{k\neq j} r_k$.
+Induction on $m$ using $P := \prod_{k=1}^{m-1} r_k \in [0, 1]$ and
+$(1 - r_m)(1 - P) \ge 0$ gives
+$F_m \le r_m(1 - P^2) + (1 - r_m^2)P = (r_m + P)(1 - r_m P) \le 1 - r_m^2 P^2$,
+proving~\eqref{eq:w11-elem-ind}. Integrating
+$P(1) = \frac{2}{3} + \sum_{k=2}^{n-2}\frac{(-1)^k e_k}{(k+1)(k+2)}$, applying
+$|e_2| \le 1$ ($n = 4$), $|e_2| = |\frac{1 - p_2}{2}| \le 2$ ($n = 5$), Newton's
+substitution $\frac{e_2}{12} - \frac{e_3}{20} = \frac{1}{20} - \frac{p_2}{15}
+- \frac{p_3}{60}$ ($n = 6, 7$), and for $n = 7$ ($m = 5$, $u := |e_5| \in [0, 1]$)
+$|\frac{e_4}{30} - \frac{e_5}{42}| = |\frac{e_4 + e_5}{30} - \frac{2e_5}{35}|
+\le \frac{1 - u^2}{30} + \frac{2u}{35} \le \frac{17}{294}$ yields
+$7|P(1)| \ge 7(\frac{3}{10} - \frac{17}{294}) = \frac{178}{105} > 1$.
+\end{proof}
+
 % ----------------------------------------------------------------------------
 \subsection{Polynomial Decay of $n r_n / |\zeta_*|$ and Universal Bounds on $U_0(r_n)$}
 \label{subsec:rg-cascade-u0}
@@ -1116,6 +1213,99 @@ Identity. (2)~strict inequality $C_n < \sqrt{n}$ follows from the strictly
 negative $- \sum G_{\Omega_\infty}(w, r_m)$ term in 2D ACF, and at a farthest
 point $z_{\max} \in \partial U_0(r_n)$, $z_{\max}$ lies on the circumcircle
 so Hopf's lemma gives $|z_{\max} P'(z_{\max})/P(z_{\max})| \le 1$.
+\end{proof}
+
+\begin{theorem}[Wave-11 Deep-Case-2 Compression: Coupled $E_2$ $\theta$-Exclusion, Unconditional $n = 6$, $|K_{\mathrm{in}}| \le 2$, and Left-Half-Plane Closures, and Vieta--Bieberbach--Gronwall Structure]
+\label{thm:w11-deep-case2}
+Let $P \in \cP_n$ ($n \ge 2$) have residual weight $\sigma = \frac{1-\theta}{\theta}$,
+centroid $c_1 = \sum_{k=0}^{n-2} w_k$ ($\lambda = |c_1|/S_1$), and
+$A := n r_n/H$.
+\begin{enumerate}
+  \item \textbf{(Universal $E_p$ Super-Homogeneity \& Golden-Ratio Modulus $M_2(r)$)}
+    For every $p \ge 2$, $H_{p,1}(r) := 2 - E_p(r)$ ($E_p(u) := (1-u)\exp(\sum_{j=1}^p u^j/j)$)
+    has strictly increasing $\frac{\log H_{p,1}(r)}{r^{p+1}}$ on $(0, 1]$
+    (whereas $p = 1$ fails near $r = 1$ since $f_1(1) = \frac{e}{2} - 2\ln 2 < 0$).
+    For $p = 2$, $M_2(r) := \max_{|u|=r}|E_2(u)|$ is attained at
+    $c_*(r) = \frac{r + \sqrt{r^2+4}}{4}$ ($M_2(1) = \varphi^{-1}e^{(3\varphi-1)/4}
+    \approx 1.61982$), satisfies $\frac{d}{dr}\log M_2(r) \equiv 2 r^2 c_*(r)$,
+    and yields the telescoped envelope
+    $|\prod_{k=1}^m E_2(w_k t) - 1| \le \psi(t, S_3) := \min(H_{2,1}(t)^{S_3} - 1,\,
+    \kappa(t)(M_2(t)^{S_3} - 1))$ with $\kappa(r) := \frac{1-E_2(r)}{M_2(r)-1}$
+    strictly increasing on $(0, 1]$.
+  \item \textbf{(3-Line Carath\'eodory--Toeplitz Coupled $E_2$ $\theta$-Exclusion)}
+    For $w_1,\dots,w_{n-2} \in \overline{\D}$ with $\sum|w_k| = \sigma$,
+    $s_1 = \sum w_k$, $s_2 = \sum w_k^2$, and $S_2 = \sum|w_k|^2$,
+    \[
+      \left|s_2 - \frac{s_1^2}{\sigma}\right| \le 2\sigma - S_2 - \frac{|s_1|^2}{\sigma},
+      \qquad |s_2| \le S_2,
+    \]
+    eliminating $S_2$ analytically and giving $|P(\zeta_0)/\zeta_0| \ge \Phi_{M_2}(\sigma;\, S_{3,\mathrm{cap}})$.
+    Outward-rounded 4D branch-and-bound certification (\texttt{verify\_wave11\_deep\_case2.py})
+    establishes $\Phi_{M_2}(3.00) \ge 0.1500$ (1-line quintics $M_5 \ge 0.7500$;
+    full Dual Smale $M_n \ge 1.050 > 1$ for all $n \ge 7, \theta \ge \frac{1}{4}$),
+    $\Phi_{M_2}(3.20) \ge 0.0900$, $\Phi_{M_2}(3.31) \ge 0.0405$, and
+    $\Phi_{M_2}(3.372;\, S_3 \le 3.06) \ge 0.0670$.
+  \item \textbf{(Exact Multi-Component Bootstrap: Unconditional $n = 6$ \& $|K_{\mathrm{in}}| \le 2$ Closure)}
+    If $M_n(P) \le c$ and $k := |K_{\mathrm{in}}| \in \{1,\dots,n-2\}$, then
+    $\theta \ge \frac{1 - (c/A)(n-1-k)/(n-1)}{k}$ and
+    $|K_{\mathrm{in}}| > (1+\sigma)(1 - c/A)$. Consequently:
+    (a)~\emph{every sextic ($n = 6$) satisfies $M_6(P) > 0.4020 > \frac{2}{5}$
+    unconditionally} ($A_6 \ge 0.94286 \implies \sigma \le 3.3709, S_3 \le 3.0511$);
+    (b)~every counterexample to $M_n > \frac{2}{5}$ has $n \ge 7$,
+    $A_n > 0.83541$ ($n = 7..9$) and $\theta < \frac{1}{4.31}, A_n > 0.74738$
+    ($n \ge 10$, \texttt{mpmath.iv} certified), forcing \emph{$|K_{\mathrm{in}}| \ge 3$
+    unconditionally for all $n \ge 2$} (closing 100\% of $|K_{\mathrm{in}}| \in \{1, 2\}$
+    Deep Case~2!), expanding Case~1b to $1.8685 H$, Near-Boundary Case~2 to
+    $M_n > 0.4783$, and the weight split to $S_{\mathrm{in}} > 0.4648 S_1$.
+  \item \textbf{(3-Line Centroid-Split \& Left-Half-Plane Deep Case-2 Closure)}
+    Rotating so $c_1 = \lambda S_1 > 0$ and setting
+    $\alpha_{\mathrm{in}} := \frac{1}{c_1}\sum_{k \in K_{\mathrm{in}}} \re(w_k)$
+    yields $M_n(P) > \frac{n}{n-2}(1 - \alpha_{\mathrm{in}}) c_1 r_n \ge
+    (1 - \alpha_{\mathrm{in}})\lambda F(\theta, \lambda)$. In particular,
+    \emph{100\% of left-half-plane Deep Case~2 ($\alpha_{\mathrm{in}} \le 0$,
+    $\lambda \ge 0.35$)} satisfies $M_n(P) > 0.43887 > \frac{2}{5}$
+    unconditionally for all $n \ge 2$. Moreover, the exponential-limit
+    cancellation equation $I_1(z) = \frac{z - 1 + e^{-z}}{z^2} = 0$ has no roots
+    in $\re(z) \ge 0$ (closest root $|z_*| \approx 7.7484$, setting a hard
+    single-point ceiling near $\sigma \approx 7.75$).
+  \item \textbf{(Vieta--Bieberbach--Gronwall \& Degree-2 Curvature Bounds)}
+    For all $n \ge 2$: (a)~$|c_1| r_n = \lambda(n-1)\frac{r_n}{H} = 2|b_2(f)| \le 4$;
+    (b)~the secondary-preimage sum $g_1(w) := \sum_{m=1}^{n-1} 1/z_m(w) = 1/w - 1/z_0(w)$
+    is holomorphic on $D(0, r_n)$ with Gronwall $L^2$ energy
+    $\frac{1}{2\pi}\int_0^{2\pi} |g_1(r_n e^{i\theta})|^2\,d\theta
+    \le \frac{|c_1|^2}{4} + \frac{1}{r_n^2} \le \frac{5}{r_n^2}$; and
+    (c)~every degree-$2$ secondary component $V_j \ni \zeta_k$ ($|P(\zeta_k)| = \beta r_n$)
+    satisfies $|\zeta_k|^2 |P''(\zeta_k)| \ge \frac{1}{8} r_n(1 - \beta^2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(1)~Differentiating $f_p(r) := \frac{r H_{p,1}'}{H_{p,1}} - (p+1)\log H_{p,1}$
+gives $f_p'(r) = \frac{r H_{p,1}'}{H_{p,1}^2}(2 Q_p' - e^{Q_p})$; since
+$(Q_p')^2 - Q_p''$ has strictly nonnegative coefficients (and positive degree
+$\ge p - 1$ for $p \ge 2$), $e^{Q_p}/Q_p'$ is strictly increasing, so $f_p$ is
+unimodal with $f_p(0) = 0$ and $f_p(1) = \frac{1}{2}e^{H_p} - (p+1)\ln 2 > 0$.
+For $p = 2$, $\partial_c \log|E_2(re^{i\theta})|^2 = \frac{2r^3(1 + 2rc - 4c^2)}{1 - 2rc + r^2}$
+uniquely maximizes at $c_*(r)$, the exact derivative
+$\frac{d}{dr}(F_r(1/2) - F_r(-1)) = \frac{3r^3(1-r)}{1+r^3} > 0$ excludes
+$c = -1$, and the Envelope Theorem gives $\frac{d}{dr}\log M_2 = 2r^2 c_*$;
+telescoping $\prod E_2 - 1$ with certified $\kappa' > 0$ yields $\psi(t, S_3)$.
+(2)~For $\nu := \frac{1}{\sigma}\sum r_k \delta_{u_k}$ on $S^1$,
+$|m_2(\nu) - m_1(\nu)^2| \le 1 - |m_1(\nu)|^2$ combined with
+$|\sigma m_2(\nu) - s_2| \le \sigma - S_2$ yields the coupling.
+(3)~$S_{\mathrm{out}} \le \frac{n-1-k}{\rho_0} = \frac{c}{A}\frac{n-1-k}{n-1}S_1$
+gives $k\theta S_1 \ge S_{\mathrm{in}} = S_1 - S_{\mathrm{out}}$; applying this
+at $n = 6$ forces $k = 4$, $\sigma \le 3.3709$, and $S_3 \le 3.0511$, closed by~(2),
+and at $n \ge 7$ forces $|K_{\mathrm{in}}| > 2.0033$.
+(4)~$S_{\mathrm{out}} \ge \sum_{k \in K_{\mathrm{out}}} \re(w_k) = (1 - \alpha_{\mathrm{in}})c_1$
+combined with $S_{\mathrm{out}} \le \frac{n-2}{n}\frac{M_n}{r_n}$ yields the
+bound; for $I_1(z) = 0$ ($z = x + iy$, $y \neq 0$), taking imaginary parts of
+$e^{-z} = 1 - z$ gives $|y| = e^{-x}|\sin y| < |y|$ when $x \ge 0$.
+(5)~Bieberbach $|b_2(f)| = \frac{1}{2}|c_1|r_n \le 2$ gives~(a); Gronwall's Area
+Theorem on $1/f(u) = 1/u - b_2 + \sum c_k u^k$ gives~(b); composing a Riemann
+map $\psi : \D \to V_j$ ($\psi(0) = \zeta_k$) with $P/r_n$ gives a degree-$2$
+Blaschke product $B(u) = \frac{u^2 + v_0}{1 + \bar v_0 u^2}$ and Koebe~$1/4$
+yields~(c).
 \end{proof}
 \label{sec:lock2}
 % ============================================================================
@@ -2703,6 +2893,181 @@ covering $\beta \in (-1, k - 1)$, while $\beta \ge 1$ gives
 $\widetilde\Lambda_n = O(\sqrt{n\log n})$ (Theorem~\ref{thm:r3-wave4}(1)).
 \end{proof}
 
+% ----------------------------------------------------------------------------
+\subsection{Degree-Independent Local 2D ACF Closure of All $\sigma \neq \delta_0$ in (R2-i) and $c_* = 0$ ACF-Q, plus All-$n$ Real, Cross-Cloud, $k$-Star, and V-Shape Closures}
+\label{subsec:w11-delta0-v2}
+% ----------------------------------------------------------------------------
+
+We next remove the $\liminf K_n / \log n > 0$ threshold from
+Theorem~\ref{thm:w9-r2} completely by replacing the degree-dependent $\sqrt{n}$
+global 2D ACF bound with a 6-line \emph{local} 2D ACF inequality valid for
+arbitrary holomorphic or entire functions, and we close all structured real,
+opposing-quadrupole cross-cloud, $k$-star, and V-shape equilibrium regimes inside
+Residual~(R3-final).
+
+\begin{theorem}[Degree-Independent Local 2D ACF Bound, Complete $\sigma \neq \delta_0$ Closure of (R2-i) \& $c_* = 0$ ACF-Q, Half-Plane Non-Flatness, and Real LHP Explosion]
+\label{thm:w11-local-acf}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{(6-Line Degree-Independent Universal Local 2D ACF Bound)}
+    Let $P$ be holomorphic on $D(0, 2 R_{\max})$ (in particular, any polynomial
+    or entire function) with $P(0) = 0$, $P'(0) = 1$, and principal univalence
+    radius $r_P \in (0, \infty)$. Then for every $z_0 \in \partial U_0(r_P)$ with
+    $|z_0| < R_{\max}$,
+    \begin{equation}\label{eq:w11-local-acf}
+      \left|\frac{z_0\,P'(z_0)}{r_P}\right|
+      \le C_{\mathrm{loc}}\,\sqrt{\max_{|z| \le \frac{3}{2}|z_0|}
+      \log^+\frac{|P(z)|}{r_P}},
+    \end{equation}
+    where $C_{\mathrm{loc}} := (4\cdot 256\cdot 144)^{1/4}\sqrt{\log(5 + 2\sqrt{6})}
+    \approx 29.670 < 30$.
+  \item \textbf{(100\% Closure of ALL $\sigma \neq \delta_0$ in (R2-i) \& ALL $c_* = 0$ in ACF-Q)}
+    Under Residual~(R2-i) ($K_n \to \infty$ at \emph{any} rate, including
+    $K_n = o(\log n)$, $K_n = o(n)$, $K_n L_n \gg n$, $\sigma_n \rightharpoonup
+    \sigma \neq \delta_0$, arbitrary non-Jensen flat potentials and aspect
+    ratio), there exists $R_0(\sigma) < \infty$ such that
+    $\overline{U_0(r_n)} \subset D(0, 2 R_0(\sigma))$ for all large $n$, giving
+    $M_n(P_n) \ge \frac{3n}{40 R_0(\sigma)\widetilde\Lambda_n} \gtrsim n/K_n \to +\infty$.
+    Identically, along any ACF-Q sequence $g_K(w) = e^{-w} B_K(w)$ with
+    $P_K'(z) = e^{-\beta_K z}\prod_{j=1}^K(1 - u_j z)$, $\sigma_K \rightharpoonup
+    \sigma \neq \delta_0$, and $c_* = \lim \beta_K/K = 0$, we have
+    $\overline{U_0(r_{P_K})} \subset D(0, 2 R_0(\sigma))$ and
+    $\liminf_{K\to\infty} K\,\mathcal{M}(g_K) \ge \frac{3}{40 R_0(\sigma)} > 0$
+    (and $\to +\infty$ whenever $m_1(\sigma) = 0$). Even when $c_* > 0$,
+    $\partial U_0(r_{P_K})$ cannot intersect the left semicircle
+    $\{|z| = r_K^{\mathrm{circ}},\; \re(z) \le 0\}$ for all large $K$.
+  \item \textbf{(4-Line Half-Plane Flatness Impossibility \& Real LHP-Root Explosion)}
+    No $\sigma \in \cP(\overline{\D}) \setminus \{\delta_0\}$ supported in any
+    closed half-plane $\{\re(e^{i\phi} u) \le 0\}$ satisfies $m_p(\sigma) = 0$
+    for all $p \ge 2$ (closing 100\% of closed-half-plane $\sigma \neq \delta_0$
+    clouds in ACF-Q at every angle $\phi$ and every $c_* \ge 0$). Furthermore,
+    for $R_K(w) = \prod_{j=1}^K(1 - w/z_j)$ and $B_K(w) = \sum_{m=0}^K R_K^{(m)}(w)$,
+    $1 - B_K(0) = \sum_{j=1}^K \frac{e^{z_j} g_K(z_j)}{z_j R_K'(z_j)}$ (distinct
+    $z_j$); and whenever $R_K \in \R[w]$ has a closest negative real root
+    $-b_1 < 0$ such that every LHP conjugate pair ($\re\zeta < 0$) satisfies
+    $|\zeta| \ge b_1$, letting $K_-$ denote the total LHP root multiplicity gives
+    $K\,\mathcal{M}(g_K) > \frac{K}{K_- + 1} \ge \frac{1}{2}$ for all $K \ge 1$,
+    and $\mathcal{M}(g_K) \ge \frac{\sqrt{K_-}}{b_1\sqrt{e}}
+    \exp\big((\frac{b_1}{K_-} - 1 - \log\frac{b_1}{K_-})K_-\big)$ whenever
+    $b_1 \ge K_- + \sqrt{K_-}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Assume $P'(z_0) \neq 0$ and set $R := \frac{1}{4}|z_0|$. On $D(z_0, 2R)$
+($\frac{1}{2}|z_0| \le |z| \le \frac{3}{2}|z_0|$), $0 \notin \overline{D(z_0, 2R)}$,
+so $u_1 := (-\log(|P|/r_P))_+\mathbf{1}_{U_0(r_P)}$ and
+$u_2 := (\log(|P|/r_P))_+$ are continuous, nonnegative, subharmonic, disjoint,
+vanishing at $z_0$ with $|\nabla u_j(z_0)| = |P'(z_0)|/r_P$. For
+$z \in U_0(r_P) \cap D(z_0, 2R)$, $f(\zeta) := r_P^{-1} P^{-1}(r_P \zeta) \in \mathcal{S}$
+and Koebe~$1/4$ ($|z_0| \ge r_P/4$) give $|f(P(z)/r_P)| = |z|/r_P \ge 1/8$;
+Koebe growth $|u|/(1-|u|)^2 \ge 1/8$ forces $|u| \ge 5 - 2\sqrt{6}$, hence
+$u_1 \le \log(5 + 2\sqrt{6})$. Applying Caccioppoli's inequality with radial
+cutoff $\chi(r) = \min(1, \max(0, 2 - r/R))$ yields
+$I_v(R) \le 12\pi\max_{D(z_0, 2R)} v^2$, and 2D ACF monotonicity
+$\frac{\pi^2}{4}(|P'(z_0)|/r_P)^4 = \Phi(0^+) \le \Phi(R) = I_1(R)I_2(R)/R^4$
+gives~\eqref{eq:w11-local-acf}.
+
+(2) Using the exact Cartan circle $|z| = r^{\mathrm{circ}} \in [\frac{5}{4}R_0,
+\frac{7}{4}R_0]$ from Theorem~\ref{thm:w9-r2}, $|z P'(z)| \ge R_0 e^{3K}$ on
+$|z| = r^{\mathrm{circ}}$ (or on its left semicircle when $c_* > 0$). On
+$|z| \le 3R_0$, $\max \log^+(|P(z)|/r_P) \le 2K\log(1 + 3R_0) + 3R_0\gamma$
+(with $\gamma = n/L_n = o(K)$ or $\beta_K = o(K)$), so~\eqref{eq:w11-local-acf}
+and $r_P \le 4$ force $|z_0 P'(z_0)| = O(\sqrt{K})$ at any crossing point
+$z_0 \in \partial U_0(r_P) \cap \{|z| = r^{\mathrm{circ}}\}$, contradicting
+$R_0 e^{3K}$ for all large $K$ with zero lower bound on $K/\log n$.
+
+(3) Rotating so $\re(u) \le 0$ on $\supp(\sigma)$, the Cauchy transform
+$C_\sigma(\zeta) := \int (1 - u\zeta)^{-1}\,d\sigma(u)$ is holomorphic on
+$\D \cup \{\re\zeta > 0\}$ and equals $1 + m_1(\sigma)\zeta$ on $\D$, hence for
+all $x > 0$; dominated convergence gives $\lim_{x\to+\infty} C_\sigma(x) =
+\sigma(\{0\}) \in [0, 1]$, forcing $m_1(\sigma) = 0$ and $\sigma = \delta_0$.
+For $R_K, B_K$, $B_K - B_K' = R_K$ gives $B_K'(z_j) = B_K(z_j)$, so Lagrange
+interpolation of $B_K'$ at $w = 0$ yields the identity. Finally, on
+$t = -b_1 s$ ($s \in [0, 1]$), all RHP factors satisfy $\ge 1$ and all LHP
+factors satisfy $\ge (1 - s)$, so $\frac{|P_K(-b_1)|}{b_1} \ge
+\int_0^1 e^{b_1 s}(1 - s)^{K_-}\,ds > \frac{1}{K_- + 1}$; when
+$b_1 \ge K_- + \sqrt{K_-}$, Taylor-bounding the concave exponent
+$f(s) = b_1 s + K_-\log(1 - s)$ on $[s_* - \sqrt{K_-}/b_1, s_*]$
+($s_* := 1 - K_-/b_1$) yields the exponential lower bound.
+\end{proof}
+
+\begin{theorem}[All-$n \ge 2$ Real-Axis, Cross-Cloud Opposing-Quadrupole, Universal $k$-Star, Complex $k$-Fold, and Complete V-Shape Equilibrium Closure]
+\label{thm:w11-real-kstar-vshape}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{(100\% of Real-Critical-Point \& Real+Imaginary Cross-Cloud Polynomials, All $n \ge 2$)}
+    Let $P \in \cP_n \cap \R[z]$ ($n \ge 2$) have $p_+$ positive real critical
+    points $0 < a_1 \le \dots \le a_{p_+}$, $p_-$ negative real critical points
+    $-b_1 \ge \dots \ge -b_{p_-}$, $c_+$ RHP conjugate pairs ($\cos\theta_s > 0$)
+    with $r_s \ge a_1$ (if $p_+ \ge 1$), and $c_-$ LHP/imaginary conjugate pairs
+    ($\cos\theta_s \le 0$) with $r_s \ge b_1$ (if $p_- \ge 1$; no lower bound is
+    needed for purely imaginary pairs $\pm i\gamma_s$). Then:
+    \begin{itemize}
+      \item If $c_+ = c_- = 0$ (all critical points real), $M_n(P) \ge 1$
+        unconditionally (equality iff $P = P_{\mathrm{ext}}$);
+      \item Whenever $p_+ \ge 1$ and $p_- \ge 1$,
+        $M_n(P) > \max\big(\frac{n}{p_+ + 2c_+ + 1},\, \frac{n}{p_- + 2c_- + 1}\big)
+        \ge \frac{2n}{n+1} \ge \frac{3}{2}$;
+      \item If $p_+ \ge 1, p_- = 0, c_- \ge 1$, $M_n(P) > \frac{n}{n - 2c_-} > 1$;
+      \item If $c_+ = 0$ and all complex pairs are purely imaginary (any
+        real+imaginary opposing-quadrupole cross-cloud, arbitrary $S_1$,
+        arbitrary $|m_2| < |c_2|$ or $S_2 = 0$), orienting $S_- \ge S_+$ gives
+        $M_n(P) \ge \frac{n}{e}\min\big(\frac{1}{2}, \frac{1}{a_1\sqrt{\Sigma_{2,\mathrm{real}}}}\big)$
+        (proving $M_n = \Omega(n)$ on $\omega_{[-1, 1]}$ and arbitrary opposing
+        drifts).
+    \end{itemize}
+  \item \textbf{(Universal $k$-Star Real-Ray, Complex $k$-Fold, \& $\frac{\rho}{4}n^2$ Quadrupole Laws)}
+    For every $k \ge 2$ and $P'(z) = \prod_{j=1}^m (1 - z^k/r_j^k)$ ($n = km+1$,
+    $0 < r_1 \le \dots \le r_m$),
+    \[
+      M_n(P) \ge \max\!\left(\frac{k}{k+1}\,\frac{n}{\big(r_1^k\sum_{j=1}^m r_j^{-k}\big)^{1/k}},\;\;
+      k\prod_{j=2}^m \frac{kj}{kj - k + 1}\right) \ge k \ge 2,
+    \]
+    with $\liminf M_n/n \ge c_k := (\frac{\pi}{2})^{-2/k}\int_0^{(\pi/2)^{2/k}}
+    \cos(s^{k/2})\,ds \in [\frac{2}{\pi}, 1)$ on $\omega_{E_k}$. For arbitrary
+    complex $k$-fold $P'(z) = \prod_{j=1}^m(1 - z^k/\zeta_j^k)$ ($L_n = \max|\zeta_j|$,
+    $A_k = \sum |\zeta_j|^{-k}$), $r_n \ge \frac{k}{k+1} A_k^{-1/k}$ and
+    $M_n(P) \ge \frac{k}{k+1} n/(L_n^k A_k)^{1/k}$ (closing 100\% of complex
+    $k$-star equilibrium perturbations for $k \ge 3$). On Chebyshev + imaginary
+    quadrupole $P_n'(z) = (-1)^q T_{2q}(z)(1 + \frac{\rho m^2}{2} z^2)$
+    ($m = 2q$, exact $S_2 = 0$ at $\rho = 1$), $M_n(P_n) = \frac{\rho}{4}n^2 + O(n)$.
+  \item \textbf{(100\% Closure of ALL V-Shape Equilibrium Clouds $\omega_{E_\theta}$, $\forall \theta \in [0, \pi]$)}
+    Every sequence supported on $E_\theta = [0, e^{i\theta}] \cup [0, e^{-i\theta}]$
+    with $\tilde\nu_n \rightharpoonup \omega_{E_\theta}$ satisfies
+    $\liminf M_n(P_n) \ge 2$ (and $M_n \to +\infty$ for every
+    $\theta \in (0, \pi) \setminus \{\frac{\pi}{2}\}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) On $t = a_1 u$ ($u \in [0, 1]$), $P'(t) > 0$, positive real factors satisfy
+$1 - \frac{a_1}{a_j}u \ge 1 - u$, negative real and LHP/imaginary conjugate
+factors satisfy $\ge 1$, and RHP pairs with $r_s \ge a_1$ satisfy
+$\ge (1 - u)^2$; integrating yields $P(a_1)/a_1 \ge \frac{1}{p_+ + 2c_+ + 1}$
+(strict unless $P = P_{\mathrm{ext}}$). Applying $z \mapsto -z$ gives the
+companion bound on $-b_1$, and $\min(p_+ + 2c_+, p_- + 2c_-) \le \frac{n-1}{2}$
+gives $M_n > \frac{2n}{n+1}$. On $[0, \min(\frac{1}{2}a_1, \Sigma_{2,\mathrm{real}}^{-1/2})]$,
+$\log(1 - x) \ge -x - x^2$ ($x \le \frac{1}{2}$) and $\log(1 + y) \ge y - \frac{1}{2}y^2$
+with $S_- \ge S_+$ yield $\log P'(t) \ge -\Sigma_{2,\mathrm{real}} t^2$ and
+$P(a_1) \ge e^{-1}\min(\frac{1}{2}a_1, \Sigma_{2,\mathrm{real}}^{-1/2})$.
+(2) On $[0, r_1]$, $P'(t) \ge \max(1 - t^k\sum r_j^{-k}, (1 - t^k/r_1^k)^m)$;
+integrating by parts gives $I(k, m) = \frac{km}{km+1}I(k, m-1)$ and the product
+bound. For complex $k$-fold symmetry, $|\arg P'(z)| < \frac{\pi}{2}$ on
+$D(0, A_k^{-1/k})$ via $\arcsin x \le \frac{\pi}{2}x$, so Noshiro--Warschawski
+gives $r_n \ge \frac{k}{k+1} A_k^{-1/k}$. On Chebyshev + imaginary quadrupole,
+$t^2 T_m(t) = \frac{1}{4}T_{m+2}(t) + \frac{1}{2}T_m(t) + \frac{1}{4}T_{m-2}(t)$
+integrates to $|n Q(z_j)| = \frac{\rho}{2} m n |z_j|\sqrt{1 - z_j^2} + O(n)$,
+peaking at $|z_j| \approx 1/\sqrt{2}$.
+(3) $\theta \in \{0, \frac{\pi}{2}, \pi\}$ are closed by~(1). For
+$\theta \in (0, \frac{\pi}{2})$ ($a = \theta/\pi$), the exterior conformal map
+$f(w) = (w - 1)^{2a}(w + 1)^{2(1-a)}/w$ gives origin density exponent
+$\alpha(\theta) = \frac{1}{2(1-a)} \in (\frac{1}{2}, 1)$ for $\omega_{E_\theta}$,
+forcing $\int |\zeta|^{-1}\,d\omega_{E_\theta} = +\infty$ inside a strict
+half-plane, so Theorem~\ref{thm:wave7-delta0}(1) yields $M_n \to +\infty$
+(and $z \mapsto -z$ covers $\theta \in (\frac{\pi}{2}, \pi)$).
+\end{proof}
+
 % ============================================================================
 \section{Effective Main Theorem~1: Quantitative USGC, Quantitative
 Conjecture~(P1), Cauchy--Crofton Path Length, and Decoupled $W_2$-Scaling Lock~2}
@@ -3409,9 +3774,9 @@ verification scripts included in the repository's \texttt{scripts/} directory
 
 \begin{table}[ht]
 \centering
-\caption{Summary of reproducible verification suites (\texttt{scripts/}).}
+\caption{Reproducible verification suites (\texttt{scripts/}): Part~I (Core Locks \& Origin-Corner Waves~1--5).}
 \label{tab:verification}
-\small
+\footnotesize
 \begin{tabularx}{\textwidth}{@{}l l X c@{}}
 \toprule
 Script & Target & Scope \& Precision & Result \\
@@ -3468,6 +3833,19 @@ Script & Target & Scope \& Precision & Result \\
   coercivity; Small-$S$ $1/K$ bound ($686$ tests); perturbed 2D ACF univalence
   ($141$ tests + 40-digit barrier); exact $J_1 + J_2 = \pi$ \& Parseval/Green
   2D ACF. & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Reproducible verification suites (\texttt{scripts/}): Part~II (Effective Thresholds, All-$n$ Case-2, \& Wave-11 Endgame).}
+\label{tab:verification2}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l X c@{}}
+\toprule
+Script & Target & Scope \& Precision & Result \\
+\midrule
 \texttt{verify\_effective\_lock1.py} & Sec.~\ref{sec:effective} &
   60-digit \texttt{mpmath}, 6 suites: $b_* > \frac{1}{2 R_1}$ \& Mass-Term 2D
   ACF across 14 adversarial sets + 2D quadrature ($< 0.2\%$); Quantitative P1 on
@@ -3508,6 +3886,18 @@ Script & Target & Scope \& Precision & Result \\
   $\theta \ge 1/3.60$), 3-way harmonic-mean envelope ($n r_n/H > 0.72005$,
   Near-Boundary Case~2 $> 0.4608$), Master Measure Identity ($10^{-15}$), and
   Wedge-Lune $C_{5121} \ge 4.7181$ refuting $C_n = O(\log n)$. & \textbf{PASS} \\
+\texttt{verify\_wave11\_delta0\_v2.py} & Thms.~\ref{thm:w11-zero-mean}, \ref{thm:w11-local-acf}--\ref{thm:w11-real-kstar-vshape} &
+  50--80-digit \texttt{mpmath}, 8 suites: All-$n$ real/cross-cloud/$k$-star/V-shape
+  closures, degree-independent Local 2D ACF ($C_{\mathrm{loc}} \approx 29.67$,
+  $K_n = 8$ at $n = 10^{12}$), $c_* = 0$ ACF-Q, Lagrange identity ($3.1\times 10^{-54}$),
+  twin sharp $a_2 = 0$ bounds, $U_n \ge 2$ ($n = 15$ / $n = 6$ Lock~3), and all-$P$
+  $a_2 = 0$ closure ($n = 3..7$). & \textbf{PASS} \\
+\texttt{verify\_wave11\_deep\_case2.py} & Thm.~\ref{thm:w11-deep-case2} &
+  \texttt{mpmath.iv} + outward-rounded 4D B\&B ($18\,\mathrm{s}$): $E_p$
+  super-homogeneity, golden-ratio $M_2(1) = 1.61982$, $\kappa' > 0$,
+  $\Phi_{M_2}(3.00..3.372)$, unconditional $n = 6$ ($M_6 > 0.402$),
+  $|K_{\mathrm{in}}| \le 2$ \& LHP ($\alpha_{\mathrm{in}} \le 0, \lambda \ge 0.35$)
+  closures, and Gronwall/curvature audits (250 polys). & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -3516,42 +3906,48 @@ Script & Target & Scope \& Precision & Result \\
 
 Sections~\ref{sec:lock3}--\ref{sec:effective} establish the \emph{fully
 effective} Main Theorem~\ref{thm:main1} ($N_0'''(\delta, \eta) = O(R_0^{5}\log R_0)$,
-$N_0'''(0.5, 0.5) = 7.85\times 10^{10}$) and reduce the complete unconditional
+$N_0'''(0.5, 0.5) = 7.85\times 10^{10}$) and compress the complete unconditional
 asymptotic Dual Smale Mean Value Conjecture ($n \ge N_0$) to two ultra-narrow
-$360^\circ$ micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
+non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 \begin{enumerate}
-  \item \textbf{(R2-final) Ultra-slow $K_n = o(\log n)$ / non-half-plane flat ACF-Q}:
-    Theorem~\ref{thm:wave7-delta0} closes the full open half-plane
-    $|\arg w_k| \le \frac{\pi}{2} - \eta_0$ (arbitrary aspect ratio) and
-    $\ell^1$-renormalized $\sigma = \delta_0$ regimes, and
-    Theorem~\ref{thm:w9-r2} unconditionally closes \emph{all} $\sigma \neq \delta_0$
-    regimes in (R2-i) whenever $\liminf K_n / \log n > 0$ (arbitrary flat
-    potentials, arbitrary aspect ratio $W_{\max}/W_{\min} \to \infty$), leaving
-    only the ultra-thin sliver ($K_n = o(\log n)$ with $L_n \gtrsim n/\log n$
-    and $\sigma \neq \delta_0$) plus $360^\circ$ unbounded-aspect-ratio flat
-    potentials with $\sigma = \delta_0$ (and opposing-drift $\sigma = \delta_0$).
-  \item \textbf{(R3-final) Low-capacity outer-heavy equilibrium-like clouds}:
-    Theorems~\ref{thm:wave7-delta0} and~\ref{thm:w9-r3} close the full open
-    half-plane $|\arg\tilde\zeta_k| \le \frac{\pi}{2} - \eta_0$, all-$360^\circ$
-    UI opposing-drift clouds, order-2 Gaussian and non-flat genus-1 regimes,
-    every non-single-ray cloud with $\mathcal{B}(\tilde\nu) \ge 0$, every
-    $I(\tilde\nu) > \log(1/\operatorname{cap}(E))$, every full-capacity support,
-    and 100\% of symmetric $k$-star power-law clouds ($k \ge 2$, all $\beta > -1$),
-    leaving only low-capacity outer-heavy ($\mathcal{B} < 0$,
-    $I \le \log(1/\operatorname{cap}(E))$) equilibrium-like clouds plus non-UI
-    opposing-drift / opposing-quadrupole micro-slivers.
+  \item \textbf{(R2-final) Non-real $360^\circ$ flat ACF-Q with $c_* \in (0, \frac{1}{2}]$ \& $\sigma = \delta_0$ opposing drift}:
+    Theorems~\ref{thm:wave7-delta0}, \ref{thm:w9-r2}, and~\ref{thm:w11-local-acf}
+    now close \emph{100\%} of Residual~(R2-i) with $\sigma \neq \delta_0$
+    (completely removing the $\liminf K_n/\log n > 0$ requirement!),
+    \emph{100\%} of Conjecture~(ACF-Q) with $c_* = 0$ ($\sigma \neq \delta_0$),
+    \emph{100\%} of all closed-half-plane $\sigma \neq \delta_0$ clouds at
+    every angle $\phi$ and every $c_* \ge 0$, and \emph{100\%} of real-coefficient
+    LHP-inner-root $g_K$. Only genuinely non-real $360^\circ$ unbounded-aspect-ratio
+    flat potentials with $c_* \in (0, \frac{1}{2}]$ (whose $U_0(r_{P_K})$ is
+    trapped in the LHP by Theorem~\ref{thm:w11-local-acf}(2), forcing escape
+    exclusively through $\re(z) > 0$) plus non-half-plane $\sigma = \delta_0$
+    opposing drift survive.
+  \item \textbf{(R3-final) Genuinely non-real, non-symmetric low-capacity equilibrium-like clouds}:
+    Theorems~\ref{thm:wave7-delta0}, \ref{thm:w9-r3}, and~\ref{thm:w11-real-kstar-vshape}
+    now close \emph{100\%} of all real-axis clouds ($n \ge 2$), all real+imaginary
+    opposing-quadrupole cross-clouds ($n \ge 2$), all $k$-star real-ray clouds
+    ($k \ge 2$, including $\omega_{E_k}$), all complex $k$-fold symmetric clouds
+    ($k \ge 3$), all V-shape equilibrium clouds $\omega_{E_\theta}$
+    ($\forall\theta \in [0, \pi]$), the full open half-plane, all UI opposing-drift
+    clouds, and every cloud with $\mathcal{B}(\tilde\nu) \ge 0$ or
+    $I(\tilde\nu) > \log(1/\capc(E))$. Only genuinely non-real, non-symmetric
+    low-capacity outer-heavy equilibrium-like clouds plus non-UI $360^\circ$
+    opposing-drift / non-real genus-1 micro-slivers survive.
 \end{enumerate}
 
 \paragraph{Pure-kernel Lean~4.36.0 formalization.}
 The companion directory \texttt{lean/} formalizes and machine-verifies
-$275$ core theorems across sixteen Lean~4.36.0 / Mathlib4 modules
+$409$ core theorems across twenty-one Lean~4.36.0 / Mathlib4 modules
 (\texttt{Basic}, \texttt{WeierstrassAndStability}, \texttt{OriginCornerAlgebra},
 \texttt{CapacityTruncation}, \texttt{ACFAlgebra}, \texttt{GoldenAndBernoulli},
 \texttt{CesaroFejerHalfDisk}, \texttt{CenteredLocalBallCore},
 \texttt{EffectiveLockCore}, \texttt{PerturbedACFCore},
 \texttt{GraceHeawoodUnivalence}, \texttt{EffectiveThresholdAssembly},
 \texttt{N0CrusherCore}, \texttt{RGCascadeAndU0Core},
-\texttt{SuperCrusherCore}, and \texttt{FinalClosuresCore}),
+\texttt{SuperCrusherCore}, \texttt{FinalClosuresCore},
+\texttt{ValleyBridgeCore}, \texttt{Case2AndMasterMeasureCore},
+\texttt{RealAndKStarCore}, \texttt{LocalACFAndZeroMeanCore}, and
+\texttt{DeepCase2Core}),
 verified 100\% green on GitHub Actions CI with zero \texttt{sorry}, zero
 \texttt{admit}, zero \texttt{native\_decide}, and an automated
 \texttt{\#print axioms} gate (\texttt{CheckAxioms.lean}) enforcing strictly
