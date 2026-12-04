@@ -35,7 +35,7 @@ jobs:
           ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log
 
   python-verification-core:
-    name: Python Verification Suites (24 Core Scripts)
+    name: Python Verification Suites (24 Core + Effective Lock 1 IV)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +54,8 @@ jobs:
             echo "=== Running $s ==="
             python3 "$s"
           done
+      - name: Run outward-rounded Effective Lock 1 interval certification
+        run: python3 scripts/certify_effective_lock1_iv.py
 
   python-verification-n10:
     name: Python Interval Certification (Wave-14 n=10 & Fejer)

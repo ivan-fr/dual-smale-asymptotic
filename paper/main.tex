@@ -4180,7 +4180,8 @@ Theorem~\ref{thm:w9-supercrusher}(1).
     $r\frac{d}{dr}\log\Phi_\varepsilon(r) \ge \frac{(1 - u)^2}{u} + x(1 + u)$
     across 15 explicit $\tau$-tiers on $(0, 2]$ and $10 \times 18$
     $(\sigma_1, c_{0,1})$ bands boosts the universal zero-log USGC constant by
-    $+49\%$ ($R_1^2 m_{f,14} \to 0.0630$, $R_1^2 m_{f,0} \to 0.3657$) while
+    $+49\%$ ($R_1^2 m_{f,14} \ge 0.05973$ at $R_1 = 80.5$, rising monotonically
+    to $0.0630$ as $R_1 \to \infty$; $R_1^2 m_{f,0} \ge 0.36534 \to 0.3657$) while
     slashing intermediate-tier algebraic terms by $300\times$--$1000\times$.
   \item \textbf{(2-Tier AM--GM Linear Containment \& Disjoint-Max Case~B)}
     For all $C > \sqrt{2}$, the AM--GM quadratic bound
@@ -4235,7 +4236,9 @@ Theorem~\ref{thm:w9-supercrusher}(1).
 \begin{table}[ht]
 \centering
 \caption{Valley-Bridge $O(R_0^{5}\log R_0)$ unconditional thresholds
-$N_0'''(\delta, \eta)$ from Theorem~\ref{thm:w10-valley-bridge} (verified by
+$N_0'''(\delta, \eta)$ from Theorem~\ref{thm:w10-valley-bridge} (certified in
+50-digit outward-rounded \texttt{mpmath.iv} by
+\texttt{scripts/certify\_effective\_lock1\_iv.py} and cross-checked by
 \texttt{scripts/verify\_wave10\_n0.py}).}
 \label{tab:effective-N0-w10}
 \small
@@ -4262,8 +4265,10 @@ $(0.10, 0.25)$ & $2562.56$ & $4.93\times 10^{11}$ & $6.04\times 10^{15}$ &
 \begin{table}[ht]
 \centering
 \caption{Line-by-line constant traceability for $N_0'''(0.50, 0.50) \le 7.85\times 10^{10}$
-(certified as a single unified theorem \texttt{effective\_N0\_half\_half\_le\_7\_85e10}
-in \texttt{lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean}).}
+(certified in 50-digit outward-rounded \texttt{mpmath.iv} by
+\texttt{scripts/certify\_effective\_lock1\_iv.py}, with arithmetic assembly
+certified as \texttt{effective\_N0\_half\_half\_le\_7\_85e10} in
+\texttt{lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean}).}
 \label{tab:constant-traceability}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l l l X@{}}
@@ -4462,6 +4467,13 @@ Script & Target & Scope \& Precision & Result \\
   ($+49\%$), 2-tier AM--GM linear $R_1$, Disjoint-Max Case~B, 4-band $(m_2, m_3)$
   Valley Bridge ($O(R_0^4\log R_0)$ exp lock), $V_{\mathrm{cut}} = 0.55$ Lock~2,
   and $N_0'''(0.5, 0.5) = 7.85\times 10^{10}$ ($O(R_0^5\log R_0)$). & \textbf{PASS} \\
+\texttt{certify\_effective\_lock1\_iv.py} & Thm.~\ref{thm:w10-valley-bridge} &
+  50-digit outward-rounded \texttt{mpmath.iv} ($24\,\mathrm{s}$, 4 suites, zero
+  \texttt{numpy}, zero floating-point grids): 15-tier USGC fixed points, all 6
+  Case-B $K$-constants, continuous $R \in [1.24, \infty)$ ($u = 1/R$ boxes),
+  continuous 2D Valley Bridge Cases~2 \& 4, $C_4(\infty) > 0.0024$, and final
+  thresholds at $7.85\times 10^{10}$ ($4.39\%$ margin), $8.0\times 10^{10}$
+  ($>79\%$ margin), and all Table~\ref{tab:effective-N0-w10} pairs. & \textbf{PASS} \\
 \texttt{verify\_wave10\_case2.py} & Thms.~\ref{thm:w10-case2}--\ref{thm:w10-master-measure} &
   \texttt{mpmath.iv} + 40-digit \texttt{mpmath}: $\theta$-exclusion ($n \le 5$,
   $\theta \ge 1/3.60$), 3-way harmonic-mean envelope ($n r_n/H > 0.72005$,
@@ -4576,8 +4588,10 @@ non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 \paragraph{Pure-kernel Lean~4.36.0 formalization (scope and boundary).}
 Main Theorems~1--4 are proved on paper in Sections~\ref{sec:contour}--\ref{sec:assembly}
 (extracted in standalone $16$-page journal form in \texttt{paper/short\_core.pdf},
-with the effective Lock~1 proof isolated in standalone $13$-page form in
-\texttt{paper/effective\_lock1.pdf}).
+with the effective Lock~1 proof isolated in standalone $19$-page form in
+\texttt{paper/effective\_lock1.pdf} and all its intermediate constants and
+continuous inequalities certified in 50-digit outward-rounded
+\texttt{mpmath.iv} arithmetic by \texttt{scripts/certify\_effective\_lock1\_iv.py}).
 To machine-check the algebraic, real-analytic, univalence, stability, Step~1
 Laplace, and threshold-assembly backbone, the companion directory \texttt{lean/}
 formalizes $586$ auxiliary lemmas and polynomial-level theorems across
@@ -4617,7 +4631,10 @@ potential-theoretic input \texttt{Lock1PotentialAndTailInput} (the quantitative
 P1 modulus margin and outer contour tail, proved in \texttt{paper/effective\_lock1.pdf});
 and (iv)~\texttt{MainTheoremAndLock3.lean} certifies the unified threshold bound
 \texttt{effective\_N0\_half\_half\_le\_7\_85e10}
-($N_0'''(\frac{1}{2}, \frac{1}{2}) < 7.85\times 10^{10}$).
+($N_0'''(\frac{1}{2}, \frac{1}{2}) < 7.85\times 10^{10}$, with $4.39\%$
+outward-rounded tail margin in \texttt{scripts/certify\_effective\_lock1\_iv.py}
+--- $1.7\%$ under the truncated Lean constants --- and $>79\%$ outward-rounded tail
+margin at the rounded threshold $8.0\times 10^{10}$).
 The full Lean build and \texttt{\#print axioms} gate (\texttt{CheckAxioms.lean})
 pass on GitHub Actions CI with zero \texttt{sorry}, zero \texttt{admit}, zero
 \texttt{native\_decide}, and strictly standard axioms

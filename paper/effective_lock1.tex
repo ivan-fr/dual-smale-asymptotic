@@ -81,9 +81,12 @@ and (iv)~a second-order Laplace estimate via the cubic Weierstrass canonical
 factor paired with a Sard and Cauchy--Crofton outer contour length bound
 $L(\gamma) < 6.5 R n$. Combined with explicit Lock~2
 ($n \ge 140 R_0^4 + 60001$) and Lock~3 ($R_0 = 1.001\cdot 4^{1/\eta}/\delta$),
-this yields the concrete threshold $N_0(0.50, 0.50) < 7.85\times 10^{10}$,
-with every rational and real-analytic inequality cross-referenced to its
-Lean~4 module and high-precision Python audit.
+this yields the concrete threshold $N_0(0.50, 0.50) < 7.85\times 10^{10}$
+(with a $> 79\%$ outward-rounded tail margin at the slightly rounded bound
+$N_0(0.50, 0.50) < 8.0\times 10^{10}$). Every numerical constant and continuous
+inequality of Sections~\ref{sec:usgc}--\ref{sec:step1} is certified in 50-digit
+outward-rounded interval arithmetic (\texttt{scripts/certify\_effective\_lock1\_iv.py}),
+cross-referenced to its Lean~4 module and high-precision Python audit.
 \end{abstract}
 
 \maketitle
@@ -173,37 +176,66 @@ N_{\mathrm{Lock\,1}}^{\mathrm{alg}},\, N_{\mathrm{Lock\,1}}^{\mathrm{exp}})
 $N_0(0.50, 0.50) < 7.85\times 10^{10}$.
 \end{corollary}
 
+\begin{remark}[Outward-Rounded Interval Certification and Tail Margin]
+\label{rem:iv-cert}
+To eliminate floating-point grid-sampling dependence entirely, every numerical
+constant and continuous inequality in Sections~\ref{sec:usgc}--\ref{sec:step1}
+--- namely the 15-tier USGC bounds $m_{f,k}$ and $m_{f,\mathrm{sc}}$, the
+Case~B $K$-constants, the continuous $R \ge 1.24$ verification of 2-tier
+containment and Case~B via the compact parameter $u = 1/R \in [0, 1/1.24]$,
+the continuous 2D Case~2 angular-sector bounds and Case~4 branch overlaps,
+$C_4(R_0)$, $c_*(R_0)$, $\widetilde\Delta_*(R_0)$, and the final threshold
+inequalities~\eqref{eq:lock1-alg}--\eqref{eq:lock1-exp} --- is certified in
+50-digit outward-rounded interval arithmetic (\texttt{mpmath.iv}) by
+\texttt{scripts/certify\_effective\_lock1\_iv.py}, which runs automatically in
+GitHub Actions CI alongside \texttt{scripts/verify\_wave10\_n0.py} and the
+Lean~4 build. At $(\delta, \eta) = (0.50, 0.50)$ using the certified truncated
+lower bounds $c_*(32.032) \ge 1.057\times 10^{-9}$ and
+$\widetilde\Delta_*(32.032) \ge 3.268\times 10^{-10}$, the outer contour
+tail~\eqref{eq:lock1-exp} at $n = 7.85\times 10^{10}$ satisfies
+$6.5 R_0 n^2 e^{-0.999 c_*(n-1)} < 1.286\times 10^{-12} < 1.307\times 10^{-12}
+\le 0.004\,\widetilde\Delta_*(R_0)$ (a certified $1.7\%$ margin, or $4.4\%$
+using the unrounded interval endpoints). Rounding the threshold modestly up to
+$N_0(0.50, 0.50) < 8.0\times 10^{10}$ reduces the outward-rounded tail to
+$< 2.74\times 10^{-13} < 1.307\times 10^{-12}$, providing a $> 79\%$ tail
+margin (more than a factor of $4.7$ of headroom).
+\end{remark}
+
 Table~\ref{tab:traceability} traces every constant at $(0.50, 0.50)$ across
-this note and Lean~4 Modules~17, 26, 28, and~29; Table~\ref{tab:multi-delta-eta}
-records evaluations across five benchmark $(\delta, \eta)$ pairs.
+this note, the 50-digit outward-rounded interval certifier
+\texttt{scripts/certify\_effective\_lock1\_iv.py}, and Lean~4 Modules~17, 26,
+28, and~29; Table~\ref{tab:multi-delta-eta} records evaluations across five
+benchmark $(\delta, \eta)$ pairs.
 
 \begin{table}[ht]
 \centering
 \caption{Line-by-line constant traceability for $(\delta, \eta) = (0.50, 0.50)$
-($N_0(0.50, 0.50) < 7.85\times 10^{10}$), cross-referencing
-Sections~\ref{sec:usgc}--\ref{sec:step1} and Lean~4 Modules~17
+($N_0(0.50, 0.50) < 7.85\times 10^{10}$; $> 79\%$ tail margin at $8.0\times 10^{10}$),
+cross-referencing Sections~\ref{sec:usgc}--\ref{sec:step1}, 50-digit
+outward-rounded \texttt{mpmath.iv} certification
+(\texttt{scripts/certify\_effective\_lock1\_iv.py}), and Lean~4 Modules~17
 (\texttt{ValleyBridgeCore.lean}), 26 (\texttt{MainTheoremAndLock3.lean}), 28
 (\texttt{UnconditionalLock2.lean}), and 29 (\texttt{EffectiveLock1Reduction.lean}).}
 \label{tab:traceability}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l l l X@{}}
 \toprule
-Quantity & Explicit Formula & Value at $(0.50, 0.50)$ & Provenance \& Lean~4 Reference \\
+Quantity & Explicit Formula & Value at $(0.50, 0.50)$ & Provenance \& Certification \\
 \midrule
 $R_0$ & $1.001\cdot 4^{1/\eta}/\delta$ & $32.032$ & Lock~3 radius; Modules~15, 26 \\
 $N_{\mathrm{Lock\,3}}$ & $\lceil 75000 R_0^2\rceil + 1000$ & $7.70\times 10^7$ & Lock~3 closure ($|m_1^{(n)}| \le 1/R_0$); Module~26 \\
 $V_{\mathrm{cut}}, R_{\min}$ & $0.55,\; \sqrt{1.55}$ & $0.55,\; 1.245$ & Variance split; \eqref{eq:rmin}, Module~17 \\
 $N_{\mathrm{Lock\,2}}$ & $\lceil 140 R_0^4\rceil + 60000$ & $1.47\times 10^8$ & Unconditional Lock~2 ($V \le 0.55$); Module~28 \\
-$R_{1,\mathrm{t1}}, R_{1,\mathrm{t2}}$ & $\max(2.5 R_0, 80.5),\; 4.5 R_0 + 24$ & $80.5,\; 168.144$ & 2-tier linear containment; Lemma~\ref{lem:2tier-containment}, Mod.~17 \\
-$\gamma_0(R_0)$ & $(26 R_0^2 + 115 R_0 + 620)^{-1}$ & $3.228\times 10^{-5}$ & Disjoint-Max Case~B; Lemma~\ref{lem:caseB}, Mod.~17 \\
-$m_{f,\mathrm{sc}}$ & $15$-tier Cantelli--Parseval USGC & $\ge 0.05944$ & Theorem~\ref{thm:15tier-usgc}; \texttt{verify\_wave10\_n0.py} \\
-$C_4(R_0)$ & $4$-band $(m_2, m_3)$ Valley Bridge & $\ge 0.013566$ & Theorem~\ref{thm:valley-bridge}; Module~17 \\
-$c_*(R_0)$ & $\dfrac{(C_4/R_0^4)\,m_{f,\mathrm{sc}}}{\log 2 + 0.37/R_{1,\mathrm{t1}}^2 + 1/R_0}$ & $\ge 1.057\times 10^{-9}$ & Equation~\eqref{eq:cstar-def}; Modules~17, 26 \\
-$\Delta_{\mathrm{lo}}$ & $\widetilde\Delta_*(R_0)$ (Eq.~\eqref{eq:delta-tilde-def}) & $\ge 3.268\times 10^{-10}$ & Theorem~\ref{thm:qp1-margin}; Modules~17, 26 \\
-$N_{\mathrm{Lock\,1}}^{\mathrm{alg}}$ & $\lceil (0.98\,\Delta_{\mathrm{lo}})^{-1}\rceil + 2$ & $3.12\times 10^9$ & Step~1 algebraic bound; Modules~17, 26, 29 \\
-$N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$ & Eq.~\eqref{eq:lock1-exp} fixed point & $< 7.85\times 10^{10}$ & Exact $7.846\times 10^{10}$; Modules~26, 29 \\
+$R_{1,\mathrm{t1}}, R_{1,\mathrm{t2}}$ & $\max(2.5 R_0, 80.5),\; 4.5 R_0 + 24$ & $80.5,\; 168.144$ & 2-tier containment; Lemma~\ref{lem:2tier-containment}, Mod.~17, IV \\
+$\gamma_0(R_0)$ & $(26 R_0^2 + 115 R_0 + 620)^{-1}$ & $3.228\times 10^{-5}$ & Disjoint-Max Case~B; Lemma~\ref{lem:caseB}, Mod.~17, IV \\
+$m_{f,\mathrm{sc}}$ & $15$-tier Cantelli--Parseval USGC & $\ge 0.05944$ & Theorem~\ref{thm:15tier-usgc}; 50-digit \texttt{mpmath.iv} \\
+$C_4(R_0)$ & $4$-band $(m_2, m_3)$ Valley Bridge & $\ge 0.013566$ & Theorem~\ref{thm:valley-bridge}; Module~17, IV \\
+$c_*(R_0)$ & $\dfrac{(C_4/R_0^4)\,m_{f,\mathrm{sc}}}{\log 2 + 0.37/R_{1,\mathrm{t1}}^2 + 1/R_0}$ & $\ge 1.057\times 10^{-9}$ & Equation~\eqref{eq:cstar-def}; Modules~17, 26, IV \\
+$\Delta_{\mathrm{lo}}$ & $\widetilde\Delta_*(R_0)$ (Eq.~\eqref{eq:delta-tilde-def}) & $\ge 3.268\times 10^{-10}$ & Theorem~\ref{thm:qp1-margin}; Modules~17, 26, IV \\
+$N_{\mathrm{Lock\,1}}^{\mathrm{alg}}$ & $\lceil (0.98\,\Delta_{\mathrm{lo}})^{-1}\rceil + 2$ & $3.12\times 10^9$ & Step~1 algebraic bound; Modules~17, 26, 29, IV \\
+$N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$ & Eq.~\eqref{eq:lock1-exp} fixed point & $< 7.85\times 10^{10}$ & Exact $7.846\times 10^{10}$; Modules~26, 29, IV \\
 \midrule
-$N_0(0.50, 0.50)$ & $\max(N_{\mathrm{L3}}, N_{\mathrm{L2}}, N_{\mathrm{L1}}^{\mathrm{alg}}, N_{\mathrm{L1}}^{\mathrm{exp}})$ & $\mathbf{< 7.85\times 10^{10}}$ & \texttt{effective\_N0\_half\_half\_le\_7\_85e10} \\
+$N_0(0.50, 0.50)$ & $\max(N_{\mathrm{L3}}, N_{\mathrm{L2}}, N_{\mathrm{L1}}^{\mathrm{alg}}, N_{\mathrm{L1}}^{\mathrm{exp}})$ & $\mathbf{< 7.85\times 10^{10}}$ & \texttt{effective\_N0\_half\_half\_le\_7\_85e10}, IV \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -211,7 +243,9 @@ $N_0(0.50, 0.50)$ & $\max(N_{\mathrm{L3}}, N_{\mathrm{L2}}, N_{\mathrm{L1}}^{\ma
 \begin{table}[ht]
 \centering
 \caption{Evaluated effective thresholds across benchmark $(\delta, \eta)$ pairs
-(certified at 50 decimal digits by \texttt{scripts/verify\_wave10\_n0.py}).}
+(certified in 50-digit outward-rounded \texttt{mpmath.iv} by
+\texttt{scripts/certify\_effective\_lock1\_iv.py} and cross-checked by
+\texttt{scripts/verify\_wave10\_n0.py}).}
 \label{tab:multi-delta-eta}
 \small
 \begin{tabular}{@{}c r r r r r r c@{}}
@@ -442,8 +476,11 @@ $\tau = (b R_1)^{-1} \in (\tau_{\mathrm{lo},k}, \tau_{\mathrm{hi},k}]$,
   \ge m_{f,k}(R_1) := C_{\mathrm{SP}}\!\left(1 - \frac{y_{\mathrm{ub},k}(R_1)}{2}\right)\frac{J_k(R_1)}{4}.
 \end{equation}
 For each $k$, $J_{\mathrm{sc},k}(R_1)$ is non-decreasing and $m_{f,k}(R_1)$ is
-strictly decreasing in $R_1 \ge 2.35$, with $R_1^2 m_{f,0}(R_1) \ge 0.3657$ and
-$R_1^2 m_{f,14}(R_1) \ge 0.0630$ for all $R_1 \ge 80.5$.
+strictly decreasing in $R_1 \ge 2.35$, with $R_1^2 m_{f,0}(R_1) \ge 0.36534$
+and $R_1^2 m_{f,14}(R_1) \ge 0.05973$ for all $R_1 \ge 80.5$ (increasing
+monotonically to $\ge 0.3657$ and $\ge 0.0630$ at $R_1 = 10^6$, certified in
+50-digit outward-rounded \texttt{mpmath.iv} by
+\texttt{scripts/certify\_effective\_lock1\_iv.py}).
 \end{theorem}
 
 \begin{proof}
@@ -636,40 +673,329 @@ $S_x \cap \{|y| \le y_0, |w| > r\}$ yields
 contradicting $V > 0.55$ (verified for all $R \ge 0$ in \texttt{ValleyBridgeCore.lean}).
 
 \emph{Subcase~B2.} Pick $w_* = x_* + i M \in \supp(\hat\mu) \cap \{|w| > r\} \cap S_x$
-maximizing $M := |y_*| > y_0 = 0.25$ (assume $y_* = M > 0$ by conjugation).
-Connect $z_0$ to $z_* = 1/w_*$ via Segment~1 (real from $z_0$ to $1/(1+M^2)$),
-Segment~2 ($z(\lambda) = \frac{1 - i\lambda M}{1+M^2}$, $\lambda \in [0, 1]$,
-$\tau_w = 1$, $B_2 = 0.55$), and Segment~3L/3R ($w(\tau) = \tau + i M$ from
-$1$ to $x_*$, with $\tau_w = 0.79, B_{3L} = 0.32$ if $x_* \le 1$ or
-$\tau_w = 1, B_{3R} = 0.67$ if $x_* > 1$). Partition
-$\supp(\hat\mu) = A_{\mathrm{ok}} \sqcup A_+ \sqcup A_{\mathrm{bad},\circ}$,
-where $A_+ := \{y > M\} \subset \{x \notin [1-\eta_-, 1+\eta_+]\}$,
-$A_{\mathrm{bad},\circ} := \partial D(0, r) \cap \{|w - 1| > 0.7 y_0\}$
-(mass $\le \Gamma_0/(0.49 y_0^2)$, active only when $M^2 < 0.39$), and
-$A_{\mathrm{ok}}$ (mass $p_{\mathrm{ok}} > 0.90$) has $y \le M$ and
-$|x - \tau| \le B_{\mathrm{abs}}$.
+maximizing $M := |y_*| > y_0 = 0.25$ (assume $y_* = M > 0$ by conjugation
+symmetry; note $M < R$). We connect $z_0 = 1/R$ to $z_* = 1/w_*$ inside
+$\{U_{\hat\mu} < -c\}$ along three consecutive segments, contradicting
+$w_* \notin \cW_{-c}(\hat\mu)$:
+\begin{itemize}
+  \item \emph{Segment~1:} real interval $z \in [z_0, (1 + M^2)^{-1}]$ (from
+    $z_0$ to $(1 + M^2)^{-1}$, reversing direction if $z_0 > (1 + M^2)^{-1}$).
+  \item \emph{Segment~2:} vertical segment $z(\lambda) = \frac{1 - i\lambda M}{1 + M^2}$,
+    $\lambda \in [0, 1]$, joining $(1 + M^2)^{-1}$ to $(1 + i M)^{-1}$.
+  \item \emph{Segment~3L or~3R:} reciprocal of the horizontal segment
+    $w(\tau) = \tau + i M$ from $\tau = 1$ to $\tau = x_*$ (Segment~3L if
+    $x_* \le 1$, so $\tau \in [x_*, 1] \subset [1 - \eta_-, 1]$; Segment~3R if
+    $x_* > 1$, so $\tau \in [1, x_*] \subset [1, 1 + \eta_+]$).
+\end{itemize}
 
-On $A_{\mathrm{ok}}$, setting $t_0 := \max(M, 2 B_{\mathrm{abs}})$, the
-tangent-line bound
-$\frac{1}{2}\log(B^2 + t^2) \le \frac{1}{2}\log(B^2 + t_0^2) + \frac{t_0}{B^2 + t_0^2}(t - t_0)$
-gives negative main term $-p_{\mathrm{ok}}\frac{\tau_w^2 - B_{\mathrm{abs}}^2}{2(\tau_w^2 + t_0^2)}$
-plus linear errors in $\Gamma_\pm$. On $A_+$ ($0 < M < y$, $x^2 + y^2 \le R^2$),
-the 1-line distance bound $(\tau_w - x)^2 + (y - M)^2 \le R^2 - M^2 + \tau_w^2 + 2\tau_w R$,
-the exact identity ($t := M^2/R^2 \in (0, 1]$, proved via
-$\log\frac{1-t}{t} \le 2(\sqrt{(1-t)/t} - 1)$)
+\emph{Step~B2.1 (Disjoint partition and Segment~1).}
+Partition $\supp(\hat\mu) = A_{\mathrm{ok}} \sqcup A_+ \sqcup A_{\mathrm{bad},\circ}$
+by setting
+\begin{align*}
+  A_{\mathrm{ok}} &:= \supp(\hat\mu) \cap \{|y| \le M\}, \qquad
+  A_{\mathrm{bad},\circ} := \partial D(0, r) \cap S_x \cap \{|y| > M\},\\
+  A_+ &:= \supp(\hat\mu) \cap \{|y| > M\} \cap \{x \notin S_x\}.
+\end{align*}
+By maximality of $M$ on $\supp(\hat\mu) \cap \{|w| > r\} \cap S_x$, any point
+$u = x + i y \in \supp(\hat\mu)$ with $|y| > M$ and $x \in S_x$ must lie on
+$\partial D(0, r)$, so the three sets are pairwise disjoint and exhaust
+$\supp(\hat\mu)$. For every $u = x + i y \in A_{\mathrm{bad},\circ}$,
+$x^2 + y^2 = r^2 = 1 + 2\Delta + \Delta^2$ with $|y| > M > y_0 = 0.25$ and
+$1 + x \le 1 + r < 2.0001$; since $\Delta \le 0.03\,\gamma_0(1.24) < 3.8\times 10^{-5}$,
+we have $2\Delta + \Delta^2 < 7.6\times 10^{-5} < 0.01\,y_0^2$, so
+\begin{equation}\label{eq:abad-circ-x}
+  1 - x = \frac{y^2 - (2\Delta + \Delta^2)}{1 + x}
+  > \frac{0.99\,y_0^2}{2.0001} > 0.49\,y_0^2.
+\end{equation}
+By Markov's inequality on $A_+ \subset \{x \notin S_x\}$ and~\eqref{eq:abad-circ-x},
+\begin{equation}\label{eq:pok-lb}
+  \hat\mu(A_{\mathrm{bad},\circ}) \le \frac{\Gamma_0}{0.49\,y_0^2}, \qquad
+  p_{\mathrm{ok}} := \hat\mu(A_{\mathrm{ok}})
+  \ge 1 - \!\left(\frac{1}{\eta_-} + \frac{1}{\eta_+} + \frac{1}{0.49\,y_0^2}\right)\Gamma_0
+  > 0.90
+\end{equation}
+for all $R \ge 1.24$ (using $\Gamma_0 < \gamma_0(1.24) < 0.00125$).
+
+On Segment~1 ($z \in (0, (1 + M^2)^{-1}]$), every $u = x + i y \in A_{\mathrm{ok}} \cap S_x$
+satisfies $M^2 z^2 \le (1 - z)z$ and hence
+$|1 - u z|^2 \le 1 - z[(2 x - 1) - (x^2 - 1)z] \le 1 - z\min(1 - 2\eta_-, 1 - \eta_+^2)
+= 1 - 0.58 z$, giving $\log|1 - u z| \le -0.29 z$. Meanwhile $\log|1 - u z| \le R z$
+for $u \notin S_x$ (mass $\le (\eta_-^{-1} + \eta_+^{-1})\Gamma_0$) and
+$\log|1 - u z| \le 1.002 z$ on $A_{\mathrm{bad},\circ}$. Since
+$\gamma_0(R)\bigl((\eta_-^{-1} + \eta_+^{-1})R + \frac{1.002}{0.49 y_0^2}\bigr)
+< (p_{\mathrm{ok}} - 0.05)\cdot 0.29$ for all $R \ge 1.24$, Segment~1 remains
+inside $\{U_{\hat\mu} < -c\}$.
+
+\emph{Step~B2.2 (3-segment parameters and unimodal $K$-constants).}
+Table~\ref{tab:caseB-segments} collects the parameters $(\tau_w, B_{\mathrm{abs}})$,
+the negative coefficient $\mathrm{neg} := \frac{1}{2}(\tau_w^2 - B_{\mathrm{abs}}^2)$,
+and the outward-rounded interval-certified 1D supremum constants $K_p, K_m$ for
+Segments~2, 3L, and~3R. Every choice satisfies $B_{\mathrm{abs}} \le 0.80\,\tau_w$
+and $2 B_{\mathrm{abs}} \ge 2 B_{3L} = 0.64$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact parameters and 50-digit outward-rounded \texttt{mpmath.iv}-certified
+supremum constants (\texttt{scripts/certify\_effective\_lock1\_iv.py}) for
+Segments~2, 3L, and~3R of Lemma~\ref{lem:caseB} Subcase~B2.}
+\label{tab:caseB-segments}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l l c c c l l@{}}
+\toprule
+Seg. & Path parameterization & $\tau_w$ & $B_{\mathrm{abs}}$ & $\mathrm{neg}$
+  & $K_p$ ($s^*$) & $K_m$ ($s^*$) \\
+\midrule
+2 & $z(\lambda)=\frac{1-i\lambda M}{1+M^2}$, $\lambda\in[0,1]$
+  & $1.00$ & $0.55$ & $0.34875$
+  & $K_{2p}\le 0.668872$ ($1.4951$)\textsuperscript{$\ast$}
+  & $K_{2m}\le 1.443650$ ($0.4046$) \\
+3L & $w(\tau)=\tau+i M$, $\tau\in[x_*,1]$
+  & $0.79$ & $0.32$ & $0.26085$
+  & $K_{3Lp}\le 1.613168$ ($0.4099$)
+  & $K_{3Lm}\le 0.943074$ ($1.2704$)\textsuperscript{$\dagger$} \\
+3R & $w(\tau)=\tau+i M$, $\tau\in[1,x_*]$
+  & $1.00$ & $0.67$ & $0.27555$
+  & $K_{3Rp}\le 0.422532$ ($2.9867$)\textsuperscript{$\dagger$}
+  & $K_{3Rm}\le 1.058177$ ($0.3250$) \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\scriptsize
+\textsuperscript{$\ast$}$K_{2p} = (e B_2)^{-1}$ exactly (attained at $s^* = e B_2$).
+\textsuperscript{$\dagger$}Endpoint values at $\tau = 1 - \eta_-$ (3L) and
+$\tau = 1 + \eta_+$ (3R); across interior $\tau$ with constant $B_{\mathrm{abs}}$,
+the uniform bounds $K_{3Lm}^{\mathrm{unif}} = (e B_{3L})^{-1} \le 1.149624$
+($s^* \approx 0.8699$) and $K_{3Rp}^{\mathrm{unif}} = (e B_{3R})^{-1} \le 0.549075$
+($s^* \approx 1.8213$) remain strictly below $\eta_-^{-1} \approx 4.7619$ and
+$\eta_+^{-1} \approx 1.6129$, so $\max(K_{m/p} T_{\max}^2, A_+(R)/\eta_\mp)
+= A_+(R)/\eta_\mp$ identically for all $R \ge 1.24$.
+\end{table}
+
+The six constants arise from the three 1D families ($0 \le a < B$)
 \[
-  \sqrt{t} + \frac{t}{2}\max\!\left(0,\; \log\frac{1 - t}{t}\right) \le 1,
+  f_+(s) := \frac{\log_+((s + a)/B)}{s}, \qquad
+  f_-(s) := \frac{\log_+((s - a)/B)}{s}, \qquad
+  f_{2m}(s) := \frac{\frac{1}{2}\log_+((2 s + s^2)/B_2^2)}{s},
 \]
-and the Segment-2 $\lambda$-convexity bound
-$M^2\cdot\frac{1}{2}\log\bigl(1 + R^2/(1+M^2)^2\bigr) \le \frac{1}{2}R$
-(all verified in \texttt{ValleyBridgeCore.lean}) bound the $A_+$ contribution.
-Since $A_{\mathrm{ok}}$ and $A_+$ are disjoint within both $\{x < 1 - \eta_-\}$
-and $\{x > 1 + \eta_+\}$, Disjoint-Max coupling
-($c_1 a + c_2 b \le \max(c_1, c_2)(a + b)$) over $\Gamma_-$ and $\Gamma_+$
-shows that all positive terms are strictly dominated by
-$(p_{\mathrm{ok}} - 0.02)\frac{\tau_w^2 - B_{\mathrm{abs}}^2}{2(\tau_w^2 + t_0^2)}$
-for all $R \ge 1.24$ under~\eqref{eq:gamma0-def}, giving $U_{\hat\mu} < -c$
-along the entire 3-segment path and contradicting $w_* \notin \cW_{-c}(\hat\mu)$.
+with $K_{2p} = \sup f_+|_{a=0, B=B_2} = (e B_2)^{-1}$, $K_{2m} = \sup f_{2m}$,
+$K_{3Lp} = \sup f_+|_{a=\eta_-, B=B_{3L}}$, $K_{3Lm} = \sup f_-|_{a=\eta_-, B=B_{3L}}$,
+$K_{3Rp} = \sup f_-|_{a=\eta_+, B=B_{3R}}$, and $K_{3Rm} = \sup f_+|_{a=\eta_+, B=B_{3R}}$.
+Each family is strictly unimodal on its positive-support half-line:
+writing $f_\pm'(s) = s^{-2} h_\pm(s)$ and $f_{2m}'(s) = \frac{1}{2} s^{-2} h_{2m}(s)$,
+we have
+\begin{align*}
+  h_\pm(s) &:= \frac{s}{s \pm a} - \log\frac{s \pm a}{B}, &
+  h_\pm'(s) &= -\frac{s}{(s \pm a)^2} < 0,\\
+  h_{2m}(s) &:= \frac{2 + 2 s}{2 + s} - \log\frac{2 s + s^2}{B_2^2}, &
+  h_{2m}'(s) &= -\frac{4 + 4 s + 2 s^2}{s(2 + s)^2} < 0.
+\end{align*}
+Since each $h$ is positive at the left endpoint of the positive-support region
+($B \mp a$ or $\sqrt{1 + B_2^2} - 1$) and tends to $-\infty$ as $s \to \infty$
+(in particular $h_+(s) < 0$ for all $s > e B - a$, $h_{2m}(s) < 0$ for all
+$s \ge e B_2$, and $h_-(s) < 0$ for all $s \ge e^2 B + a$), every supremum is
+attained at a unique critical point $s^*$, certified rigorously in 50-digit
+outward-rounded \texttt{mpmath.iv} by \texttt{scripts/certify\_effective\_lock1\_iv.py}.
+
+\emph{Step~B2.3 (Tangent-line bound on $A_{\mathrm{ok}}$).}
+Set $t_0 := \max(M, 2 B_{\mathrm{abs}})$ and $g(t) := \frac{1}{2}\log(B_{\mathrm{abs}}^2 + t^2)$.
+Because $g''(t) = (B_{\mathrm{abs}}^2 - t^2)/(B_{\mathrm{abs}}^2 + t^2)^2$,
+$g$ is concave on $[B_{\mathrm{abs}}, \infty)$ and convex on $[0, B_{\mathrm{abs}}]$.
+Let $L(t) := \frac{1}{2}\log(B_{\mathrm{abs}}^2 + t_0^2) +
+\frac{t_0}{B_{\mathrm{abs}}^2 + t_0^2}(t - t_0)$ be its tangent line at $t_0 \ge 2 B_{\mathrm{abs}}$.
+Concavity gives $g(t) \le L(t)$ for all $t \ge B_{\mathrm{abs}}$; on
+$[0, B_{\mathrm{abs}}]$, convexity maximizes $g - L$ at $t = 0$ or $t = B_{\mathrm{abs}}$,
+and at $t = 0$ (setting $u := t_0 / B_{\mathrm{abs}} \ge 2$),
+$L(0) - g(0) = \frac{1}{2}\log(1 + u^2) - \frac{u^2}{1 + u^2} \ge \frac{1}{2}\log 5 - \frac{4}{5} > 0.0047 > 0$
+(its derivative $u(u^2 - 1)/(1 + u^2)^2$ is positive for $u > 1$). Hence
+\begin{equation}\label{eq:tangent-ub}
+  \frac{1}{2}\log(B_{\mathrm{abs}}^2 + t^2) \le L(t)
+  = \frac{1}{2}\log(B_{\mathrm{abs}}^2 + t_0^2)
+    + \frac{t_0}{B_{\mathrm{abs}}^2 + t_0^2}(t - t_0)
+  \qquad \text{for all } t \ge 0.
+\end{equation}
+Moreover, for any $\tau \ge \tau_w$ with $B_{\mathrm{abs}} \le 0.80\,\tau_w$,
+\begin{equation}\label{eq:tangent-neg}
+  L(M) - \frac{1}{2}\log(\tau^2 + M^2)
+  \le -\frac{\tau^2 - B_{\mathrm{abs}}^2}{2(\tau^2 + t_0^2)}
+  \le -\frac{\tau_w^2 - B_{\mathrm{abs}}^2}{2(\tau_w^2 + t_0^2)}.
+\end{equation}
+Indeed, when $M \ge 2 B_{\mathrm{abs}}$ ($t_0 = M$),
+$L(M) - \frac{1}{2}\log(\tau^2 + M^2) = -\frac{1}{2}\log(1 + \frac{\tau^2 - B_{\mathrm{abs}}^2}{B_{\mathrm{abs}}^2 + M^2})
+\le -\frac{\tau^2 - B_{\mathrm{abs}}^2}{2(\tau^2 + M^2)}$ by
+$\log(1 + x) \ge x/(1 + x)$; when $M < 2 B_{\mathrm{abs}}$ ($t_0 = 2 B_{\mathrm{abs}}$),
+the derivative $\frac{d}{dM}[L(M) - \frac{1}{2}\log(\tau^2 + M^2)]
+= \frac{2(\tau^2 + M^2) - 5 B_{\mathrm{abs}} M}{5 B_{\mathrm{abs}}(\tau^2 + M^2)} \ge 0$
+follows from $\tau^2 \ge \frac{25}{16} B_{\mathrm{abs}}^2$
+($2(\frac{25}{16} B_{\mathrm{abs}}^2 + M^2) - 5 B_{\mathrm{abs}} M = \frac{1}{8}(4 M - 5 B_{\mathrm{abs}})^2 \ge 0$),
+so the LHS is maximized at $M = 2 B_{\mathrm{abs}}$, reducing to the first case.
+
+Now evaluate $\log|1 - u z|$ for $u = (1 + d) + i y \in A_{\mathrm{ok}}$ ($|y| \le M$,
+$d := x - 1$):
+\begin{itemize}
+  \item On Segment~2 ($z(\lambda) = \frac{1 - i\lambda M}{1 + M^2}$), direct
+    expansion gives the exact algebraic identity
+    \[
+      (1 + M^2)|1 - u z(\lambda)|^2
+      = (M - \lambda y)^2
+        + \frac{-(1 - \lambda^2)(M^2 - y^2) - 2 d M^2(1 - \lambda^2) + d^2(1 + \lambda^2 M^2)}{1 + M^2}.
+    \]
+    Since $|y| \le M$ makes $-(1 - \lambda^2)(M^2 - y^2) \le 0$, the remainder
+    is at most $d^2$ when $d \ge 0$ and at most $2(-d) + d^2$ when $d < 0$.
+    Setting $t := M - \lambda y \ge 0$ and using
+    $t^2 + E \le (B_2^2 + t^2)\max(1, E/B_2^2)$ yields
+    \[
+      \log|1 - u z(\lambda)|
+      \le L(M - \lambda y) - \frac{1}{2}\log(1 + M^2)
+          + K_{2p}\,d_+ + K_{2m}\,d_-.
+    \]
+  \item On Segments~3L and~3R ($w(\tau) = \tau + i M$),
+    $|1 - u / w(\tau)|^2 = \frac{(\tau - x)^2 + (M - y)^2}{\tau^2 + M^2}$
+    with $t := M - y \ge 0$. On Segment~3L ($\tau \in [1 - \eta_-, 1]$),
+    $|\tau - x| \le d_+ + \eta_-$ for $x \ge 1$ and
+    $|\tau - x| \le \max(d_-, \eta_-)$ for $x < 1$ (with $\eta_- < B_{3L}$),
+    giving $\log_+(|\tau - x|/B_{3L}) \le K_{3Lp} d_+ + K_{3Lm}^{\mathrm{unif}} d_-$;
+    symmetrically on Segment~3R ($\tau \in [1, 1 + \eta_+]$, $\eta_+ < B_{3R}$),
+    $\log_+(|\tau - x|/B_{3R}) \le K_{3Rp}^{\mathrm{unif}} d_+ + K_{3Rm} d_-$.
+\end{itemize}
+In all three segments, integrating~\eqref{eq:tangent-ub}--\eqref{eq:tangent-neg}
+over $A_{\mathrm{ok}}$ and using $\int_{A_{\mathrm{ok}}}(-y)\,d\hat\mu =
+\int_{A_+ \cup A_{\mathrm{bad},\circ}} y\,d\hat\mu$ (as $\int y\,d\hat\mu = 0$) gives
+\begin{align}\label{eq:Aok-int}
+  \int_{A_{\mathrm{ok}}} \log|1 - u z|\,d\hat\mu
+  &\le -p_{\mathrm{ok}}\frac{\tau_w^2 - B_{\mathrm{abs}}^2}{2(\tau_w^2 + t_0^2)}
+    + K_p\int_{A_{\mathrm{ok}}} d_+\,d\hat\mu
+    + K_m\int_{A_{\mathrm{ok}}} d_-\,d\hat\mu \nonumber\\
+  &\qquad + \lambda\frac{t_0}{B_{\mathrm{abs}}^2 + t_0^2}
+    \int_{A_+ \cup A_{\mathrm{bad},\circ}} y\,d\hat\mu,
+\end{align}
+with $\lambda = 1$ on Segments~3L and~3R.
+
+\emph{Step~B2.4 (Line-by-line $A_+(R)$ bound on $A_+$).}
+For any $u = x + i y \in A_+$ ($|y| > M$, $x^2 + y^2 \le R^2$, $x \notin S_x$),
+we bound the rescaled per-unit-mass contribution
+$(\tau_w^2 + t_0^2)\bigl(\lambda\frac{t_0}{B_{\mathrm{abs}}^2 + t_0^2} y + \log|1 - u z|\bigr)$.
+We claim it is bounded above by
+\begin{align}\label{eq:Aplus-def}
+  A_+(R) &:= R^2 + \left(2 B_{\mathrm{abs}}
+    + \frac{\tau_w^2 - B_{\mathrm{abs}}^2}{2 B_{\mathrm{abs}}}
+    + \tau_w + \varepsilon_{\lambda=0}
+    + \frac{(\tau_w^2 + 4 B_{\mathrm{abs}}^2)\log 2}{\max(R, 1)}\right) R \nonumber\\
+  &\qquad + (\tau_w^2 + 4 B_{\mathrm{abs}}^2)
+    \!\left(\frac{1}{2} + \log(1 + \tau_w^{-1})\right),
+\end{align}
+where $\varepsilon_{\lambda=0} := 1.42$ on Segment~2 and $0$ on Segments~3L/3R.
+To verify~\eqref{eq:Aplus-def}:
+\begin{enumerate}
+  \item \emph{Linear $y$-term:} When $y < -M < 0$, the linear term is
+    non-positive; when $y > M$, AM--GM ($B_{\mathrm{abs}}^2 + t_0^2 \ge 2 B_{\mathrm{abs}} t_0$)
+    gives
+    \[
+      (\tau_w^2 + t_0^2)\frac{t_0}{B_{\mathrm{abs}}^2 + t_0^2}\,y
+      \le \left(t_0 + \frac{(\tau_w^2 - B_{\mathrm{abs}}^2)t_0}{B_{\mathrm{abs}}^2 + t_0^2}\right) R
+      \le \left(t_0 + \frac{\tau_w^2 - B_{\mathrm{abs}}^2}{2 B_{\mathrm{abs}}}\right) R.
+    \]
+  \item \emph{Potential term at $\lambda = 1$ (and on Segments~3L/3R):}
+    When $y > M$, $(y - M)^2 \le y^2 - M^2$ and $-2\tau x \le 2\tau R$ yield
+    the 1-line distance bound
+    \begin{equation}\label{eq:aplus-dist}
+      (\tau - x)^2 + (y - M)^2 \le R^2 - M^2 + \tau^2 + 2\tau R
+    \end{equation}
+    (formalized in \texttt{ValleyBridgeCore.lean}). Dividing by $\tau^2 + M^2$
+    and applying $\log(A + B) \le \log_+(A) + B$ ($A, B \ge 0$) gives
+    \[
+      \log|1 - u / w(\tau)|
+      \le \frac{1}{2}\log_+\!\left(\frac{R^2 - M^2}{\tau^2 + M^2}\right)
+          + \frac{\tau^2 + 2\tau R}{2(\tau^2 + M^2)}.
+    \]
+    If $M \ge 2 B_{\mathrm{abs}}$ ($t_0 = M$), set $t := M^2/R^2 \in (0, 1]$:
+    combining $M R = R^2\sqrt{t}$ from~(1) with
+    $M^2\cdot\frac{1}{2}\log_+(\frac{R^2 - M^2}{\tau^2 + M^2}) \le R^2\cdot\frac{t}{2}\log_+(\frac{1 - t}{t})$
+    and the exact inequality
+    \begin{equation}\label{eq:sqrt-t-id}
+      \sqrt{t} + \frac{t}{2}\log_+\!\left(\frac{1 - t}{t}\right) \le 1
+      \qquad \text{for all } t \in (0, 1]
+    \end{equation}
+    (proved on $t \in (0, \frac{1}{2})$ from
+    $\frac{1}{2}\log\frac{1-t}{t} = \log\sqrt{\frac{1-t}{t}} \le \sqrt{\frac{1-t}{t}} - 1$,
+    which bounds the LHS by $\sqrt{t} + \sqrt{t(1 - t)} - t \le 2\sqrt{t} - t = 1 - (1 - \sqrt{t})^2 \le 1$;
+    formalized in \texttt{ValleyBridgeCore.lean}) bounds the sum by $R^2$.
+    The remaining pieces satisfy $\frac{\tau_w^2 + M^2}{\tau^2 + M^2}\frac{\tau^2 + 2\tau R}{2}
+    \le \frac{\tau_w^2}{2} + \frac{\tau^2 - \tau_w^2}{2} + \tau R$ and
+    $\tau_w^2\log_+(R/\tau_w) \le \tau_w^2(\log(1 + \tau_w^{-1}) + R/e)$,
+    where $(\tau - \tau_w + \tau_w^2/e)R \le 2 B_{\mathrm{abs}} R$ holds across
+    all three segments (since $\tau - \tau_w \le 0, \eta_-, \eta_+$ on
+    Segments~2, 3L, 3R, leaving margins $2 B_{\mathrm{abs}} - (\tau - \tau_w) \in \{1.10, 0.43, 0.72\} > \tau_w^2/e$).
+    If instead $y_0 < M < 2 B_{\mathrm{abs}}$ ($t_0 = 2 B_{\mathrm{abs}}$), then
+    $\log|1 - u/w(\tau)| \le \log(1 + R/\tau_w) \le \log(1 + \tau_w^{-1}) + \log 2 + \log R$,
+    and $(\tau_w^2 + 4 B_{\mathrm{abs}}^2)\log R \le R^2 + \tau_w R$ for all
+    $R \ge 1.24$ (since $\tau_w^2 + 4 B_{\mathrm{abs}}^2 \le 2.7956$); combined
+    with $t_0 = 2 B_{\mathrm{abs}}$ in~(1), this again lies below~\eqref{eq:Aplus-def}.
+    When $y < -M$, the linear term is non-positive, and
+    $M^2\log(1 + R/M) \le M R \le R^2$ replaces~\eqref{eq:sqrt-t-id}, giving an
+    even smaller bound.
+  \item \emph{Segment-2 $\lambda$-convexity ($\lambda = 0$):} On Segment~2,
+    $\lambda \mapsto |1 - u z(\lambda)|^2$ is a convex quadratic on $[0, 1]$,
+    hence bounded by $\max_{\lambda \in \{0, 1\}} |1 - u z(\lambda)|^2$. At
+    $\lambda = 0$, $z(0) = (1 + M^2)^{-1}$ satisfies
+    $|1 - u z(0)|^2 \le 1 + \frac{R^2}{(1 + M^2)^2} + \frac{2 R}{1 + M^2}$,
+    so $\log|1 - u z(0)| \le \frac{1}{2}\log(1 + \frac{R^2}{(1 + M^2)^2}) + \frac{R}{1 + M^2}$.
+    By the inequality $\log(1 + s^2) \le s$ ($s \ge 0$, from
+    $1 + s^2 \le 1 + s + \frac{s^2}{2} + \frac{s^3}{6} \le e^s$; formalized in
+    \texttt{ValleyBridgeCore.lean}),
+    $M^2\cdot\frac{1}{2}\log(1 + \frac{R^2}{(1 + M^2)^2}) \le \frac{1}{2} R$
+    (sharply $\le 0.41 R$), so multiplying by $(1 + M^2)$ contributes at most
+    $(1 + 0.41)R + \frac{1}{2}\log(1 + R^2) \le \varepsilon_{\lambda=0} R + O(\log R)$
+    with $\varepsilon_{\lambda=0} = 1.42$, covered by~\eqref{eq:Aplus-def}.
+\end{enumerate}
+
+\emph{Step~B2.5 (Exact $A_{\mathrm{bad},\circ}$ bound and Disjoint-Max assembly).}
+If $u = x + i y \in A_{\mathrm{bad},\circ} = \partial D(0, r) \cap S_x \cap \{|y| > M\}$,
+then $M^2 < y^2 = r^2 - x^2 \le 1.002^2 - (1 - \eta_-)^2 < 0.37991 < 0.39
+< (2 B_{3L})^2 = 0.4096 \le (2 B_{\mathrm{abs}})^2$. Thus $A_{\mathrm{bad},\circ}$
+is active only when $t_0 = 2 B_{\mathrm{abs}}$, where
+$\tau_w^2 + t_0^2 = \tau_w^2 + 4 B_{\mathrm{abs}}^2$ and the tangent slope is
+$\frac{t_0}{B_{\mathrm{abs}}^2 + t_0^2} = \frac{2}{5 B_{\mathrm{abs}}}$.
+Since $|u| = r \le 1.002$ and $|z| \le 1/\tau_w$, we have $|y| \le 1.002$ and
+$\log|1 - u z| \le \log(1 + 1.002/\tau_w)$. Combined with~\eqref{eq:pok-lb},
+$A_{\mathrm{bad},\circ}$ contributes at most $\Gamma_0\,\mathrm{circ}(\tau_w, B_{\mathrm{abs}})$
+after multiplying by $(\tau_w^2 + t_0^2)$, where
+\begin{equation}\label{eq:circ-def}
+  \mathrm{circ}(\tau_w, B_{\mathrm{abs}})
+  := \frac{1}{0.49\,y_0^2}\!\left(
+    \frac{2}{5 B_{\mathrm{abs}}}(\tau_w^2 + 4 B_{\mathrm{abs}}^2)\cdot 1.002
+    + (\tau_w^2 + 4 B_{\mathrm{abs}}^2)\log\!\left(1 + \frac{1.002}{\tau_w}\right)\right).
+\end{equation}
+
+Finally, set $T_{\max}^2 := \tau_w^2 + \max(R, 2 B_{\mathrm{abs}})^2 \ge \tau_w^2 + t_0^2$.
+Because $A_{\mathrm{ok}}$ and $A_+$ are disjoint within both $\{x < 1\}$ and
+$\{x > 1\}$, writing $\Gamma_-^{\mathrm{ok}} := \int_{A_{\mathrm{ok}}} d_-\,d\hat\mu$,
+$\Gamma_-^+ := \int_{A_+ \cap \{x < 1 - \eta_-\}} (1 - x)\,d\hat\mu$ (so
+$\Gamma_-^{\mathrm{ok}} + \Gamma_-^+ \le \Gamma_0$ and
+$\hat\mu(A_+ \cap \{x < 1 - \eta_-\}) \le \Gamma_-^+/\eta_-$), and symmetrically
+on $\{x > 1\}$, Disjoint-Max coupling ($c_1 a + c_2 b \le \max(c_1, c_2)(a + b)$)
+applied to~\eqref{eq:Aok-int}, \eqref{eq:Aplus-def}, and~\eqref{eq:circ-def} yields
+\begin{align*}
+  (\tau_w^2 + t_0^2)\,U_{\hat\mu}(z)
+  &\le -p_{\mathrm{ok}}\,\mathrm{neg}
+    + \Gamma_0\Bigl(\max\!\Big(K_m T_{\max}^2,\, \frac{A_+(R)}{\eta_-}\Big) \\
+  &\qquad\qquad\qquad\quad
+    + \max\!\Big(K_p T_{\max}^2,\, \frac{A_+(R)}{\eta_+}\Big)
+    + \mathrm{circ}(\tau_w, B_{\mathrm{abs}})\Bigr).
+\end{align*}
+Substituting $u := 1/R \in [0, 1/1.24]$ renders the inequality
+\begin{equation}\label{eq:disjoint-max-final}
+  \gamma_0(R)\!\left(\max\!\Big(K_m T_{\max}^2,\, \frac{A_+(R)}{\eta_-}\Big)
+    + \max\!\Big(K_p T_{\max}^2,\, \frac{A_+(R)}{\eta_+}\Big)
+    + \mathrm{circ}(\tau_w, B_{\mathrm{abs}})\right)
+  < (p_{\mathrm{ok}} - 0.02)\,\mathrm{neg}
+\end{equation}
+a compact 1D problem certified continuously for ALL $R \in [1.24, \infty)$ on
+all three segments in 50-digit outward-rounded \texttt{mpmath.iv} by
+\texttt{scripts/certify\_effective\_lock1\_iv.py}. Thus
+$U_{\hat\mu}(z) \le -0.02\,\mathrm{neg}/T_{\max}^2 < -c_*(R)$ along the entire
+3-segment path, forcing $w_* \in \cW_{-c}(\hat\mu)$, contradiction.
 \end{proof}
 
 Fix the radial bootstrap fractions $\theta_{0,\mathrm{t1}} := 0.82$,
@@ -858,7 +1184,9 @@ Band~2 / Band~3 & $[40^\circ, 50^\circ]$ / $[50^\circ, 60^\circ]$ & $\sqrt{3}/2$
     $\alpha = \Delta$ ($|\alpha| \le \pi/3$, $c = \cos\alpha \in [\frac{1}{2}, 1]$),
     \begin{equation}\label{eq:turning-arc-pot}
       -\frac{1}{2}\re\big(m_2 z(\alpha)^2\big) - \frac{1}{3}\re\big(m_3 z(\alpha)^3\big)
-      \le \frac{M_2^3}{M_3^2}\,P(\cos\alpha) \le -\frac{1}{8}\,\frac{M_2^3}{M_3^2}.
+      \le M_2 r_{\mathrm{turn}}^2\,P(\cos\alpha)
+      = u_{\mathrm{turn}}^2\frac{M_2^3}{M_3^2}\,P(\cos\alpha)
+      \le -\frac{1}{8}\,M_2 r_{\mathrm{turn}}^2.
     \end{equation}
   \item \emph{(Connecting arc)} For all $\lambda \in (0, 1]$, $\phi_2 \in [0, \pi]$,
     and $\psi \in [0, \phi_2/2]$, $\cos\psi + \frac{\lambda}{2}\cos(\phi_2 - 2\psi) \ge \frac{\lambda}{2}$.
@@ -916,15 +1244,137 @@ Lemma~\ref{lem:r1-kappa} at $w_{\mathrm{deep}} = R_{1,\kappa} > 1.538 R$ gives
 $C_{4,1}(R) := (1 - 0.5\kappa)/s_1(\min(U_2^*, R^{2/3}), \min(U_3^*, R^{1/3}); R)^3$.
 
 \emph{Case~2 ($u_3 > U_3^*$ and $u_2 \le c_2\sqrt{u_3}$).}
-Along the $m_3$-ray $\theta_3^* \in [-60^\circ, 60^\circ]$ ($\cos\theta_3^* \ge \frac{1}{2}$)
-at $r = \xi u_3 R^{-4/3}$ ($\xi \in [0.02, 0.42]$, so $|w_{\mathrm{deep}}| > 2.38 R$),
-absorbing $E_4$ into $g_3(\xi) := \frac{1}{3} - \frac{\xi}{4(1 - \xi u_3/R^{1/3})}$
-gives $-U_{\hat\mu}(r e^{i\theta_3^*}) \ge \xi u_3 R^{-4/3}
-\bigl(\cos\theta_3^* - \frac{1}{2} c_2|\cos(2(\theta_3^* - \theta_2))|(\xi u_3^{3/2})
-+ g_3(\xi)(\xi u_3^{3/2})^2\bigr)$. Across all angular sectors in all four
-bands, the quadratic discriminant exceeds $0.04$, keeping the ray inside
-$\cW_{-c}(\hat\mu)$ and yielding $C_{4,2}(R)$ over an $80$-bin geometric
-partition of $u_3 \in [U_3^*, R^{1/3}]$.
+Let $\theta_3^* \in [-60^\circ, 60^\circ]$ be the unique $m_3$-ray in
+$[-60^\circ, 60^\circ]$ ($\cos\theta_3^* \ge \frac{1}{2}$). Along the ray
+$z(r) = r e^{i\theta_3^*}$ with $r = \xi u_3 R^{-4/3}$ ($\xi \in [0.02, 0.42]$,
+so $R r = \xi u_3/R^{1/3} \le 0.42 < 0.65$ and $|w_{\mathrm{deep}}| = 1/r > 2.38 R > 1.538 R$),
+we have $M_3 r^3 = \xi^3 u_3^4 R^{-4/3}$ and $R^4 r^4 = \xi^4 u_3^4 R^{-4/3} = \xi M_3 r^3$,
+so~\eqref{eq:taylor-u} absorbs $E_4$ directly into the cubic term:
+\[
+  \frac{1}{3} M_3 r^3 - \frac{R^4 r^4}{4(1 - R r)}
+  = g_3(\xi)\,M_3 r^3,
+  \qquad g_3(\xi) := \frac{1}{3} - \frac{\xi}{4(1 - \xi u_3 / R^{1/3})}.
+\]
+Setting $u := \xi u_3^{3/2}$ (so $M_2 r = \xi u_2 u_3 \le c_2 u$ and
+$M_3 r^2 = u^2$), factoring out $r = \xi u_3 R^{-4/3}$ gives
+\[
+  -U_{\hat\mu}(r e^{i\theta_3^*})
+  \ge r\!\left(\cos\theta_3^*
+    + \frac{1}{2}\frac{u_2}{\sqrt{u_3}}\cos\big(2(\theta_3^* - \theta_2)\big)\,u
+    + g_3(\xi)\,u^2\right).
+\]
+Whenever $\cos(2(\theta_3^* - \theta_2)) \ge 0$, the parenthesis is at least
+$\frac{1}{2} + g_3(\xi) u^2 > 0.04$ unconditionally. Whenever
+$\cos(2(\theta_3^* - \theta_2)) < 0$, write
+$c_{2p} := -\cos(2(\theta_3^* - \theta_2)) \in (0, 1]$; any angular sector
+satisfying $\cos\theta_3^* \ge \cos_{\mathrm{lb}}$ and $c_{2p} \le c_{2p,\mathrm{ub}}$
+yields the convex quadratic lower bound
+\begin{equation}\label{eq:case2-quad}
+  -U_{\hat\mu}(r e^{i\theta_3^*}) \ge r\,Q(u),
+  \qquad Q(u) := \cos_{\mathrm{lb}} - B_{\mathrm{lin}} u + g_3(\xi) u^2,
+  \qquad B_{\mathrm{lin}} := \frac{1}{2} c_2 c_{2p,\mathrm{ub}},
+\end{equation}
+whose global minimum on $u \in \R$ equals $\cos_{\mathrm{lb}} - \frac{B_{\mathrm{lin}}^2}{4 g_3(\xi)}$
+(attained at $u_v := B_{\mathrm{lin}}/(2 g_3(\xi))$).
+
+To bound $(\cos\theta_3^*, c_{2p})$ across all four $|\Delta|$-bands and both
+$\phi_2$ regimes, recall that $\theta_2 = -\phi_2/2 \in [-90^\circ, 0^\circ]$
+and $\theta_3^* \equiv \theta_2 \pm |\Delta| \pmod{120^\circ}$, so
+$\theta_3^* - \theta_2 \in \{\pm|\Delta|,\; 120^\circ \pm |\Delta|,\; -120^\circ \pm |\Delta|\}$.
+This yields the six exhaustive angular sector configurations of
+Table~\ref{tab:case2-sectors}:
+\begin{enumerate}
+  \item \emph{Bands~0--1, $\phi_2 \le 150^\circ$ ($c_2 = 1.14$):} Trivially
+    $\cos\theta_3^* \ge \frac{1}{2}$ and $c_{2p} \le 1$, giving $(0.5, 1.0)$.
+  \item \emph{Bands~0--1, $\phi_2 \in [150^\circ, 180^\circ]$ ($c_2 = 1.44$):}
+    Here $\theta_2 \in [-90^\circ, -75^\circ]$. Partition $|\theta_3^*| \in [0^\circ, 60^\circ]$:
+    (a)~$|\theta_3^*| \le 30^\circ \implies \cos\theta_3^* \ge \frac{\sqrt{3}}{2}$,
+    $c_{2p} \le 1$;
+    (b)~$|\theta_3^*| \in [30^\circ, 45^\circ] \implies \cos\theta_3^* \ge \frac{1}{\sqrt{2}}$,
+    and $\theta_3^* - \theta_2 \in [105^\circ, 135^\circ]$ (for $\theta_3^* > 0$,
+    giving $2(\theta_3^* - \theta_2) \in [210^\circ, 270^\circ]$ and
+    $c_{2p} \le -\cos 210^\circ = \frac{\sqrt{3}}{2}$) or
+    $\theta_3^* - \theta_2 \in [30^\circ, 60^\circ]$ (for $\theta_3^* < 0$,
+    giving $c_{2p} \le \frac{1}{2} < \frac{\sqrt{3}}{2}$);
+    (c)~$|\theta_3^*| \in [45^\circ, 60^\circ] \implies \cos\theta_3^* \ge \frac{1}{2}$,
+    and $\theta_3^* - \theta_2 \in [120^\circ, 150^\circ]$ (for $\theta_3^* > 0$,
+    giving $2(\theta_3^* - \theta_2) \in [240^\circ, 300^\circ]$ and
+    $c_{2p} \le -\cos 240^\circ = \frac{1}{2}$) while $\theta_3^* < 0$ gives
+    $\theta_3^* - \theta_2 \in [15^\circ, 45^\circ]$ with $\cos(2(\theta_3^* - \theta_2)) \ge 0$.
+  \item \emph{Band~2 ($|\Delta| \in [40^\circ, 50^\circ]$), $\phi_2 \le 150^\circ$ ($c_2 = 1.20$):}
+    Among $\theta_3^* - \theta_2 \equiv \pm|\Delta| \pmod{120^\circ}$,
+    $|\theta_3^* - \theta_2| \in [40^\circ, 50^\circ]$ gives
+    $|\cos(2(\theta_3^* - \theta_2))| \le \cos 80^\circ < \cos 20^\circ$;
+    $|\theta_3^* - \theta_2| \in [70^\circ, 80^\circ]$ (from $120^\circ - |\Delta|$)
+    gives $2|\theta_3^* - \theta_2| \in [140^\circ, 160^\circ]$, so
+    $c_{2p} \le -\cos 160^\circ = \cos 20^\circ$; and
+    $|\theta_3^* - \theta_2| \in [160^\circ, 170^\circ]$ has positive cosine.
+    Hence $(0.5, \cos 20^\circ)$.
+  \item \emph{Band~2, $\phi_2 \in [150^\circ, 180^\circ]$ ($c_2 = 1.52$):}
+    Here $\theta_2 \in [-90^\circ, -75^\circ]$, so
+    $\theta_3^* - \theta_2 \in [15^\circ, 150^\circ]$ and $c_{2p} \le \cos 20^\circ$.
+    Whenever $c_{2p} > \frac{1}{2}$, we must have
+    $\theta_3^* - \theta_2 \in (60^\circ, 120^\circ)$, which uniquely selects
+    $\theta_3^* - \theta_2 = 120^\circ - |\Delta| \in [70^\circ, 80^\circ]$;
+    hence $\theta_3^* = \theta_2 + (120^\circ - |\Delta|) \in [-20^\circ, 5^\circ]$
+    and $\cos\theta_3^* \ge \cos 20^\circ$. Splitting on $c_{2p} > \frac{1}{2}$
+    vs.\ $c_{2p} \le \frac{1}{2}$ yields $\{(\cos 20^\circ, \cos 20^\circ),\; (0.5, 0.5)\}$.
+  \item \emph{Band~3 ($|\Delta| \in [50^\circ, 60^\circ]$), $\phi_2 \le 150^\circ$ ($c_2 = 1.36$):}
+    Here $|\theta_3^* - \theta_2| \in [50^\circ, 60^\circ]$ gives
+    $c_{2p} \le \frac{1}{2} < \cos 40^\circ$,
+    $|\theta_3^* - \theta_2| \in [60^\circ, 70^\circ]$ gives
+    $2|\theta_3^* - \theta_2| \in [120^\circ, 140^\circ]$ and
+    $c_{2p} \le -\cos 140^\circ = \cos 40^\circ$, and
+    $|\theta_3^* - \theta_2| \in [170^\circ, 180^\circ]$ has positive cosine.
+    Hence $(0.5, \cos 40^\circ)$.
+  \item \emph{Band~3, $\phi_2 \in [150^\circ, 180^\circ]$ ($c_2 = 1.74$):}
+    If $c_{2p} > \frac{1}{2}$, then $\theta_3^* - \theta_2 \in (60^\circ, 120^\circ)$
+    again selects $\theta_3^* - \theta_2 = 120^\circ - |\Delta| \in [60^\circ, 70^\circ]$,
+    forcing $\theta_3^* \in [-30^\circ, -5^\circ]$ and
+    $\cos\theta_3^* \ge \cos 30^\circ = \frac{\sqrt{3}}{2}$. This yields
+    $\{(\frac{\sqrt{3}}{2}, \cos 40^\circ),\; (0.5, 0.5)\}$.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive 6-configuration angular sector table for Case~2 of
+Theorem~\ref{thm:valley-bridge} across all four $|\Delta|$-bands and both
+$\phi_2$ regimes, certified continuously on $(\phi_2, |\Delta|) \in
+[0^\circ, 180^\circ] \times [0^\circ, 60^\circ]$ in 50-digit outward-rounded
+\texttt{mpmath.iv} (\texttt{scripts/certify\_effective\_lock1\_iv.py}).}
+\label{tab:case2-sectors}
+\footnotesize
+\begin{tabular}{@{}l c c l@{}}
+\toprule
+$|\Delta|$-Band & $\phi_2$ regime & $c_2$ & Exhaustive $(\cos_{\mathrm{lb}},\, c_{2p,\mathrm{ub}})$ sector pairs \\
+\midrule
+Bands~0--1 ($[0^\circ, 40^\circ]$) & $[0^\circ, 150^\circ]$ & $1.14$
+  & $(0.5,\, 1.0)$ \\
+Bands~0--1 ($[0^\circ, 40^\circ]$) & $[150^\circ, 180^\circ]$ & $1.44$
+  & $(\frac{\sqrt{3}}{2},\, 1.0),\;\; (\frac{1}{\sqrt{2}},\, \frac{\sqrt{3}}{2}),\;\; (0.5,\, 0.5)$ \\
+Band~2 ($[40^\circ, 50^\circ]$) & $[0^\circ, 150^\circ]$ & $1.20$
+  & $(0.5,\, \cos 20^\circ)$ \\
+Band~2 ($[40^\circ, 50^\circ]$) & $[150^\circ, 180^\circ]$ & $1.52$
+  & $(\cos 20^\circ,\, \cos 20^\circ),\;\; (0.5,\, 0.5)$ \\
+Band~3 ($[50^\circ, 60^\circ]$) & $[0^\circ, 150^\circ]$ & $1.36$
+  & $(0.5,\, \cos 40^\circ)$ \\
+Band~3 ($[50^\circ, 60^\circ]$) & $[150^\circ, 180^\circ]$ & $1.74$
+  & $(\frac{\sqrt{3}}{2},\, \cos 40^\circ),\;\; (0.5,\, 0.5)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On every subinterval $[u_{3,\mathrm{lo}}, u_{3,\mathrm{hi}}]$ of an $80$-bin
+geometric partition of $[U_3^*, R^{1/3}]$, choosing $\xi \in [0.02, 0.42]$ with
+$\cos_{\mathrm{lb}} - \frac{B_{\mathrm{lin}}^2}{4 g_3(\xi)} > 0.04$ across all
+sectors of each configuration guarantees $Q(u) > 0.04$ along the entire ray
+$[0, r] e^{i\theta_3^*}$, keeping $w_{\mathrm{deep}} = (r e^{i\theta_3^*})^{-1}$
+in $\cW_{-c}(\hat\mu)$. Taking the minimum of $Q(u)$ on
+$u \in [\xi u_{3,\mathrm{lo}}^{3/2}, \xi u_{3,\mathrm{hi}}^{3/2}]$ (evaluated at
+the endpoints and at $u_v$ if interior) and dividing by
+$s_1(\min(c_2\sqrt{u_{3,\mathrm{hi}}}, R^{2/3}), u_{3,\mathrm{hi}}; R)^2$ yields
+$C_{4,2}(R)$, certified in 50-digit outward-rounded \texttt{mpmath.iv} by
+\texttt{scripts/certify\_effective\_lock1\_iv.py}.
 
 \emph{Case~3 ($u_2 > U_2^*$ and $u_3 \le \min(\beta_{\max}\sqrt{u_2}, \max(U_3^*, u_2^2/c_2^2))$).}
 Along the $m_2$-ray $z(r) = r e^{i\theta_2}$ at $r = \xi\sqrt{u_2} R^{-4/3}$
@@ -936,30 +1386,215 @@ $\frac{R^{4/3}}{u_2^2} D_2(r) \ge \frac{\mathrm{lin}_c}{u_2^{3/2}}\xi +
 \frac{1}{2}\xi^2 - \frac{b_{\mathrm{eff}}}{3}\xi^3 - \frac{\xi^4}{4(1 - Rr)}$.
 Lemma~\ref{lem:turning-arc}(2)--(3) keeps the path in $\cW_{-c}(\hat\mu)$ and
 yields $C_{4,3a}(R), C_{4,3b}(R)$ over an $80$-bin geometric partition of
-$u_2 \in [U_2^*, R^{2/3}]$.
+$u_2 \in [U_2^*, R^{2/3}]$ (certified in outward-rounded \texttt{mpmath.iv}).
 
 \emph{Case~4 ($u_2 > c_2\sqrt{u_3}$ and $u_3 > \beta_{\max}\sqrt{u_2}$).}
-Here $u_3 > (\beta_{\max}^2 c_2)^{2/3} \ge 9.44$ and
-$\beta := u_3/\sqrt{u_2} > \beta_{\max} \in \{4.40, 5.50, 6.00\}$. Set
-$\xi_4 := 0.20$, $r_{\mathrm{end}} := \xi_4 u_3 R^{-4/3}$ ($|w_{\mathrm{deep}}| \ge 5 R$),
-$g_{3,\mathrm{end}} := \frac{1}{3} - \frac{\xi_4}{4(1-\xi_4)} = \frac{13}{48}$,
-$s_{\mathrm{end}} := \xi_4\beta^2 \ge 3.872$,
-$s_{\mathrm{dir}} := \frac{1}{2 g_{3,\mathrm{end}}} = \frac{24}{13}$, and
-$s_{\mathrm{br}} := 1.35$. Either (a)~the direct $m_3$-ray $\theta_3^* \in [-60^\circ, 60^\circ]$
-(with two-zone $E_4$ absorption $g_{3,d} := \frac{1}{3} - \frac{s_{\mathrm{dir}}/\beta_{\max}^2}{4(1 - s_{\mathrm{dir}}/\beta_{\max})}$
-on $r \le s_{\mathrm{dir}} M_2/M_3$ and $g_{3,\mathrm{end}}$ beyond) stays in
-$\cW_{-c}$ whenever $c_{\mathrm{eff}} := \sqrt{u_2^3/u_3^2} < c_{2,\mathrm{dir}} :=
-\sqrt{16 g_{3,d}\cos(\theta_3^*)/\cos^2(2(\theta_3^* - \theta_2))}$, or
-(b)~the 3-segment Valley Bridge (along $\theta_2$ to $r_{\mathrm{turn}} = \frac{9}{8} M_2/M_3$,
-across the turning arc of Lemma~\ref{lem:turning-arc}(1) to
-$\theta_3^{\mathrm{near}}$, and out along $\theta_3^{\mathrm{near}}$ to
-$r_{\mathrm{end}}$, with two-zone bridge margin $q_{\mathrm{br}}(\beta_{\max}) > 0.095$
-certified in \texttt{ValleyBridgeCore.lean}) stays in $\cW_{-c}$ whenever
-$c_{\mathrm{eff}} > c_{2,\mathrm{br}} := \sqrt{\max(0, -\cos\theta_3^{\mathrm{near}})/(q_{\mathrm{br}} u_{\mathrm{turn}})}$.
-Across all four $|\Delta|$-bands, $c_{2,\mathrm{dir}} > c_{2,\mathrm{br}} + 0.020$,
-so at least one path reaches $r_{\mathrm{end}}$ inside $\cW_{-c}(\hat\mu)$ with
-depth at least $(g_{3,\mathrm{end}} - \frac{1}{2 s_{\mathrm{end}}}) M_3 r_{\mathrm{end}}^3$,
-yielding $C_{4,4}(R)$.
+Set $\beta := u_3/\sqrt{u_2} > \beta_{\max} \in \{6.00, 5.50, 4.40\}$ and
+$c_{\mathrm{eff}} := u_2/\sqrt{u_3} = \sqrt{M_2^2/M_3} > c_2 \ge c_{2a}$.
+Combining both inequalities gives
+$u_3 > u_{3,\min,4} := (\beta_{\max}^2 c_{2a})^{2/3} \ge (4.40^2\cdot 1.36)^{2/3} > 8.84$.
+Fix $\xi_4 := 0.20$, $r_{\mathrm{end}} := \xi_4 u_3 R^{-4/3}$
+($R r_{\mathrm{end}} = 0.20 u_3/R^{1/3} \le 0.20$, so $|w_{\mathrm{deep}}| \ge 5 R > 1.538 R$),
+$u_{\mathrm{turn}} := \frac{9}{8}$, $s_{\mathrm{br}} := 1.35$, and
+\[
+  g_{3,\mathrm{end}} := \frac{1}{3} - \frac{\xi_4}{4(1 - \xi_4)} = \frac{13}{48},
+  \qquad
+  s_{\mathrm{dir}} := \frac{1}{2 g_{3,\mathrm{end}}} = \frac{24}{13}.
+\]
+Parameterize radii by $r = s M_2/M_3$: then $r_{\mathrm{end}}$ corresponds to
+$s_{\mathrm{end}} := \xi_4 \beta^2 > s_{\mathrm{end},\min} := 0.20\,\beta_{\max}^2 \ge 3.872 > s_{\mathrm{dir}} > s_{\mathrm{br}} > u_{\mathrm{turn}}$.
+
+\emph{Step~4.1 (Two-zone $E_4$ absorption).}
+At any $r = s M_2/M_3$, substituting $M_2 = u_2 R^{4/3}$ and $M_3 = u_3 R^{8/3}$
+gives $R^4 r / M_3 = s u_2 / u_3^2 = s/\beta^2$ and
+$R r = s (u_2/u_3) R^{-1/3} = (s/\beta)(\sqrt{u_2}/R^{1/3}) \le s/\beta < s/\beta_{\max}$.
+Therefore, for every $s \in [0, s_0]$ with $s_0 < \beta_{\max}$,
+\begin{equation}\label{eq:case4-e4-zone1}
+  \frac{|E_4(r)|}{M_3 r^3}
+  \le \frac{R^4 r / M_3}{4(1 - R r)}
+  < \frac{s_0/\beta_{\max}^2}{4(1 - s_0/\beta_{\max})},
+\end{equation}
+while for every $r \le r_{\mathrm{end}}$ ($s \in [0, s_{\mathrm{end}}]$),
+$R r \le \xi_4 = 0.20$ gives $|E_4(r)| \le \frac{1}{16} M_3 r^3$, leaving cubic
+coefficient at least $g_{3,\mathrm{end}} = \frac{13}{48}$. Applying~\eqref{eq:case4-e4-zone1}
+at $s_0 = s_{\mathrm{dir}}, u_{\mathrm{turn}}, s_{\mathrm{br}}$ defines the
+explicit two-zone constants
+\begin{align*}
+  \varepsilon_{4,d} &:= \frac{s_{\mathrm{dir}}/\beta_{\max}^2}{4(1 - s_{\mathrm{dir}}/\beta_{\max})},
+  & g_{3,d} &:= \frac{1}{3} - \varepsilon_{4,d},
+  & \varepsilon_{4,a} &:= \frac{u_{\mathrm{turn}}/\beta_{\max}^2}{4(1 - u_{\mathrm{turn}}/\beta_{\max})},\\
+  \varepsilon_{4,s} &:= \frac{s_{\mathrm{br}}/\beta_{\max}^2}{4(1 - s_{\mathrm{br}}/\beta_{\max})},
+  & g_{3,s} &:= \frac{1}{3} - \varepsilon_{4,s},
+\end{align*}
+together with the 3-segment bridge margin
+\[
+  q_b := \min\!\left(\frac{1}{8} - \varepsilon_{4,a} u_{\mathrm{turn}},\;
+    g_{3,s} u_{\mathrm{turn}} - \frac{1}{4},\;
+    \frac{g_{3,\mathrm{end}} s_{\mathrm{br}}^2 - \frac{1}{4} s_{\mathrm{br}}}{u_{\mathrm{turn}}}\right).
+\]
+Table~\ref{tab:case4-params} records their exact certified values for all three
+band caps $\beta_{\max} \in \{6.00, 5.50, 4.40\}$ (formalized rationally in
+\texttt{ValleyBridgeCore.lean}, \texttt{valley\_bridge\_case4\_two\_zone\_params}).
+
+\begin{table}[ht]
+\centering
+\caption{Certified two-zone $E_4$-absorption parameters for Case~4 of
+Theorem~\ref{thm:valley-bridge} ($g_{3,\mathrm{end}} = \frac{13}{48}$,
+$s_{\mathrm{dir}} = \frac{24}{13}$, $u_{\mathrm{turn}} = \frac{9}{8}$,
+$s_{\mathrm{br}} = 1.35$; verified rationally in \texttt{ValleyBridgeCore.lean}
+and in 50-digit \texttt{mpmath.iv}).}
+\label{tab:case4-params}
+\footnotesize
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+Bands & $\beta_{\max}$ & $\varepsilon_{4,d}$ & $g_{3,d}$ & $\varepsilon_{4,a}$
+  & $\varepsilon_{4,s}$ & $g_{3,s}$ & $q_b$ \\
+\midrule
+Bands~0--1 & $6.00$ & $0.018519$ & $0.314815$ & $0.009615$ & $0.012097$ & $0.321237$ & $0.111391 > 0.110$ \\
+Band~2     & $5.50$ & $0.022967$ & $0.310367$ & $0.011688$ & $0.014786$ & $0.318547$ & $0.108365 > 0.095$ \\
+Band~3     & $4.40$ & $0.041073$ & $0.292260$ & $0.019518$ & $0.025149$ & $0.308184$ & $0.096707 > 0.095$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Step~4.2 (Competing branch thresholds $c_{2,\mathrm{dir}}$ and $c_{2,\mathrm{br}}$).}
+We construct two competing paths from the linear cap to $|z| = r_{\mathrm{end}}$:
+\begin{itemize}
+  \item \emph{Branch~(a): Direct $m_3$-ray $\theta_3^* \in [-60^\circ, 60^\circ]$.}
+    On Zone~1 ($s \in [0, s_{\mathrm{dir}}]$), absorbing $E_4$ via $g_{3,d}$ and
+    setting $v := c_{\mathrm{eff}} s$ (so $M_2 r^2 = \frac{M_2}{M_3} s\cdot c_{\mathrm{eff}} v$
+    and $M_3 r^3 = \frac{M_2}{M_3} s\cdot v^2$) yields
+    \[
+      -U_{\hat\mu}(r e^{i\theta_3^*})
+      \ge \frac{M_2}{M_3} s\!\left(\cos\theta_3^*
+        - \frac{1}{2} c_{\mathrm{eff}}|\cos(2(\theta_3^* - \theta_2))|\,v
+        + g_{3,d}\,v^2\right).
+    \]
+    The quadratic stays strictly positive on all $v \ge 0$ whenever
+    \begin{equation}\label{eq:c2-dir-def}
+      c_{\mathrm{eff}} < c_{2,\mathrm{dir}}(\theta_2, \Delta)
+      := \frac{\sqrt{16\,g_{3,d}\cos\theta_3^*}}{|\cos(2(\theta_3^* - \theta_2))|}
+    \end{equation}
+    (understood as $+\infty$ if $\cos(2(\theta_3^* - \theta_2)) \ge 0$).
+    On Zone~2 ($s \in [s_{\mathrm{dir}}, s_{\mathrm{end}}]$), $g_{3,\mathrm{end}} s \ge \frac{1}{2}$,
+    so $-U_{\hat\mu}(r e^{i\theta_3^*}) \ge r\cos\theta_3^* + (g_{3,\mathrm{end}} s - \frac{1}{2})M_2 r^2
+    \ge r\cos\theta_3^* > 0$ unconditionally. Thus the direct $m_3$-ray reaches
+    $r_{\mathrm{end}} e^{i\theta_3^*}$ inside $\cW_{-c}(\hat\mu)$ whenever
+    $c_{\mathrm{eff}} < c_{2,\mathrm{dir}}(\theta_2, \Delta)$.
+  \item \emph{Branch~(b): 3-segment Valley Bridge.}
+    Follow (i)~the $m_2$-ray $z = r e^{i\theta_2}$ from $0$ to
+    $r_{\mathrm{turn}} = u_{\mathrm{turn}} M_2/M_3$, (ii)~the circular turning
+    arc $z(\alpha) = r_{\mathrm{turn}} e^{i(\theta_2 + \alpha)}$ from $\alpha = 0$
+    to $\alpha = \Delta$, and (iii)~the radial escape ray $z = r e^{i\theta_3^{\mathrm{near}}}$
+    for $s \in [u_{\mathrm{turn}}, s_{\mathrm{end}}]$.
+    \begin{itemize}
+      \item On Segment~(i) ($s \in [0, u_{\mathrm{turn}}]$), $\cos\theta_2 \ge 0$,
+        $\re(m_2 e^{2i\theta_2}) = M_2$, and $\re(m_3 e^{3i\theta_2}) \ge -M_3$, so
+        $-U_{\hat\mu}(r e^{i\theta_2}) \ge r\cos\theta_2 + \bigl(\frac{1}{2} - (\frac{1}{3} + \varepsilon_{4,a})u_{\mathrm{turn}}\bigr)M_2 r^2 > 0.10 M_2 r^2 > 0$
+        for all $\beta_{\max} \ge 4.40$ (Table~\ref{tab:case4-params}).
+      \item On Segment~(ii) ($s = u_{\mathrm{turn}}$), along the arc from
+        $\theta_2 \in [-90^\circ, 0^\circ]$ to $\theta_3^{\mathrm{near}}$,
+        $-\cos(\theta_2 + \alpha) \le \max(0, -\cos\theta_3^{\mathrm{near}})$.
+        Combining Lemma~\ref{lem:turning-arc}(1) with
+        $|E_4(r_{\mathrm{turn}})| \le \varepsilon_{4,a} M_3 r_{\mathrm{turn}}^3
+        = \varepsilon_{4,a} u_{\mathrm{turn}} M_2 r_{\mathrm{turn}}^2$ and
+        dividing by $r_{\mathrm{turn}} = u_{\mathrm{turn}} M_2/M_3$ gives
+        \[
+          \frac{-U_{\hat\mu}(z(\alpha))}{r_{\mathrm{turn}}}
+          \ge \!\left(\frac{1}{8} - \varepsilon_{4,a} u_{\mathrm{turn}}\right)
+            u_{\mathrm{turn}}\,c_{\mathrm{eff}}^2 - \max(0, -\cos\theta_3^{\mathrm{near}}).
+        \]
+      \item On Segment~(iii) ($r = s M_2/M_3$, $s \in [u_{\mathrm{turn}}, s_{\mathrm{end}}]$),
+        $|\Delta| \le 60^\circ$ gives $\cos(2\Delta) \ge -\frac{1}{2}$, so
+        $-\frac{1}{2}\re(m_2 z^2) \le \frac{1}{4} M_2 r^2$. Splitting at $s_{\mathrm{br}} = 1.35$:
+        for $s \in [u_{\mathrm{turn}}, s_{\mathrm{br}}]$, dividing by $r$ yields
+        $(g_{3,s} s - \frac{1}{4}) s\,c_{\mathrm{eff}}^2 - \max(0, -\cos\theta_3^{\mathrm{near}})
+        \ge (g_{3,s} u_{\mathrm{turn}} - \frac{1}{4}) u_{\mathrm{turn}}\,c_{\mathrm{eff}}^2
+        - \max(0, -\cos\theta_3^{\mathrm{near}})$;
+        for $s \in [s_{\mathrm{br}}, s_{\mathrm{end}}]$, dividing by $r$ yields
+        $(g_{3,\mathrm{end}} s^2 - \frac{1}{4} s) c_{\mathrm{eff}}^2 - \max(0, -\cos\theta_3^{\mathrm{near}})
+        \ge \frac{g_{3,\mathrm{end}} s_{\mathrm{br}}^2 - \frac{1}{4} s_{\mathrm{br}}}{u_{\mathrm{turn}}}\,
+        u_{\mathrm{turn}}\,c_{\mathrm{eff}}^2 - \max(0, -\cos\theta_3^{\mathrm{near}})$.
+    \end{itemize}
+    By the definition of $q_b$, all three segments stay strictly inside
+    $\cW_{-c}(\hat\mu)$ whenever
+    \begin{equation}\label{eq:c2-br-def}
+      c_{\mathrm{eff}} > c_{2,\mathrm{br}}(\theta_2, \Delta)
+      := \sqrt{\frac{\max(0, -\cos\theta_3^{\mathrm{near}})}{q_b\,u_{\mathrm{turn}}}}.
+    \end{equation}
+\end{itemize}
+
+\emph{Step~4.3 (Overlap verification across all four $|\Delta|$-bands).}
+We verify $c_{2,\mathrm{dir}}(\theta_2, \Delta) > c_{2,\mathrm{br}}(\theta_2, \Delta)$
+for every $(\theta_2, \Delta) \in [-90^\circ, 0^\circ] \times [-60^\circ, 60^\circ]$:
+\begin{itemize}
+  \item If $\theta_3^{\mathrm{near}} \ge -90^\circ$, then
+    $\cos\theta_3^{\mathrm{near}} \ge 0$, so $c_{2,\mathrm{br}} = 0 < c_{\mathrm{eff}}$
+    and Branch~(b) succeeds unconditionally.
+  \item If $\theta_3^{\mathrm{near}} = \theta_2 + \Delta < -90^\circ$, then
+    $\Delta < 0$ and $\theta_3^{\mathrm{near}} \in [-150^\circ, -90^\circ)$,
+    whence $\theta_3^* = \theta_3^{\mathrm{near}} + 120^\circ \in [-30^\circ, 30^\circ)$
+    and $-\cos\theta_3^{\mathrm{near}} = -\cos(\theta_3^* - 120^\circ) = \sin(30^\circ - \theta_3^*)$.
+    \begin{itemize}
+      \item \emph{Bands~0--1 ($\beta_{\max} = 6.00$):} Cover
+        $\theta_3^* \in [-30^\circ, 30^\circ]$ by the $11$ subintervals
+        $I_0 := [0^\circ, 30^\circ]$ and $I_{k+1} := [-3(k+1)^\circ, -3k^\circ]$
+        ($k = 0, \dots, 9$). On $I_0$, $\cos\theta_3^* \ge \cos 30^\circ$,
+        $|\cos(2(\theta_3^* - \theta_2))| \le 1$, and
+        $\sin(30^\circ - \theta_3^*) \le \frac{1}{2}$. On each $I_{k+1} = [a, b]$
+        ($b = -3k^\circ \le 0$), $\theta_2 \ge -90^\circ$ gives
+        $60^\circ \le \theta_3^* - \theta_2 \le 90^\circ + b \le 90^\circ$, so
+        $|\cos(2(\theta_3^* - \theta_2))| \le -\cos(180^\circ + 2 b) = \cos(2|b|)$,
+        while $\cos\theta_3^* \ge \cos|a|$ and
+        $\sin(30^\circ - \theta_3^*) \le \sin(30^\circ - a)$. Evaluating
+        \eqref{eq:c2-dir-def}--\eqref{eq:c2-br-def} on all $11$ subintervals in
+        50-digit outward-rounded \texttt{mpmath.iv} proves
+        $c_{2,\mathrm{dir}} - c_{2,\mathrm{br}} > 0.020$.
+      \item \emph{Band~2 ($\Delta \in [-50^\circ, -40^\circ]$, $\beta_{\max} = 5.50$)
+        and Band~3 ($\Delta \in [-60^\circ, -50^\circ]$, $\beta_{\max} = 4.40$):}
+        For fixed $\Delta < 0$, $\theta_2 \in [-90^\circ, -90^\circ - \Delta)$
+        is reparameterized exactly by $\theta_2 = -\frac{\pi}{2} - (1 - u)\Delta$
+        ($u \in (0, 1]$), giving
+        \[
+          \theta_3^{\mathrm{near}} = -\frac{\pi}{2} + u\Delta, \qquad
+          \theta_3^* = \frac{\pi}{6} + u\Delta, \qquad
+          \theta_3^* - \theta_2 = \frac{2\pi}{3} + \Delta.
+        \]
+        Continuous 2D outward-rounded 50-digit \texttt{mpmath.iv} certification
+        over $(u, \Delta) \in [0, 1] \times [\Delta_{\mathrm{lo}}, \Delta_{\mathrm{hi}}]$
+        (\texttt{scripts/certify\_effective\_lock1\_iv.py}) proves
+        $c_{2,\mathrm{dir}} - c_{2,\mathrm{br}} > 0.055$ on Band~2 and
+        $c_{2,\mathrm{dir}} - c_{2,\mathrm{br}} > 0.080$ on Band~3.
+    \end{itemize}
+\end{itemize}
+
+\emph{Step~4.4 (Endpoint depth and $C_{4,4}(R)$).}
+Thus at least one of Branches~(a)--(b) reaches $|z| = r_{\mathrm{end}} = 0.20 u_3 R^{-4/3}$
+inside $\cW_{-c}(\hat\mu)$. On Branch~(a), $\cos\theta_3^* > 0$ immediately gives
+$-U_{\hat\mu}(r_{\mathrm{end}} e^{i\theta_3^*}) \ge (g_{3,\mathrm{end}} - \frac{1}{2 s_{\mathrm{end}}}) M_3 r_{\mathrm{end}}^3$.
+On Branch~(b), $c_{\mathrm{eff}} > c_{2,\mathrm{br}}$ implies
+$r_{\mathrm{end}}\max(0, -\cos\theta_3^{\mathrm{near}}) < \frac{q_b u_{\mathrm{turn}}}{s_{\mathrm{end}}} M_2 r_{\mathrm{end}}^2
+< \frac{0.125\cdot 1.125}{3.872} M_2 r_{\mathrm{end}}^2 < \frac{1}{4} M_2 r_{\mathrm{end}}^2$,
+which added to $\frac{1}{4} M_2 r_{\mathrm{end}}^2$ from $\cos(2\Delta) \ge -\frac{1}{2}$
+yields the same lower bound
+$-U_{\hat\mu}(r_{\mathrm{end}} e^{i\theta_3^{\mathrm{near}}}) \ge
+(g_{3,\mathrm{end}} - \frac{1}{2 s_{\mathrm{end},\min}}) M_3 r_{\mathrm{end}}^3$.
+Since $M_3 r_{\mathrm{end}}^3 = (0.20)^3 u_3^4 R^{-4/3}$ and $R_{1,\kappa} = s_1 R^{4/3}$,
+dividing by $R_{1,\kappa}^2$ yields
+$-h_{\hat\mu}(w_{\mathrm{deep}})/R_{1,\kappa}^2 \ge
+(g_{3,\mathrm{end}} - \frac{1}{2 s_{\mathrm{end},\min}})(0.20)^3 \frac{u_3^4}{s_1(u_2, u_3; R)^2} R^{-4}$.
+For $u_2 \le u_3^2/\beta_{\max}^2$, setting $\sigma := s_1/u_3^2$ in~\eqref{eq:s1-kappa}
+gives $\frac{1}{\beta_{\max}^2 \sigma} + \frac{1}{u_3^3 \sigma^2} + \frac{1}{u_3^6 \sigma^2(\sigma - u_3^{-2} R^{-1/3})} = \kappa$,
+whose LHS decreases in $u_3$; hence $\sigma$ decreases and $u_3^4/s_1^2 = \sigma^{-2}$
+increases in $u_3$. Taking the minimum at $u_3 = u_{3,\min,4}$,
+$u_{2,\min,4} := (u_{3,\min,4}/\beta_{\max})^2$ across all bands with
+$R^{1/3} > u_{3,\min,4}$ yields
+\begin{equation}\label{eq:c44-def}
+  C_{4,4}(R)
+  := \min_{\text{active bands}}
+    \left(g_{3,\mathrm{end}} - \frac{1}{2 s_{\mathrm{end},\min}}\right)
+    \frac{(0.20)^3\,u_{3,\min,4}^4}{s_1(u_{2,\min,4}, u_{3,\min,4}; R)^2}.
+\end{equation}
 
 Substituting into~\eqref{eq:maria-balance} (using $w_{\mathrm{deep}} = R^2$ in
 Tiers~1--2 or~\eqref{eq:valley-bridge-c4} in Large-$\Gamma_0$) forces
@@ -1106,14 +1741,37 @@ $\widetilde\Delta_*(R_0) = \Omega(R_0^{-5}(\log R_0)^{-1})$ and
 $c_*(R_0) = \Omega(R_0^{-4})$.
 \end{proof}
 
-\subsection{Lean~4 Formalization Boundary and Python Verification Scope}
+\subsection{Lean~4 Formalization Boundary, Outward-Rounded Interval Certification, and Verification Scope}
 
 Every component of Sections~\ref{sec:intro}--\ref{sec:step1} is cross-checked
 against the companion pure-kernel Lean~4.36.0 / Mathlib4 repository
 (\texttt{lean/}; zero \texttt{sorry}, zero \texttt{admit}, zero
 \texttt{native\_decide}, strictly standard axioms
-\texttt{[propext, Classical.choice, Quot.sound]}):
+\texttt{[propext, Classical.choice, Quot.sound]}) and certified in 50-digit
+outward-rounded interval arithmetic:
 \begin{itemize}
+  \item \emph{Outward-rounded interval certifier
+    (\texttt{scripts/certify\_effective\_lock1\_iv.py}, 50-digit
+    \texttt{mpmath.iv} in GitHub Actions CI):} Eliminates floating-point
+    grid-sampling dependence
+    by certifying every numerical constant and continuous inequality of
+    Sections~\ref{sec:usgc}--\ref{sec:step1} in 50-digit outward-rounded
+    \texttt{mpmath.iv} arithmetic: the 15-tier USGC constants $m_{f,k}$ and
+    $m_{f,\mathrm{sc}}$ (Theorem~\ref{thm:15tier-usgc}), the Case~B
+    $K$-constants (Table~\ref{tab:caseB-segments}), continuous $R \ge 1.24$
+    containment and Disjoint-Max Case~B bounds via $u = 1/R \in [0, 1/1.24]$
+    (Lemmas~\ref{lem:2tier-containment} and~\ref{lem:caseB}), continuous 2D
+    Case~2 angular-sector bounds (Table~\ref{tab:case2-sectors}) and Case~4
+    branch overlaps (Table~\ref{tab:case4-params}), the Valley Bridge constant
+    $C_4(R_0)$, $c_*(R_0)$, $\widetilde\Delta_*(R_0)$, and the final threshold
+    inequalities~\eqref{eq:lock1-alg}--\eqref{eq:lock1-exp}. At
+    $(\delta, \eta) = (0.50, 0.50)$, the outward-rounded tail check confirms
+    $N_0(0.50, 0.50) < 7.85\times 10^{10}$ with a verified $1.7\%$ margin
+    ($1.285\times 10^{-12} < 1.307\times 10^{-12}$ using the truncated bounds
+    $c_* \ge 1.057\times 10^{-9}$, $\widetilde\Delta_* \ge 3.268\times 10^{-10}$),
+    while the slightly rounded bound $N_0(0.50, 0.50) < 8.0\times 10^{10}$
+    enjoys a $> 79\%$ outward-rounded tail margin
+    ($< 2.74\times 10^{-13} < 1.307\times 10^{-12}$).
   \item \emph{Step~1, tail monotonicity, and polynomial reduction
     (\texttt{EffectiveLock1Reduction.lean}, Module~29):} Proves
     Lemma~\ref{lem:step1} from the cubic Weierstrass
@@ -1128,10 +1786,11 @@ against the companion pure-kernel Lean~4.36.0 / Mathlib4 repository
     (\texttt{ValleyBridgeCore.lean}, Module~17;
     \texttt{SuperCrusherCore.lean}, Module~15):} Formally verifies the Valley
     Bridge cubic factorization~\eqref{eq:valley-poly}, Case~4 two-zone $E_4$
-    margins, Cantelli and dual ACF identities~\eqref{eq:dual-acf-ode}, AM--GM
-    unimodality and Tier-1/Tier-2 dominance (Lemma~\ref{lem:2tier-containment}),
-    harmonic-$m_2$ coupling (Lemma~\ref{lem:harmonic-m2}), Disjoint-Max Case~B
-    identities and Subcase~B1 bound (Lemma~\ref{lem:caseB}), Maria-split
+    margins (Table~\ref{tab:case4-params}), Cantelli and dual ACF
+    identities~\eqref{eq:dual-acf-ode}, AM--GM unimodality and Tier-1/Tier-2
+    dominance (Lemma~\ref{lem:2tier-containment}), harmonic-$m_2$ coupling
+    (Lemma~\ref{lem:harmonic-m2}), Disjoint-Max Case~B identities and
+    Subcase~B1 bound (Lemma~\ref{lem:caseB}), Maria-split
     $-\log(1 - (1+\Delta)/(1.538 R)) \le 1/R$, and the $0.98$-allocation margin.
   \item \emph{Unified threshold assembly and unconditional Lock~2
     (\texttt{MainTheoremAndLock3.lean}, Module~26;
@@ -1140,7 +1799,7 @@ against the companion pure-kernel Lean~4.36.0 / Mathlib4 repository
     (\texttt{effective\_N0\_half\_half\_le\_7\_85e10}), and proves Lock~2
     unconditionally for $V \le 0.55$ and $n \ge 140 R_0^4 + 60001$.
   \item \emph{High-precision Python audit (\texttt{scripts/verify\_wave10\_n0.py}):}
-    Independently verifies all eight analytic suites in pure NumPy and
+    Independently cross-checks all eight analytic suites in pure NumPy and
     50-digit \texttt{mpmath} (15-tier USGC grid and Frank--Wolfe checks,
     2-tier containment, Case~B, 4-band Valley Bridge partitions, monotonicity
     on $[1.24, 10^5]$, Dijkstra benchmarks, 50-digit Step~1 quadrature, and
