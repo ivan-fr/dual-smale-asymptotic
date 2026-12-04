@@ -6,8 +6,8 @@
 **Author:** Ivan Besevic (ESIEE-IT, France; ORCID: `0009-0004-4124-1465`)  
 **Short Core Paper (`16` pages, self-contained proof of Main Theorems 1–4):** [`paper/short_core.pdf`](paper/short_core.pdf) | [`paper/short_core.tex`](paper/short_core.tex)  
 **Standalone Effective Lock 1 Note (`21` pages, self-contained proof of $N_0(0.5, 0.5) < 7.85 \times 10^{10}$):** [`paper/effective_lock1.pdf`](paper/effective_lock1.pdf) | [`paper/effective_lock1.tex`](paper/effective_lock1.tex)  
-**Extended Preprint (`v2.10`, $\mu = \delta_0$ partial closures & all-$n$ tests):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)  
-**Lean 4.36.0 Formalization (`586` audited auxiliary lemmas and polynomial-level theorems across `29` modules, CI green):** [`lean/`](lean/)  
+**Extended Preprint (`v3.0`, $\mu = \delta_0$ partial closures & all-$n$ tests):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)  
+**Lean 4.36.0 Formalization (`596` audited auxiliary lemmas and polynomial-level theorems across `30` modules, CI green):** [`lean/`](lean/)  
 **Version History:** [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
@@ -35,10 +35,10 @@ with equality if and only if $P(z) = \frac{1 - (1 - cz)^n}{nc}$.
 
 ## Scope of the Lean 4 Formalization and Python Scripts
 
-**Lean 4.36.0 (`lean/`):** Main Theorems 1–4 are proved on paper in [`paper/short_core.pdf`](paper/short_core.pdf) (16-page qualitative core), [`paper/effective_lock1.pdf`](paper/effective_lock1.pdf) (21-page self-contained effective Lock 1 proof), and [`paper/main.pdf`](paper/main.pdf) (extended monograph). The companion `lean/` directory formalizes **586 machine-checked auxiliary lemmas and polynomial-level theorems across 29 modules**, verified on CI with zero `sorry`, zero `admit`, zero `native_decide`, and an automated `#print axioms` audit (`CheckAxioms.lean`) restricting every declaration to `[propext, Classical.choice, Quot.sound]`. For an actual Mathlib polynomial `P : Polynomial ℂ` (via the FTC bridge `eval_div_eq_dualSmaleQ_poly`), no lock in Main Theorem 1 is stated as a black-box hypothesis concluding `1 < M`:
+**Lean 4.36.0 (`lean/`):** Main Theorems 1–4 are proved on paper in [`paper/short_core.pdf`](paper/short_core.pdf) (16-page qualitative core), [`paper/effective_lock1.pdf`](paper/effective_lock1.pdf) (21-page self-contained effective Lock 1 proof), and [`paper/main.pdf`](paper/main.pdf) (extended monograph). The companion `lean/` directory formalizes **596 machine-checked auxiliary lemmas and polynomial-level theorems across 30 modules**, verified on CI with zero `sorry`, zero `admit`, zero `native_decide`, and an automated `#print axioms` audit (`CheckAxioms.lean`) restricting every declaration to `[propext, Classical.choice, Quot.sound]`. For an actual Mathlib polynomial `P : Polynomial ℂ` (via the FTC bridge `eval_div_eq_dualSmaleQ_poly`), **both Lock 2 and Lock 3 (Main Theorem 4) are proved unconditionally inside Lean 4**, leaving only a single non-circular analytic input (`Lock1PotentialAndTailInput`) in Main Theorem 1:
 - **Lock 2 (proved unconditionally in Lean 4):** [`UnconditionalLock2.lean`](lean/DualSmaleAsymptotic/UnconditionalLock2.lean) proves Wave-10 Lock 2 (`lock2_wave10_unconditional_poly`) without analytic hypotheses for every non-extremal `P : Polynomial ℂ` (`0 < varAbs`) with $1/R_0 < \|m_1^{(n)}\|$, $R^2 \operatorname{Var}(\mu_n) \le 0.55$, and $n \ge 140 R_0^4 + 60001$ (Centered Local Ball at $\rho = 1/4$, Branches 1a/1b, and Chebyshev-free Branches 2.1/2.2 via `variance_modulus_miracle`, Weierstrass perturbation, and AM–GM tails).
-- **Lock 3 (principal univalence proved in Lean 4; reduced to one classical lemma):** [`PrincipalUnivalenceLock3.lean`](lean/DualSmaleAsymptotic/PrincipalUnivalenceLock3.lean) proves unconditionally for every `P : Polynomial ℂ` the principal univalence radius lower bound of Lemma `lem:univalence` (uniform derivative bound $\|P'(z) - 1\| < 2/5$, Noshiro–Warschawski injectivity, Picard covering of $B(0, \frac{3}{5}R)$, critical-point exclusion, and clopen sublevel separation), reducing Main Theorem 4 (`lock3_main_theorem4_from_lemniscate_poly`, `lock3_strict_gt_one_from_lemniscate_poly`) to the single classical potential-theoretic hypothesis `LemniscateConnectedAndCapacity` (connectedness of $\{|P| < r\}$ and the Fekete–Szegő/Koebe-$1/4$ capacity bound of Lemma `lem:no-escape`).
-- **Lock 1 (Step 1 contour asymptotic & exponential tail monotonicity proved in Lean 4; reduced to P1 witness + outer tail):** [`EffectiveLock1Reduction.lean`](lean/DualSmaleAsymptotic/EffectiveLock1Reduction.lean) proves unconditionally for every `P : Polynomial ℂ` the complete Step 1 second-order Laplace asymptotic on $[0, \frac{1}{100R}] \cup [\frac{1}{100R}, \frac{1}{R}]$ (`step1_second_order_asymptotic_poly`, via the cubic Weierstrass canonical factor and AM–GM) and monotonicity of the outer exponential tail for all $n \ge 7.85 \times 10^{10}$ (`lock1_outer_tail_lt_half_half`), reducing Lock 1 (`main_theorem_1_noncircular_half_half_poly`, `main_theorem_1_noncircular_lemniscate_poly`) to the two non-circular potential-theoretic inputs packaged in `Lock1PotentialAndTailInput` (the quantitative P1 modulus margin $\|w_{j_*}\|/\|m_1^{(n)}\| \ge 1 + M_{2+}\widetilde\Delta_*$ and the outer contour tail between $\overline{m_1^{(n)}}$ and $\zeta_{j_*}$), whose full proofs are isolated in [`paper/effective_lock1.pdf`](paper/effective_lock1.pdf).
+- **Lock 3 / Main Theorem 4 (proved unconditionally in Lean 4):** [`PrincipalUnivalenceLock3.lean`](lean/DualSmaleAsymptotic/PrincipalUnivalenceLock3.lean) proves unconditionally the principal univalence radius lower bound of Lemma `lem:univalence` (uniform derivative bound $\|P'(z) - 1\| < 2/5$, Noshiro–Warschawski injectivity, Picard covering of $B(0, \frac{3}{5}R)$, critical-point exclusion, and clopen sublevel separation), and [`UnconditionalLock3.lean`](lean/DualSmaleAsymptotic/UnconditionalLock3.lean) discharges `LemniscateConnectedAndCapacity` completely inside Lean 4 (`lemniscateConnectedAndCapacity_unconditional`: super-critical sublevel connectedness via finite covering-map radial homotopy lifting + Maximum Modulus Principle, and the capacity bound via radial projection $Q_{\mathrm{rad}}(t) = \prod_\alpha (t - |\alpha|)$ + Chebyshev minimax on $[0, L]$). Together they prove Main Theorem 4 (`lock3_main_theorem4_unconditional_poly`, `lock3_strict_gt_one_unconditional_poly`) and the combined Main Theorem 1 (`main_theorem_1_unconditional_lock2_lock3_poly`) with zero Lock 2 or Lock 3 hypotheses.
+- **Lock 1 (Step 1 contour asymptotic & exponential tail monotonicity proved in Lean 4; reduced to P1 witness + outer tail):** [`EffectiveLock1Reduction.lean`](lean/DualSmaleAsymptotic/EffectiveLock1Reduction.lean) proves unconditionally for every `P : Polynomial ℂ` the complete Step 1 second-order Laplace asymptotic on $[0, \frac{1}{100R}] \cup [\frac{1}{100R}, \frac{1}{R}]$ (`step1_second_order_asymptotic_poly`, via the cubic Weierstrass canonical factor and AM–GM) and monotonicity of the outer exponential tail for all $n \ge 7.85 \times 10^{10}$ (`lock1_outer_tail_lt_half_half`), leaving `Lock1PotentialAndTailInput` (the quantitative P1 modulus margin $\|w_{j_*}\|/\|m_1^{(n)}\| \ge 1 + M_{2+}\widetilde\Delta_*$ and the outer contour tail between $\overline{m_1^{(n)}}$ and $\zeta_{j_*}$, proved in [`paper/effective_lock1.pdf`](paper/effective_lock1.pdf) and certified in 50-digit `mpmath.iv`) as the sole remaining analytic input in `main_theorem_1_unconditional_lock2_lock3_poly`.
 - **Threshold assembly:** [`MainTheoremAndLock3.lean`](lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean) certifies `effective_N0_half_half_le_7_85e10` ($N_0(0.5, 0.5) < 7.85 \times 10^{10}$).
 
 **Python verification scripts (`scripts/`):** The 27 standalone scripts (`mpmath`, `sympy`, `numpy`) fall into two distinct categories:
@@ -56,7 +56,7 @@ In GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), t
 ```text
 dual-smale-asymptotic/
 ├── .github/workflows/ci.yml           # Lean 4.36.0 build + axiom gate + Python verification CI
-├── lean/                              # 586 audited auxiliary lemmas & polynomial theorems (29 modules)
+├── lean/                              # 596 audited auxiliary lemmas & polynomial theorems (30 modules)
 │   ├── DualSmaleAsymptotic/
 │   │   ├── Basic.lean                 # Dual Smale quotient, scale invariance, parallel-axis identity
 │   │   ├── WeierstrassAndStability.lean # Weierstrass canonical factor, AM-GM tail, lens overlap
@@ -87,7 +87,8 @@ dual-smale-asymptotic/
 │   │   ├── PrincipalUnivalenceLock3.lean # Unconditional Lemma lem:univalence & single-input Lock 3
 │   │   ├── UnconditionalLock2.lean    # Unconditional Wave-10 Lock 2 for real P : Polynomial ℂ
 │   │   ├── EffectiveLock1Reduction.lean # Unconditional Step 1 asymptotic & non-circular Lock 1 reduction
-│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (586 items)
+│   │   ├── UnconditionalLock3.lean    # Unconditional LemniscateConnectedAndCapacity, Main Thm 4 & Lock 3
+│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (596 items)
 │   ├── lakefile.toml
 │   ├── lake-manifest.json
 │   └── lean-toolchain
@@ -96,10 +97,10 @@ dual-smale-asymptotic/
 │   ├── short_core.pdf                 # Compiled core article (16 pages, 0 Overfull \hbox, 0 Undefined)
 │   ├── effective_lock1.tex            # Standalone 21-page Effective Lock 1 proof (N0 < 7.85e10)
 │   ├── effective_lock1.pdf            # Compiled Effective Lock 1 note (21 pages, 0 Overfull, 0 Undefined)
-│   ├── main.tex                       # Full extended preprint (v2.10)
+│   ├── main.tex                       # Full extended preprint (v3.0)
 │   └── main.pdf                       # Compiled extended preprint (tectonic, 0 Overfull \hbox, 0 Undefined)
 ├── scripts/                           # 27 standalone Python/mpmath/SymPy scripts (incl. certify_effective_lock1_iv.py)
-├── CHANGELOG.md                       # Complete version history (v1 to v2.10)
+├── CHANGELOG.md                       # Complete version history (v1 to v3.0)
 ├── LICENSE                            # MIT License
 └── README.md
 ```

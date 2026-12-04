@@ -4594,8 +4594,8 @@ continuous inequalities certified in 50-digit outward-rounded
 \texttt{mpmath.iv} arithmetic by \texttt{scripts/certify\_effective\_lock1\_iv.py}).
 To machine-check the algebraic, real-analytic, univalence, stability, Step~1
 Laplace, and threshold-assembly backbone, the companion directory \texttt{lean/}
-formalizes $586$ auxiliary lemmas and polynomial-level theorems across
-twenty-nine Lean~4.36.0 / Mathlib4 modules (\texttt{Basic},
+formalizes $596$ auxiliary lemmas and polynomial-level theorems across
+thirty Lean~4.36.0 / Mathlib4 modules (\texttt{Basic},
 \texttt{WeierstrassAndStability}, \texttt{OriginCornerAlgebra},
 \texttt{CapacityTruncation}, \texttt{ACFAlgebra}, \texttt{GoldenAndBernoulli},
 \texttt{CesaroFejerHalfDisk}, \texttt{CenteredLocalBallCore},
@@ -4608,27 +4608,34 @@ twenty-nine Lean~4.36.0 / Mathlib4 modules (\texttt{Basic},
 \texttt{Wave12GWSAndUnivalenceCore}, \texttt{Wave13ConformalEikonalCore},
 \texttt{Wave14FejerAndWallACore}, \texttt{Wave15Delta0AndWallACore},
 \texttt{MainTheoremAndLock3}, \texttt{PrincipalUnivalenceLock3},
-\texttt{UnconditionalLock2}, and \texttt{EffectiveLock1Reduction}).
+\texttt{UnconditionalLock2}, \texttt{EffectiveLock1Reduction}, and
+\texttt{UnconditionalLock3}).
 In particular, for an actual Mathlib polynomial $P \in \C[X]$ (via the exact
-FTC bridge \texttt{eval\_div\_eq\_dualSmaleQ\_poly}), no lock in Main Theorem~1
-remains a black-box hypothesis concluding $1 < M$:
+FTC bridge \texttt{eval\_div\_eq\_dualSmaleQ\_poly}), both Lock~2 and Lock~3
+(Main Theorem~4) are proved unconditionally inside Lean~4, leaving only a
+single non-circular analytic input in Main Theorem~1:
 (i)~\texttt{UnconditionalLock2.lean} proves Lock~2 unconditionally
 (\texttt{lock2\_wave10\_unconditional\_poly}) for every non-extremal $P$
 ($\Var(\mu_n) > 0$) with $1/R_0 < |m_1^{(n)}|$, $R^2 \Var(\mu_n) \le 0.55$,
 and $n \ge 140 R_0^4 + 60001$;
-(ii)~\texttt{PrincipalUnivalenceLock3.lean} proves unconditionally the
-principal univalence radius lower bound of Lemma~\ref{lem:univalence} and
-reduces Main Theorem~4 (Lock~3) to the single classical potential-theoretic
-hypothesis \texttt{LemniscateConnectedAndCapacity} (Lemma~\ref{lem:no-escape});
+(ii)~\texttt{PrincipalUnivalenceLock3.lean} and \texttt{UnconditionalLock3.lean}
+prove unconditionally the principal univalence radius lower bound of
+Lemma~\ref{lem:univalence}, super-critical sublevel connectedness (via finite
+covering-map radial homotopy lifting and the Maximum Modulus Principle), and the
+lemniscate capacity bound (via radial projection and Chebyshev's minimax theorem
+on $[0, L]$), discharging \texttt{LemniscateConnectedAndCapacity} completely and
+proving Main Theorem~4 / Lock~3 without analytic hypotheses
+(\texttt{lock3\_main\_theorem4\_unconditional\_poly},
+\texttt{lock3\_strict\_gt\_one\_unconditional\_poly});
 (iii)~\texttt{EffectiveLock1Reduction.lean} proves unconditionally the complete
 Step~1 second-order Laplace asymptotic on $[0, \frac{1}{100R}] \cup [\frac{1}{100R}, \frac{1}{R}]$
 (\texttt{step1\_second\_order\_asymptotic\_poly}) and exponential tail
 monotonicity for all $n \ge 7.85\times 10^{10}$
-(\texttt{lock1\_outer\_tail\_lt\_half\_half}), reducing Lock~1
-(\texttt{main\_theorem\_1\_noncircular\_half\_half\_poly},
-\texttt{main\_theorem\_1\_noncircular\_lemniscate\_poly}) to the non-circular
-potential-theoretic input \texttt{Lock1PotentialAndTailInput} (the quantitative
-P1 modulus margin and outer contour tail, proved in \texttt{paper/effective\_lock1.pdf});
+(\texttt{lock1\_outer\_tail\_lt\_half\_half}), leaving the non-circular
+potential-theoretic input \texttt{Lock1PotentialAndTailInput} (proved in
+\texttt{paper/effective\_lock1.pdf} and certified in 50-digit \texttt{mpmath.iv})
+as the sole remaining analytic input in
+\texttt{main\_theorem\_1\_unconditional\_lock2\_lock3\_poly};
 and (iv)~\texttt{MainTheoremAndLock3.lean} certifies the unified threshold bound
 \texttt{effective\_N0\_half\_half\_le\_7\_85e10}
 ($N_0'''(\frac{1}{2}, \frac{1}{2}) < 7.85\times 10^{10}$, with $4.39\%$

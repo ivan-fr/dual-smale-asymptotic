@@ -876,8 +876,13 @@ def suite_iv_2(s1_res):
     min_seg_margin = iv.mpf(10)
     min_ratio_seg1a = iv.mpf(1e9)
     min_ratio_seg1b = iv.mpf(1e9)
-    min_ratio_seg23 = iv.mpf(1e9)
+    min_ratio_seg23_floor = iv.mpf(1e9)
+    min_ratio_seg23_actual = iv.mpf(1e9)
+    min_ratio_seg23_R0 = iv.mpf(1e9)
+    min_ratio_by_seg = {name: iv.mpf(1e9) for name, *_ in segs_B2}
+    min_ratio_by_seg_R0 = {name: iv.mpf(1e9) for name, *_ in segs_B2}
     min_ratio_base = iv.mpf(1e9)
+    u_R0_max = ONE / iv_dec("4.004")
 
     # Analytic 2-line upper bound on m_{f,sc}(R) for all R >= 1.24:
     # From cell (i=0, j=0) of tier k=0 in Theorem 2.3 (tau_lo = sigma_lo = c_lo = 0 => LB^(2)=0, M >= 1/2),
@@ -1005,12 +1010,27 @@ def suite_iv_2(s1_res):
             marg = lhs_allow - rhs_tot
             if marg.a < min_seg_margin.a:
                 min_seg_margin = marg.a
-            # Also certify path depth 0.02*neg/T_max^2 > c_*(R) on every box:
-            seg_depth_R2 = iv_dec("0.02") * neg / u2_t0_max_sq
-            assert_gt_iv(seg_depth_R2, cstar_R2_ub, f"Case B {seg_name} depth > c_*(R) on u={u}")
-            ratio_seg = seg_depth_R2 / cstar_R2_ub
-            if ratio_seg.a < min_ratio_seg23.a:
-                min_ratio_seg23 = ratio_seg.a
+            # Certify BOTH the conservative 0.02*neg floor AND the actual certified excess depth > c_*(R):
+            seg_depth_floor_R2 = iv_dec("0.02") * neg / u2_t0_max_sq
+            assert_gt_iv(seg_depth_floor_R2, cstar_R2_ub, f"Case B {seg_name} floor depth > c_*(R) on u={u}")
+            ratio_floor = seg_depth_floor_R2 / cstar_R2_ub
+            if ratio_floor.a < min_ratio_seg23_floor.a:
+                min_ratio_seg23_floor = ratio_floor.a
+
+            actual_excess = p_ok_lb * neg - rhs_tot
+            seg_depth_actual_R2 = actual_excess / u2_t0_max_sq
+            assert_gt_iv(seg_depth_actual_R2, iv.mpf(6) * cstar_R2_ub, f"Case B {seg_name} actual depth > 6*c_*(R) on u={u}")
+            ratio_actual = seg_depth_actual_R2 / cstar_R2_ub
+            if ratio_actual.a < min_ratio_seg23_actual.a:
+                min_ratio_seg23_actual = ratio_actual.a
+            if ratio_actual.a < min_ratio_by_seg[seg_name].a:
+                min_ratio_by_seg[seg_name] = ratio_actual.a
+            if u.b <= u_R0_max.a:
+                assert_gt_iv(seg_depth_actual_R2, iv.mpf(400) * cstar_R2_ub, f"Case B {seg_name} actual depth > 400*c_*(R) for R>=4.004 on u={u}")
+                if ratio_actual.a < min_ratio_seg23_R0.a:
+                    min_ratio_seg23_R0 = ratio_actual.a
+                if ratio_actual.a < min_ratio_by_seg_R0[seg_name].a:
+                    min_ratio_by_seg_R0[seg_name] = ratio_actual.a
 
         # --- Auxiliary global R >= 1.24 bounds (Gamma ratio, Case 0, Maria-split H1) ---
         # (1 + 2*R*D_max)/(1 - D_max/g0) <= (1 + 0.06*u/D_u) / 0.97 < 1.035
@@ -1039,7 +1059,11 @@ def suite_iv_2(s1_res):
     print(f"      Case B1 max LHS <= {fmt_hi(max_lhs_B1, 7)} < 0.53 < 0.55              [CERTIFIED]")
     print(f"      Case B2 min p_ok >= {fmt_lo(min_p_ok, 7)} > 0.90, min seg margin >= {fmt_lo(min_seg_margin, 6)}  [CERTIFIED]")
     print(f"      Path depths vs c_*(R) (z0=1/R^2, mf_sc <= 0.18*C_SP < 0.070):             [CERTIFIED]")
-    print(f"        Seg 1a >= {fmt_lo(min_ratio_seg1a, 5)}x, Seg 1b (Jensen) >= {fmt_lo(min_ratio_seg1b, 5)}x, Seg 2/3L/3R >= {fmt_lo(min_ratio_seg23, 5)}x, Base [1/R1l,1/R^2] >= {fmt_lo(min_ratio_base, 5)}x")
+    print(f"        Seg 1a >= {fmt_lo(min_ratio_seg1a, 5)}x, Seg 1b (Jensen) >= {fmt_lo(min_ratio_seg1b, 5)}x, Base [1/R1l,1/R^2] >= {fmt_lo(min_ratio_base, 5)}x")
+    print(f"        Segs 2/3L/3R ACTUAL depth (all R >= 1.24): >= {fmt_lo(min_ratio_seg23_actual, 5)}x  "
+          f"(Seg2 >= {fmt_lo(min_ratio_by_seg['Seg2'], 5)}x, Seg3L >= {fmt_lo(min_ratio_by_seg['Seg3L'], 5)}x, Seg3R >= {fmt_lo(min_ratio_by_seg['Seg3R'], 5)}x)")
+    print(f"        Segs 2/3L/3R ACTUAL depth (all R_0 >= 4.004): >= {fmt_lo(min_ratio_seg23_R0, 5)}x  "
+          f"(Seg2 >= {fmt_lo(min_ratio_by_seg_R0['Seg2'], 5)}x, Seg3L >= {fmt_lo(min_ratio_by_seg_R0['Seg3L'], 5)}x, Seg3R >= {fmt_lo(min_ratio_by_seg_R0['Seg3R'], 5)}x)")
 
     # 2c. Certify Delta_tilde_*(32.032) >= 3.268e-10 across all 7 branches
     R0_32 = iv_dec("32.032")

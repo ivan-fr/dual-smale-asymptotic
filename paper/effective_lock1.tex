@@ -1058,10 +1058,17 @@ Substituting $u := 1/R \in [0, 1/1.24]$ renders the inequality
 \end{equation}
 a compact 1D problem certified continuously for ALL $R \in [1.24, \infty)$ on
 all three segments in 50-digit outward-rounded \texttt{mpmath.iv} by
-\texttt{scripts/certify\_effective\_lock1\_iv.py}, together with the path-depth
-bound $0.02\,\mathrm{neg}/T_{\max}^2 > c_*(R)$ (certified across all
-$u \in [0, 25/31]$ using $m_{f,\mathrm{sc}}(R) \le 0.18\,C_{\mathrm{SP}} < 0.070$).
-Thus $U_{\hat\mu}(z) \le -0.02\,\mathrm{neg}/T_{\max}^2 < -c_*(R)$ along the
+\texttt{scripts/certify\_effective\_lock1\_iv.py}. Using the actual certified
+excess $\mathrm{exc}(R) := p_{\mathrm{ok,lb}}\,\mathrm{neg} - \mathrm{LHS}_{\eqref{eq:disjoint-max-final}}$
+together with $m_{f,\mathrm{sc}}(R) \le 0.18\,C_{\mathrm{SP}} < 0.070$, the
+resulting path depth $\mathrm{exc}(R)/T_{\max}^2$ exceeds $c_*(R)$ by at least
+a factor of $\mathbf{6.24\times}$ across all $R \in [1.24, \infty)$
+($\ge 26.0\times$ on Segment~2, $\ge 28.9\times$ on Segment~3L, $\ge 6.24\times$
+on Segment~3R) and by more than $\mathbf{446\times}$ across every Lock~3
+threshold radius $R_0(\delta, \eta) = 1.001\cdot 4^{1/\eta}/\delta \ge 4.004$
+(also certified continuously across $u \in [0, 25/31]$ in
+\texttt{scripts/certify\_effective\_lock1\_iv.py}). Thus
+$U_{\hat\mu}(z) \le -\mathrm{exc}(R)/T_{\max}^2 < -c_*(R)$ along the
 entire 3-segment path from $z_0 = 1/R^2$ to $z_* = 1/w_*$, forcing
 $w_* \in \cW_{-c}(\hat\mu)$, contradiction.
 \end{proof}
@@ -1890,12 +1897,20 @@ outward-rounded interval arithmetic:
     (Lemma~\ref{lem:harmonic-m2}), Disjoint-Max Case~B identities and
     Subcase~B1 bound (Lemma~\ref{lem:caseB}), Maria-split
     $-\log(1 - (1+\Delta)/(1.538 R)) \le 1/R$, and the $0.98$-allocation margin.
-  \item \emph{Unified threshold assembly and unconditional Lock~2
+  \item \emph{Unified threshold assembly and unconditional Lock~2 \& Lock~3
     (\texttt{MainTheoremAndLock3.lean}, Module~26;
-    \texttt{UnconditionalLock2.lean}, Module~28):} Proves the FTC
+    \texttt{PrincipalUnivalenceLock3.lean}, Module~27;
+    \texttt{UnconditionalLock2.lean}, Module~28;
+    \texttt{UnconditionalLock3.lean}, Module~30):} Proves the FTC
     polynomial-to-integral bridge, certifies $N_0(0.50, 0.50) < 7.85\times 10^{10}$
-    (\texttt{effective\_N0\_half\_half\_le\_7\_85e10}), and proves Lock~2
-    unconditionally for $V \le 0.55$ and $n \ge 140 R_0^4 + 60001$.
+    (\texttt{effective\_N0\_half\_half\_le\_7\_85e10}), proves Lock~2
+    unconditionally for $V \le 0.55$ and $n \ge 140 R_0^4 + 60001$, and proves
+    Lock~3 (Main Theorem~4, including super-critical sublevel connectedness and
+    lemniscate capacity via radial projection and Chebyshev minimax)
+    unconditionally in Lean~4 (\texttt{main\_theorem\_1\_unconditional\_lock2\_lock3\_poly},
+    $596$ audited declarations across $30$ modules), leaving
+    \texttt{Lock1PotentialAndTailInput} as the sole remaining analytic input in
+    Main Theorem~1.
   \item \emph{High-precision Python audit (\texttt{scripts/verify\_wave10\_n0.py}):}
     Independently cross-checks all eight analytic suites in pure NumPy and
     50-digit \texttt{mpmath} (15-tier USGC grid and Frank--Wolfe checks,
