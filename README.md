@@ -2,8 +2,10 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24844522.svg)](https://doi.org/10.5281/zenodo.24844522)
 
 **Author:** Ivan Besevic (ESIEE-IT, France; ORCID: `0009-0004-4124-1465`)  
+**Zenodo Preprint (`v3.0`, `short_core.pdf` + companion `effective_lock1.pdf`):** [`10.5281/zenodo.24844522`](https://doi.org/10.5281/zenodo.24844522) ([all versions `10.5281/zenodo.24844521`](https://doi.org/10.5281/zenodo.24844521))  
 **Short Core Paper (`16` pages, self-contained proof of Main Theorems 1–4):** [`paper/short_core.pdf`](paper/short_core.pdf) | [`paper/short_core.tex`](paper/short_core.tex)  
 **Standalone Effective Lock 1 Note (`21` pages, self-contained proof of $N_0(0.5, 0.5) < 7.85 \times 10^{10}$):** [`paper/effective_lock1.pdf`](paper/effective_lock1.pdf) | [`paper/effective_lock1.tex`](paper/effective_lock1.tex)  
 **Extended Preprint (`v3.0`, $\mu = \delta_0$ partial closures & all-$n$ tests):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)  
