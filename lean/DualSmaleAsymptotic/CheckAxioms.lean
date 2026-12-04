@@ -560,3 +560,20 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.shifted_chebyshev_closed_form_identities
 #print axioms DualSmaleAsymptotic.shifted_chebyshev_simultaneous_nonvanishing
 #print axioms DualSmaleAsymptotic.minimal_type_entire_acf_rigidity_core
+
+-- Module 26: MainTheoremAndLock3.lean (15 theorems)
+#print axioms DualSmaleAsymptotic.isNormalizedDualSmalePoly_deriv_eval_crit
+#print axioms DualSmaleAsymptotic.dualSmaleMaxPoly_nonneg
+#print axioms DualSmaleAsymptotic.poly_eval_eq_mul_integral_deriv
+#print axioms DualSmaleAsymptotic.eval_div_eq_dualSmaleQ
+#print axioms DualSmaleAsymptotic.eval_div_eq_dualSmaleQ_poly
+#print axioms DualSmaleAsymptotic.dualSmaleMaxPoly_eq_max_quotient
+#print axioms DualSmaleAsymptotic.lock3_main_theorem4_poly_sharp
+#print axioms DualSmaleAsymptotic.lock3_main_theorem4_poly
+#print axioms DualSmaleAsymptotic.lock3_strict_gt_one_poly
+#print axioms DualSmaleAsymptotic.lock3_rouche_strict_gt_one_poly
+#print axioms DualSmaleAsymptotic.nLock1ExpWave10_half_half_lt_7_85e10
+#print axioms DualSmaleAsymptotic.effective_N0_half_half_le_7_85e10
+#print axioms DualSmaleAsymptotic.main_theorem_1_from_lock3_main4_poly
+#print axioms DualSmaleAsymptotic.main_theorem_1_effective_poly
+#print axioms DualSmaleAsymptotic.main_theorem_1_half_half_effective_poly
