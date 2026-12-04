@@ -317,6 +317,7 @@ theorem gws_n7_sixth_root_norm_eq_one :
       _ = 1 - w0 := by rw [h1mw0_six, one_mul]
   have hf_eq : (7 : ℂ) * gwsG 7 w0 = starRingEnd ℂ w0 := by
     unfold gwsG
+    simp only [Nat.cast_ofNat]
     rw [h1mw0_seven]
     have hden : ((7 : ℂ) * ((7 : ℂ) - 1) * w0 ^ 2) ≠ 0 :=
       mul_ne_zero (mul_ne_zero (by norm_num) (by norm_num)) (pow_ne_zero 2 hw0_ne)
@@ -393,10 +394,12 @@ theorem gws_n7_sixth_root_stationary_and_convex :
     dsimp only [w2f2, wf1]
     ring
   have hconj_f0 : starRingEnd ℂ f0 = w0 := by
+    dsimp only [f0, w0]
     rw [hf_eq]
-    exact Complex.conj_conj w0
+    exact Complex.conj_conj gwsSixthRoot
   have hf0_mul_conj : f0 * starRingEnd ℂ f0 = 1 := by
-    rw [hf_eq, Complex.conj_conj, mul_comm]
+    dsimp only [f0]
+    rw [show (7 : ℂ) * gwsG 7 w0 = starRingEnd ℂ w0 from hf_eq, Complex.conj_conj, mul_comm]
     exact hw0_mul_conj
   have hstat : 2 * (Complex.I * wf1 * starRingEnd ℂ f0).re = 0 := by
     have hprod : Complex.I * wf1 * starRingEnd ℂ f0 = -2 * Complex.I := by
@@ -414,7 +417,7 @@ theorem gws_n7_sixth_root_stationary_and_convex :
     have hprod : (w2f2 + wf1) * starRingEnd ℂ f0 = 7 * w0 ^ 2 + 4 := by
       calc ((7 * w0 + 6 * f0) + (-2 * f0)) * starRingEnd ℂ f0
           = 7 * (w0 * starRingEnd ℂ f0) + 4 * (f0 * starRingEnd ℂ f0) := by ring
-        _ = 7 * (w0 * w0) + 4 * 1 := by rw [hconj_f0, hf0_mul_conj]
+        _ = 7 * (w0 * w0) + 4 * 1 := by rw [hf0_mul_conj, hconj_f0]
         _ = 7 * w0 ^ 2 + 4 := by ring
     have hw0_sq_re : (w0 ^ 2).re = -(1 / 2 : ℝ) := by
       rw [hw0_sq, Complex.sub_re, Complex.one_re]
@@ -502,7 +505,7 @@ theorem weierstrass_E1_norm_le_exp_half_sq (u : ℂ) :
     have hmul := mul_le_mul_of_nonneg_right hle_exp (le_of_lt (Real.exp_pos (2 * u.re)))
     have hrhs_eq :
         Real.exp (-2 * u.re + ‖u‖ ^ 2) * Real.exp (2 * u.re) = (Real.exp (‖u‖ ^ 2 / 2)) ^ 2 := by
-      rw [← Real.exp_add, sq, ← Real.exp_add]
+      rw [← Real.exp_add, sq (Real.exp (‖u‖ ^ 2 / 2)), ← Real.exp_add]
       congr 1
       ring
     linarith
@@ -558,7 +561,7 @@ theorem sharp_modulus_chord_ineq {t x : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
 theorem sharp_modulus_lambda_product_lb {m : ℕ} (rw_ : Fin m → ℝ) (x : Fin m → ℝ)
     {θ r lam cos_phi : ℝ}
     (hθ : 0 < θ) (hr : 0 < r) (hθr : θ * r < 1) (hlam : 0 ≤ lam) (hcos : cos_phi ≤ 1)
-    (hrw_nn : ∀ k : Fin m, 0 ≤ rw_ k)
+    (_hrw_nn : ∀ k : Fin m, 0 ≤ rw_ k)
     (hrw_sum : ∑ k : Fin m, rw_ k = 1)
     (hrw_le : ∀ k : Fin m, rw_ k ≤ θ)
     (hx_abs : ∀ k : Fin m, |x k| ≤ rw_ k * r)
@@ -952,6 +955,7 @@ theorem polya_kernel_convex_decreasing {K : ℕ} (hK : 1 ≤ K) {x t : ℝ} (hx 
     refine hprod.congr_deriv ?_
     have hsub2 : K - 1 - 1 = K - 2 := by omega
     rw [hsub2]
+    simp only [Pi.neg_apply]
     ring
   have h1mt : 0 ≤ 1 - t := by linarith
   have hexp_nn : 0 ≤ Real.exp (-x * t) := le_of_lt (Real.exp_pos _)
@@ -1006,17 +1010,20 @@ theorem polya_all_K_rhp_pos_integral {K : ℕ} (hK : 1 ≤ K) {x : ℝ} (hx : 0 
     set c0 : ℝ := (1 / 2 : ℝ) ^ K * Real.exp (-x)
     have hc0_pos : 0 < c0 := mul_pos (pow_pos (by norm_num) K) (Real.exp_pos _)
     have hhead : (1 / 2 : ℝ) * c0 ≤ ∫ t in (0 : ℝ)..(1 / 2 : ℝ), polyaKernel K x t := by
-      have hmono := intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1 / 2)
-        (continuous_const.intervalIntegrable 0 (1 / 2)) (hc.intervalIntegrable 0 (1 / 2)) ?_
-      · rw [hconst_int 0 (1 / 2) c0] at hmono
-        linarith
-      · intro t ht
+      have hcont_c0 : Continuous (fun _t : ℝ => c0) := continuous_const
+      have hmono : ∫ _t in (0 : ℝ)..(1 / 2 : ℝ), c0 ≤
+          ∫ t in (0 : ℝ)..(1 / 2 : ℝ), polyaKernel K x t := by
+        refine intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1 / 2)
+          (hcont_c0.intervalIntegrable 0 (1 / 2)) (hc.intervalIntegrable 0 (1 / 2)) ?_
+        intro t ht
         unfold polyaKernel
         have hpow : (1 / 2 : ℝ) ^ K ≤ (1 - t) ^ K :=
           pow_le_pow_left₀ (by norm_num) (by linarith [ht.2]) K
         have hexp : Real.exp (-x) ≤ Real.exp (-x * t) :=
           Real.exp_le_exp.mpr (by nlinarith [ht.2])
         exact mul_le_mul hpow hexp (le_of_lt (Real.exp_pos _)) (pow_nonneg (by linarith [ht.2]) K)
+      rw [hconst_int 0 (1 / 2) c0] at hmono
+      linarith
     have hpos : 0 < ∫ t in (0 : ℝ)..(1 : ℝ), polyaKernel K x t := by nlinarith
     exact ⟨le_of_lt hpos, fun _ => hpos⟩
   · -- Nonzero frequency `y ≠ 0`: one-shot FTC double integration by parts.
@@ -1135,7 +1142,7 @@ theorem polya_all_K_rhp_pos_integral {K : ℕ} (hK : 1 ≤ K) {x : ℝ} (hx : 0 
         nlinarith [sq_nonneg u]
       have h1mcos_ge : u ^ 2 / 4 ≤ 1 - Real.cos (y * t) := by
         rw [hcos_eq]
-        linarith
+        linarith [sq_nonneg u]
       have hu_ge : |y| * (δ / 2) ≤ u := mul_le_mul_of_nonneg_left ht_lo (le_of_lt habs_y_pos)
       have hu2_ge : y ^ 2 * (δ ^ 2 / 4) ≤ u ^ 2 := by
         have h1 : (|y| * (δ / 2)) ^ 2 ≤ u ^ 2 :=
@@ -1195,16 +1202,19 @@ theorem polya_all_K_rhp_pos_integral {K : ℕ} (hK : 1 ≤ K) {x : ℝ} (hx : 0 
           exact mul_le_mul (by linarith) hexp (le_of_lt (Real.exp_pos _)) (by positivity)
     obtain ⟨c1, hc1_pos, hc1_le⟩ := hf''_pos_const
     have hmid_pos : 0 < ∫ t in (δ / 2)..δ, polyaKernelSecondDeriv K x t * G t := by
-      have hmono := intervalIntegral.integral_mono_on (by linarith : δ / 2 ≤ δ)
-        (continuous_const.intervalIntegrable (δ / 2) δ)
-        (hc_rhs.intervalIntegrable (δ / 2) δ) ?_
-      · rw [hconst_int (δ / 2) δ (c1 * (δ ^ 2 / 16))] at hmono
-        have hlb_pos : 0 < (δ - δ / 2) * (c1 * (δ ^ 2 / 16)) := by positivity
-        linarith
-      · intro t ht
+      have hcont_c : Continuous (fun _t : ℝ => c1 * (δ ^ 2 / 16)) := continuous_const
+      have hmono : ∫ _t in (δ / 2)..δ, (c1 * (δ ^ 2 / 16)) ≤
+          ∫ t in (δ / 2)..δ, polyaKernelSecondDeriv K x t * G t := by
+        refine intervalIntegral.integral_mono_on (by linarith : δ / 2 ≤ δ)
+          (hcont_c.intervalIntegrable (δ / 2) δ)
+          (hc_rhs.intervalIntegrable (δ / 2) δ) ?_
+        intro t ht
         have hf''_ge := hc1_le t (by linarith [ht.1]) (by linarith [ht.2])
         have hG_ge := hG_lb t ht.1 ht.2
         exact mul_le_mul hf''_ge hG_ge (by positivity) (le_trans (le_of_lt hc1_pos) hf''_ge)
+      rw [hconst_int (δ / 2) δ (c1 * (δ ^ 2 / 16))] at hmono
+      have hlb_pos : 0 < (δ - δ / 2) * (c1 * (δ ^ 2 / 16)) := by positivity
+      linarith
     linarith
 
 end DualSmaleAsymptotic
