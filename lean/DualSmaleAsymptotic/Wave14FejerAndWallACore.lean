@@ -879,8 +879,7 @@ theorem step_function_prefix_dichotomy_existence {m R : ℕ}
     have hclamp_ge : W k.1 ≤ w14Clamp (W k.1) (W (k.1 + 1)) (u 0) := by
       unfold w14Clamp
       exact le_min (le_max_right _ _) (by rw [hW_step k]; linarith [hw_nn k])
-    rw [hW_step k] at hclamp_le
-    linarith
+    linarith [hW_step k]
   -- Step 3: pointwise comparison `ov(k, r) * (1 - cos (γ r)) ≤ ov(k, r) * (1 - cos (φ k))`.
   have hpt : ∀ (k : Fin m) (r : Fin R),
       w14Overlap (W k.1) (W (k.1 + 1)) (u r.castSucc) (u r.succ) * (1 - Real.cos (γ r)) ≤
@@ -1083,8 +1082,7 @@ theorem step_function_prefix_dichotomy_minimal {m R : ℕ}
       have hclamp_ge : W j.1 ≤ w14Clamp (W j.1) (W (j.1 + 1)) (u 0) := by
         unfold w14Clamp
         exact le_min (le_max_right _ _) (by rw [hW_step j]; linarith [hw_nn j])
-      rw [hW_step j] at hclamp_le
-      linarith
+      linarith [hW_step j]
     have hpt : ∀ r ∈ S_R, ∀ j ∈ S_m,
         w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) * (1 - Real.cos (γ r)) ≤
           w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) * (1 - Real.cos (φ j)) := by
@@ -1428,17 +1426,21 @@ theorem convex_secant_head_modulus_mono :
       have hle : 1 - 2 * r * v + r ^ 2 ≤ 1 - 2 * r * u + r ^ 2 := by nlinarith
       exact inv_anti₀ hdv_pos hle
     have h1 : f x - f a ≤ (x - a) * (1 - 2 * r * x + r ^ 2)⁻¹ := by
-      have hm := intervalIntegral.integral_mono_on hax
-        (hcont a x ha hax (le_trans hxb hb)).intervalIntegrable
-        (continuous_const.intervalIntegrable a x)
-        (fun u hu => hmono_inv u x (le_trans ha hu.1) hu.2 (le_trans hxb hb))
+      have hm : ∫ u in a..x, (1 - 2 * r * u + r ^ 2)⁻¹ ≤
+          ∫ _u in a..x, (1 - 2 * r * x + r ^ 2)⁻¹ :=
+        intervalIntegral.integral_mono_on hax
+          (hcont a x ha hax (le_trans hxb hb)).intervalIntegrable
+          (continuous_const.intervalIntegrable a x)
+          (fun u hu => hmono_inv u x (le_trans ha hu.1) hu.2 (le_trans hxb hb))
       rw [hftc1, w14_const_integral] at hm
       exact hm
     have h2 : (b - x) * (1 - 2 * r * x + r ^ 2)⁻¹ ≤ f b - f x := by
-      have hm := intervalIntegral.integral_mono_on hxb
-        (continuous_const.intervalIntegrable x b)
-        (hcont x b (le_trans ha hax) hxb hb).intervalIntegrable
-        (fun u hu => hmono_inv x u (le_trans ha hax) hu.1 (le_trans hu.2 hb))
+      have hm : ∫ _u in x..b, (1 - 2 * r * x + r ^ 2)⁻¹ ≤
+          ∫ u in x..b, (1 - 2 * r * u + r ^ 2)⁻¹ :=
+        intervalIntegral.integral_mono_on hxb
+          (continuous_const.intervalIntegrable x b)
+          (hcont x b (le_trans ha hax) hxb hb).intervalIntegrable
+          (fun u hu => hmono_inv x u (le_trans ha hax) hu.1 (le_trans hu.2 hb))
       rw [hftc2, w14_const_integral] at hm
       exact hm
     have hm1 := mul_le_mul_of_nonneg_left h1 (by linarith : 0 ≤ b - x)
@@ -2038,11 +2040,12 @@ theorem confluent_hessian_quadratic_forms {n : ℕ} (hn : 3 ≤ n) (u v : Fin (n
     rw [Finset.sum_const, nsmul_eq_mul, hcard]
   have hU_eq : ∑ k : Fin (n - 1), (u k) ^ 2 = U := rfl
   have hV_eq : ∑ k : Fin (n - 1), (v k) ^ 2 = V := rfl
+  have hm1_sub : (n : ℝ) - 1 - 1 = (n : ℝ) - 2 := by ring
   have hH₀₂ :
       (1 / m) * ∑ k : Fin (n - 1), ((u k) ^ 2 + (v k) ^ 2 - 2 * (U - V) / (m * (m - 1))) =
         (((n : ℝ) - 4) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * U +
           ((n : ℝ) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * V := by
-    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hU_eq, hV_eq, hconst_sum, hm_eq]
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hU_eq, hV_eq, hconst_sum, hm_eq, hm1_sub]
     field_simp [hm_ne, hm1_ne]
     ring
   have hH₁₂ :
@@ -2051,14 +2054,14 @@ theorem confluent_hessian_quadratic_forms {n : ℕ} (hn : 3 ≤ n) (u v : Fin (n
         ((3 * (n : ℝ) - 8) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * U +
           ((n : ℝ) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * V := by
     rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-      hU_eq, hV_eq, hconst_sum, hm_eq]
+      hU_eq, hV_eq, hconst_sum, hm_eq, hm1_sub]
     field_simp [hm_ne, hm1_ne]
     ring
   have hHψ :
       (1 / m) * ∑ k : Fin (n - 1), ((u k) ^ 2 + (v k) ^ 2 - (U - V) / (m * (m - 1))) - V / (2 * m) =
         (((n : ℝ) - 3) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * U +
           ((n : ℝ) / (2 * ((n : ℝ) - 1) * ((n : ℝ) - 2))) * V := by
-    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hU_eq, hV_eq, hconst_sum, hm_eq]
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hU_eq, hV_eq, hconst_sum, hm_eq, hm1_sub]
     field_simp [hm_ne, hm1_ne]
     ring
   refine ⟨hH₀₂, hH₁₂, hHψ, fun hUV => ?_⟩
