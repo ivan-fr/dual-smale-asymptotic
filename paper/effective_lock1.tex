@@ -72,11 +72,12 @@ with explicit constants. The argument proceeds linearly through four
 quantitative stages: (i)~a scale-invariant zero-log Parseval 2D
 Alt--Caffarelli--Friedman (ACF) bound and 15-tier Cantelli--Parseval
 quantitative USGC; (ii)~harmonic-$m_2$ coupling, 2-tier AM--GM linear exterior
-containment, and a Disjoint-Max strip estimate yielding the quantitative
-Conjecture~(P1) modulus margin
-$|w_*|/|m_1^{(n)}| - 1 \ge M_{2+}\,\widetilde\Delta_*(R)$
-($\widetilde\Delta_*(R) = \Omega(R^{-5}(\log R)^{-1})$); (iii)~a 4-band
-$(m_2, m_3)$ Valley Bridge establishing escape depth $c_*(R) = \Omega(R^{-4})$;
+containment, and a Disjoint-Max strip estimate (for any support radius upper bound
+$R \ge 1.24$) yielding the quantitative Conjecture~(P1) modulus margin
+$|w_*|/|m_1^{(n)}| - 1 \ge M_{2+}\,\widetilde\Delta_*(R_0)$
+($\widetilde\Delta_*(R_0) = \Omega(R_0^{-5}(\log R_0)^{-1})$); (iii)~a 4-band
+$(m_2, m_3)$ Valley Bridge establishing escape depth $c_*(R_0) = \Omega(R_0^{-4})$
+directly at $R := R_0$ (requiring no monotonicity of $C_4$, $c_*$, or $\widetilde\Delta_*$);
 and (iv)~a second-order Laplace estimate via the cubic Weierstrass canonical
 factor paired with a Sard and Cauchy--Crofton outer contour length bound
 $L(\gamma) < 6.5 R n$. Combined with explicit Lock~2
@@ -139,12 +140,12 @@ Sections~\ref{sec:usgc}--\ref{sec:step1}.
 
 \begin{theorem}[Effective Lock~1]\label{thm:effective-lock1}
 Let $R_0 \ge 1.24$, and let $\widetilde\Delta_*(R)$ and $c_*(R)$ be the
-explicit, strictly decreasing positive functions on $[1.24, \infty)$ defined in
+explicit positive functions on $[1.24, \infty)$ defined in
 \eqref{eq:delta-tilde-def} and~\eqref{eq:cstar-def}, satisfying
 $\widetilde\Delta_*(R) = \Omega\bigl(R^{-5}(\log R)^{-1}\bigr)$ and
 $c_*(R) = \Omega(R^{-4})$. Let $P \in \cP_n$ ($n \ge 3$) be normalized with
 $|m_1^{(n)}| > 1/R_0$ and $V = R^2\Var(\mu_n) > 0.55$
-($R \in (1.24, R_0)$). If $n$ satisfies
+($R := 1/|m_1^{(n)}| \in (1.24, R_0)$). If $n$ satisfies
 \begin{align}
   \frac{1}{n - 1} &\le 0.98\,\widetilde\Delta_*(R_0),
   &\frac{3.08 R_0^4 + 2.07 R_0^3}{(n - 1)^2} &\le 0.008\,\widetilde\Delta_*(R_0),
@@ -476,7 +477,9 @@ $\tau = (b R_1)^{-1} \in (\tau_{\mathrm{lo},k}, \tau_{\mathrm{hi},k}]$,
   \ge m_{f,k}(R_1) := C_{\mathrm{SP}}\!\left(1 - \frac{y_{\mathrm{ub},k}(R_1)}{2}\right)\frac{J_k(R_1)}{4}.
 \end{equation}
 For each $k$, $J_{\mathrm{sc},k}(R_1)$ is non-decreasing and $m_{f,k}(R_1)$ is
-strictly decreasing in $R_1 \ge 2.35$, with $R_1^2 m_{f,0}(R_1) \ge 0.36534$
+strictly decreasing in $R_1 \ge 2.35$, with universal upper bound
+$R_1^2 m_{f,0}(R_1) \le C_{\mathrm{SP}} = 2\log 2 - 1 < 0.3863$ and lower
+bounds $R_1^2 m_{f,0}(R_1) \ge 0.36534$
 and $R_1^2 m_{f,14}(R_1) \ge 0.05973$ for all $R_1 \ge 80.5$ (increasing
 monotonically to $\ge 0.3657$ and $\ge 0.0630$ at $R_1 = 10^6$, certified in
 50-digit outward-rounded \texttt{mpmath.iv} by
@@ -508,7 +511,15 @@ $|\nabla g(r e^{i\theta})| \le \frac{|h_0| + r}{1 + |h_0| r}
 Since $g(0) = -1$, integrating radially over $r \in [0, 1]$ yields
 $-g(e^{i\theta}) \ge (1 - |h_0|)\int_0^1 \frac{1 - r}{1 + r}\,dr = C_{\mathrm{SP}}(1 - |h_0|)$.
 Multiplying by $b = 1/t$ and using $1 - e^{-y} \ge (1 - \frac{y}{2})y$ cancels
-$t$ and gives~\eqref{eq:mf-tier-bound}. Monotonicity in $R_1$ follows directly
+$t$ and gives~\eqref{eq:mf-tier-bound}. For the universal upper bound at
+$k = 0$, cell $(i, j) = (0, 0)$ has $\tau_{\mathrm{lo}} = \sigma_{\mathrm{lo},0}
+= c_{\mathrm{lo},0} = 0$, so $q_{0,0,\ell} \ge 1 \ge \sqrt{H_{\mathrm{lb}}}$
+(valid for every $J_{\mathrm{sc}} > 0$), $\mathrm{LB}^{(2)}_{0,0,\ell} = 0$,
+and $M_{0,0,\ell} \ge \frac{1}{2}$; telescoping
+$\sum_{\ell=1}^{29} 4(a_\ell^{-2} - b_\ell^{-2}) + 4\cdot 110^{-2} = 4$ gives
+$J_{\mathrm{sc},0}(R_1) \le 4$ and hence
+$R_1^2 m_{f,0}(R_1) \le C_{\mathrm{SP}} J_{\mathrm{sc},0}(R_1)/4 \le C_{\mathrm{SP}}$.
+Monotonicity in $R_1$ follows directly
 from the monotonicity of $H_{\mathrm{lb}}$, $M_{i,j,\ell}$, $x_{i,j,\ell}$,
 and $R_1/\tau_{\mathrm{hi}}$.
 \end{proof}
@@ -518,27 +529,54 @@ and $R_1/\tau_{\mathrm{hi}}$.
 \label{sec:qp1}
 % ============================================================================
 
-Let $\mu_{\mathrm{orig}} \in \cP(\overline{\D})$ have $m_1 > 0$ (after
-rotation), $R := 1/m_1 > 1.24$, and $V := R^2\Var(\mu_{\mathrm{orig}}) > 0.55$.
-Rescale $w \mapsto w/m_1$ to $\mu \in \cP(\overline{D(0, R)})$ with
-$\int w\,d\mu = 1$, $\int |w - 1|^2\,d\mu = V > 0.55$, and
-$M_{2+} := \max(1, R^2\re m_2(\mu_{\mathrm{orig}})) = \max(1, \re m_2(\mu)) \in [1, R^2]$.
-Write $U_\mu(z) := \int \log|1 - wz|\,d\mu(w)$ and
-$h_\mu(w) := U_\mu(1/w) = V_\mu(w) - \log|w|$. For $c > 0$ and $z_0 = 1/w_0$
-with $U_\mu(z_0) < -c$, let $\cW_{-c}(\mu)$ be the connected component of
-$\{w \in \C \setminus \{0\} : h_\mu(w) < -c\}$ containing $w_0$.
+Throughout Sections~\ref{sec:qp1}--\ref{sec:valley-bridge}, let $R \ge 1.24$
+be any support radius upper bound and let $\mu \in \cP(\overline{D(0, R)})$ be
+any Borel probability measure with $\int w\,d\mu = 1$ and
+$V := \int |w - 1|^2\,d\mu > 0.55$ (note that $R \ge \sqrt{1 + V} > \sqrt{1.55} > 1.24$
+holds automatically, and no equality $\sup_{\supp(\mu)} |w| = R$ is ever
+assumed). Set $M_{2+} := \max(1, \re m_2(\mu)) \in [1, R^2]$,
+$U_\mu(z) := \int \log|1 - wz|\,d\mu(w)$, and
+$h_\mu(w) := U_\mu(1/w) = V_\mu(w) - \log|w|$.
+Fix the rescaled base point
+\[
+  w_0 := R^2, \qquad z_0 := \frac{1}{w_0} = \frac{1}{R^2}.
+\]
+For every real $z \in (0, 1/R^2]$ and every $\tilde\mu \in \cP(\overline{D(0, R)})$
+with $\int w\,d\tilde\mu = 1$, Jensen's inequality gives
+\begin{align}\label{eq:jensen-base}
+  U_{\tilde\mu}(z)
+  &\le \frac{1}{2}\log\!\left(\int |1 - w z|^2\,d\tilde\mu(w)\right)
+  = \frac{1}{2}\log\!\left(1 - 2 z + z^2\int |w|^2\,d\tilde\mu\right) \nonumber\\
+  &\le \frac{1}{2}\log(1 - 2 z + R^2 z^2)
+  \le -\frac{1}{2}\,z.
+\end{align}
+In particular, $h_\mu(w_0) = U_\mu(z_0) \le -\frac{1}{2 R^2} < -c$ for any
+$0 < c \le c_*(R)$ from~\eqref{eq:cstar-def} (since $m_{f,\mathrm{sc}}(R)
+\le 0.18\,C_{\mathrm{SP}} < 0.070$ gives $c_*(R) < \frac{1}{2 R_{1,\mathrm{l}}(R)}
+< \frac{1}{2 R^2}$). Let $\cW_{-c}(\mu)$ be the connected component of
+$\{w \in \C \setminus \{0\} : h_\mu(w) < -c\}$ containing $w_0 = R^2$.
 
-Fix candidate $c \in (0, 0.002)$ and $\Delta := M_{2+}\,\widetilde\Delta \in (0, 0.002)$,
-set $r := 1 + \Delta$, and assume for contradiction that
-\begin{equation}\label{eq:qp1-contra}
-  \cW_{-c}(\mu) \cap \supp(\mu) \cap \{|w| > r\} = \emptyset.
+Fix candidate $c \in (0, \min(c_*(R), 0.002)]$ and
+$\Delta := M_{2+}\,\widetilde\Delta \in (0, 0.002)$, set $r := 1 + \Delta$,
+and apply three-step $(r, c)$-balayage: (i)~Poisson-balayaging
+$\mu|_{\{|w| < r\}}$ onto $\partial D(0, r)$ gives
+$\hat\mu \in \cP(\{r \le |w| \le R\})$ with $\int w\,d\hat\mu = 1$,
+$\re m_2(\hat\mu) = \re m_2(\mu)$, $\int |w - 1|^2\,d\hat\mu \ge V > 0.55$,
+$\supp(\hat\mu) \cap \{|w| > r\} = \supp(\mu) \cap \{|w| > r\}$, and
+$\Gamma_0 := \int (\re w - 1)_+\,d\hat\mu = \int (1 - \re w)_+\,d\hat\mu$.
+Since Poisson balayage replaces $V_{\mu|_{D(0, r)}}$ by its harmonic majorant
+on $D(0, r)$, we have $h_{\hat\mu} \ge h_\mu$ everywhere with equality on
+$\{|w| \ge r\}$; moreover, for $|w| \le \frac{1}{2}$ and every $u \in \supp(\hat\mu)$
+($|u| \ge r > 1$), $|u - w| \ge r - |w| \ge |w|$, whence $h_{\hat\mu}(w) \ge 0$
+on $\{|w| \le \frac{1}{2}\}$. Consequently,
+\begin{equation}\label{eq:w-half-confine}
+  \cW_{-c}(\hat\mu) \subset \cW_{-c}(\mu) \cap \left\{|w| > \frac{1}{2}\right\}.
 \end{equation}
-Apply three-step $(r, c)$-balayage: (i)~Poisson-balayaging $\mu|_{\{|w| < r\}}$
-onto $\partial D(0, r)$ gives $\hat\mu \in \cP(\{r \le |w| \le R\})$ with
-$\int w\,d\hat\mu = 1$, $\re m_2(\hat\mu) = \re m_2(\mu)$,
-$\int |w - 1|^2\,d\hat\mu \ge V > 0.55$, $\cW_{-c}(\hat\mu) \subset \cW_{-c}(\mu)$,
-and $\Gamma_0 := \int (\re w - 1)_+\,d\hat\mu = \int (1 - \re w)_+\,d\hat\mu$;
-(ii)~replacing $h_{\hat\mu}$ by $\max(h_{\hat\mu}, -c)$ outside
+We assume for contradiction that
+\begin{equation}\label{eq:qp1-contra}
+  \cW_{-c}(\hat\mu) \cap \supp(\hat\mu) \cap \{|w| > r\} = \emptyset.
+\end{equation}
+Continuing the balayage: (ii)~replacing $h_{\hat\mu}$ by $\max(h_{\hat\mu}, -c)$ outside
 $\cW_{-c}(\hat\mu)$, taking its u.s.c.\ regularization $\tilde h$, and
 Poisson-balayaging onto $\partial D(0, r)$ gives
 $\nu = \nu_{\mathrm{circ}} + \nu_{\mathrm{out}}$ ($\alpha := \nu_{\mathrm{circ}}(\C)$)
@@ -674,12 +712,13 @@ contradicting $V > 0.55$ (verified for all $R \ge 0$ in \texttt{ValleyBridgeCore
 
 \emph{Subcase~B2.} Pick $w_* = x_* + i M \in \supp(\hat\mu) \cap \{|w| > r\} \cap S_x$
 maximizing $M := |y_*| > y_0 = 0.25$ (assume $y_* = M > 0$ by conjugation
-symmetry; note $M < R$). We connect $z_0 = 1/R$ to $z_* = 1/w_*$ inside
-$\{U_{\hat\mu} < -c\}$ along three consecutive segments, contradicting
-$w_* \notin \cW_{-c}(\hat\mu)$:
+symmetry; note $M < R$). We connect the rescaled base point $z_0 = 1/R^2$ to
+$z_* = 1/w_*$ inside $\{U_{\hat\mu} < -c\}$ along three consecutive segments,
+contradicting $w_* \notin \cW_{-c}(\hat\mu)$:
 \begin{itemize}
-  \item \emph{Segment~1:} real interval $z \in [z_0, (1 + M^2)^{-1}]$ (from
-    $z_0$ to $(1 + M^2)^{-1}$, reversing direction if $z_0 > (1 + M^2)^{-1}$).
+  \item \emph{Segment~1:} real interval joining $z_0 = 1/R^2$ to $(1 + M^2)^{-1}$
+    (i.e., $[1/R^2, (1 + M^2)^{-1}]$ when $R^2 \ge 1 + M^2$, or
+    $[(1 + M^2)^{-1}, 1/R^2]$ when $R^2 < 1 + M^2$).
   \item \emph{Segment~2:} vertical segment $z(\lambda) = \frac{1 - i\lambda M}{1 + M^2}$,
     $\lambda \in [0, 1]$, joining $(1 + M^2)^{-1}$ to $(1 + i M)^{-1}$.
   \item \emph{Segment~3L or~3R:} reciprocal of the horizontal segment
@@ -707,24 +746,50 @@ we have $2\Delta + \Delta^2 < 7.6\times 10^{-5} < 0.01\,y_0^2$, so
   1 - x = \frac{y^2 - (2\Delta + \Delta^2)}{1 + x}
   > \frac{0.99\,y_0^2}{2.0001} > 0.49\,y_0^2.
 \end{equation}
-By Markov's inequality on $A_+ \subset \{x \notin S_x\}$ and~\eqref{eq:abad-circ-x},
-\begin{equation}\label{eq:pok-lb}
-  \hat\mu(A_{\mathrm{bad},\circ}) \le \frac{\Gamma_0}{0.49\,y_0^2}, \qquad
-  p_{\mathrm{ok}} := \hat\mu(A_{\mathrm{ok}})
-  \ge 1 - \!\left(\frac{1}{\eta_-} + \frac{1}{\eta_+} + \frac{1}{0.49\,y_0^2}\right)\Gamma_0
+By Markov's inequality on $\{x \notin S_x\}$ and~\eqref{eq:abad-circ-x},
+\begin{align}\label{eq:pok-lb}
+  \hat\mu(A_{\mathrm{bad},\circ}) &\le \frac{\Gamma_0}{0.49\,y_0^2}, \nonumber\\
+  p_{\mathrm{ok}} := \hat\mu(A_{\mathrm{ok}}) &\ge \hat\mu(A_{\mathrm{ok}} \cap S_x)
+  \ge p_{\mathrm{ok,lb}} := 1 - \!\left(\frac{1}{\eta_-} + \frac{1}{\eta_+} + \frac{1}{0.49\,y_0^2}\right)\Gamma_0
   > 0.90
-\end{equation}
+\end{align}
 for all $R \ge 1.24$ (using $\Gamma_0 < \gamma_0(1.24) < 0.00125$).
 
-On Segment~1 ($z \in (0, (1 + M^2)^{-1}]$), every $u = x + i y \in A_{\mathrm{ok}} \cap S_x$
-satisfies $M^2 z^2 \le (1 - z)z$ and hence
-$|1 - u z|^2 \le 1 - z[(2 x - 1) - (x^2 - 1)z] \le 1 - z\min(1 - 2\eta_-, 1 - \eta_+^2)
-= 1 - 0.58 z$, giving $\log|1 - u z| \le -0.29 z$. Meanwhile $\log|1 - u z| \le R z$
-for $u \notin S_x$ (mass $\le (\eta_-^{-1} + \eta_+^{-1})\Gamma_0$) and
-$\log|1 - u z| \le 1.002 z$ on $A_{\mathrm{bad},\circ}$. Since
-$\gamma_0(R)\bigl((\eta_-^{-1} + \eta_+^{-1})R + \frac{1.002}{0.49 y_0^2}\bigr)
-< (p_{\mathrm{ok}} - 0.05)\cdot 0.29$ for all $R \ge 1.24$, Segment~1 remains
-inside $\{U_{\hat\mu} < -c\}$.
+Segment~1 splits into two exhaustive cases according to the sign of
+$R^2 - (1 + M^2)$:
+\begin{itemize}
+  \item \emph{Case~1a ($R^2 \ge 1 + M^2$, so $z \in [1/R^2, (1 + M^2)^{-1}]$):}
+    Every $z$ on the segment satisfies $0 < z \le (1 + M^2)^{-1}$, hence
+    $M^2 z^2 \le (1 - z)z$. Thus every $u = x + i y \in A_{\mathrm{ok}} \cap S_x$
+    obeys $|1 - u z|^2 \le 1 - z[(2 x - 1) - (x^2 - 1)z] \le 1 - z\min(1 - 2\eta_-, 1 - \eta_+^2)
+    = 1 - 0.58 z$, giving $\log|1 - u z| \le -0.29 z$. Meanwhile
+    $\log|1 - u z| \le R z$ for $u \notin S_x$ (mass $\le (\eta_-^{-1} + \eta_+^{-1})\Gamma_0$)
+    and $\log|1 - u z| \le 1.002 z$ on $A_{\mathrm{bad},\circ}$
+    (mass $\le \Gamma_0/(0.49 y_0^2)$). Using the disjoint partition
+    $\supp(\hat\mu) = (A_{\mathrm{ok}} \cap S_x) \sqcup \{x \notin S_x\} \sqcup A_{\mathrm{bad},\circ}$
+    and $z \ge 1/R^2$,
+    \[
+      U_{\hat\mu}(z)
+      \le -z\!\left[0.29\,p_{\mathrm{ok,lb}}
+        - \Gamma_0\!\left(\!\left(\frac{1}{\eta_-} + \frac{1}{\eta_+}\right) R
+        + \frac{1.002}{0.49 y_0^2}\right)\right]
+      < -0.0145\,z \le -\frac{0.0145}{R^2} < -c_*(R),
+    \]
+    certified across all $R \ge 1.24$ (with $> 84\times$ margin over $c_*(R)$,
+    using the universal bound $m_{f,\mathrm{sc}}(R) \le 0.18\,C_{\mathrm{SP}} < 0.070$)
+    in \texttt{scripts/certify\_effective\_lock1\_iv.py}.
+  \item \emph{Case~1b ($R^2 < 1 + M^2$, so $z \in [(1 + M^2)^{-1}, 1/R^2]$):}
+    Every $z$ on the segment satisfies $0 < z \le 1/R^2$, so Jensen's
+    inequality~\eqref{eq:jensen-base} applies directly and gives, using $M < R$,
+    \[
+      U_{\hat\mu}(z) \le -\frac{1}{2}\,z \le -\frac{1}{2(1 + M^2)}
+      < -\frac{1}{2(1 + R^2)} < -c_*(R)
+    \]
+    in one line, with no $\Gamma_0$ estimate needed (certified with $> 114\times$
+    margin over $c_*(R)$ across all $R \ge 1.24$ in
+    \texttt{scripts/certify\_effective\_lock1\_iv.py}).
+\end{itemize}
+In both cases, Segment~1 remains strictly inside $\{U_{\hat\mu} < -c\}$.
 
 \emph{Step~B2.2 (3-segment parameters and unimodal $K$-constants).}
 Table~\ref{tab:caseB-segments} collects the parameters $(\tau_w, B_{\mathrm{abs}})$,
@@ -993,9 +1058,12 @@ Substituting $u := 1/R \in [0, 1/1.24]$ renders the inequality
 \end{equation}
 a compact 1D problem certified continuously for ALL $R \in [1.24, \infty)$ on
 all three segments in 50-digit outward-rounded \texttt{mpmath.iv} by
-\texttt{scripts/certify\_effective\_lock1\_iv.py}. Thus
-$U_{\hat\mu}(z) \le -0.02\,\mathrm{neg}/T_{\max}^2 < -c_*(R)$ along the entire
-3-segment path, forcing $w_* \in \cW_{-c}(\hat\mu)$, contradiction.
+\texttt{scripts/certify\_effective\_lock1\_iv.py}, together with the path-depth
+bound $0.02\,\mathrm{neg}/T_{\max}^2 > c_*(R)$ (certified across all
+$u \in [0, 25/31]$ using $m_{f,\mathrm{sc}}(R) \le 0.18\,C_{\mathrm{SP}} < 0.070$).
+Thus $U_{\hat\mu}(z) \le -0.02\,\mathrm{neg}/T_{\max}^2 < -c_*(R)$ along the
+entire 3-segment path from $z_0 = 1/R^2$ to $z_* = 1/w_*$, forcing
+$w_* \in \cW_{-c}(\hat\mu)$, contradiction.
 \end{proof}
 
 Fix the radial bootstrap fractions $\theta_{0,\mathrm{t1}} := 0.82$,
@@ -1041,9 +1109,9 @@ radius $R_1 \ge R_{1,\min}(R)$. If $0 \in \Omega_K$ and $\alpha > 0$, then
 \begin{equation}\label{eq:fubini-c-lb}
   c \ge \alpha\,\frac{m_{f,\mathrm{sc}}(R)}{R_1^2}.
 \end{equation}
-Moreover, $\widetilde\Delta_*(R) = \Omega(R^{-5}(\log R)^{-1})$ is strictly
-decreasing on $[1.24, \infty)$ with
-$\widetilde\Delta_*(32.032) \ge 3.268\times 10^{-10}$ and
+Moreover, $\widetilde\Delta_*(R) = \Omega(R^{-5}(\log R)^{-1})$ and
+$m_{f,\mathrm{sc}}(R) \le 0.18\,C_{\mathrm{SP}} < 0.070$ for all $R \ge 1.24$,
+with $\widetilde\Delta_*(32.032) \ge 3.268\times 10^{-10}$ and
 $m_{f,\mathrm{sc}}(32.032) \ge 0.05944$.
 \end{theorem}
 
@@ -1084,8 +1152,10 @@ $f \le -m_{f,\mathrm{sc}}(R)/R_1^2$ on $\partial D(0, r)$. Fubini's theorem
 with $\int \re u\,d\nu = 1$ then gives
 $-c \le \int_S h_\nu\,d\lambda_{b_*} = \int_{\partial D(0, r)} f\,d\nu_{\mathrm{circ}}
 + \int_K f\,d\nu_{\mathrm{out}} \le -\alpha\,m_{f,\mathrm{sc}}(R)/R_1^2$,
-proving~\eqref{eq:fubini-c-lb}. Strict monotonicity of $\widetilde\Delta_*(R)$
-follows from Theorem~\ref{thm:15tier-usgc} and~\eqref{eq:2tier-radii}.
+proving~\eqref{eq:fubini-c-lb}. The universal upper bound
+$m_{f,\mathrm{sc}}(R) \le 0.18\,R_{1,\mathrm{t1}}^2 m_{f,0}(R_{1,\mathrm{t1}})
+\le 0.18\,C_{\mathrm{SP}} < 0.070$ follows directly from
+Theorem~\ref{thm:15tier-usgc} and~\eqref{eq:mf-sc-def}.
 \end{proof}
 
 % ============================================================================
@@ -1143,7 +1213,9 @@ $|\nabla(U_{\hat\mu}(z) + \re z)| \le \frac{u_2}{s_1} + \frac{u_3}{s_1^2} +
 \frac{1}{s_1^2(s_1 - R^{-1/3})} = \kappa = 0.89 < 2/\sqrt{5}$ and
 $|U_{\hat\mu}(z) + \re z| \le \frac{\kappa}{2}\rho$ on $\overline{D(0, \rho)}$.
 Cap-descent (Lemma~\ref{lem:2tier-containment}(1)) gives
-$K \subset \{|w| \le R_{1,\kappa}\}$, and evaluating at $z = \rho$ yields
+$K \subset \{|w| \le R_{1,\kappa}\}$ (connecting $\overline{D(0, \rho)} \cap \{U_{\hat\mu} < -c\}$
+to $\rho = 1/R_{1,\kappa}$ and hence to $z_0 = 1/R^2$ along $[\rho, 1/R^2]$
+via~\eqref{eq:jensen-base}), and evaluating at $z = \rho$ yields
 $-h_{\hat\mu}(R_{1,\kappa})/R_{1,\kappa}^2 \ge (1 - 0.5\kappa)\rho^3 = (1 - 0.5\kappa)/(s_1^3 R^4)$.
 \end{proof}
 
@@ -1223,15 +1295,19 @@ with $|w_{\mathrm{deep}}| \ge 1.538 R$ satisfying
   \ge \frac{C_4(R)}{R^4},
 \end{equation}
 where $C_4(R) := \min(C_{4,1}(R), C_{4,2}(R), C_{4,3a}(R), C_{4,3b}(R), C_{4,4}(R)) > 0$
-satisfies $C_4(32.032) \ge 0.013566$, $\inf_{R \ge 1.24} C_4(R) > 0.0024$, and
-$C_4(R)/R^4$ is strictly decreasing on $[1.24, \infty)$. Setting
+satisfies $C_4(32.032) \ge 0.013566$ and $\inf_{R \ge 1.24} C_4(R) > 0.0024$.
+Setting
 \begin{equation}\label{eq:cstar-def}
   c_*(R) := \frac{\min\!\bigl(\frac{1}{2 R^2 R_{1,\mathrm{t2}}(R)^2},\;\frac{C_4(R)}{R^4}\bigr)\,m_{f,\mathrm{sc}}(R)}
     {\log 2 + \frac{0.37}{R_{1,\min}(R)^2} + \frac{1}{R}},
 \end{equation}
-$c_*(R) = \Omega(R^{-4})$ is strictly decreasing on $[1.24, \infty)$ with
-$c_*(32.032) \ge 1.057\times 10^{-9}$, and~\eqref{eq:qp1-contra} fails at
-$c = c_*(R)$ and $\widetilde\Delta = \widetilde\Delta_*(R)$.
+$c_*(R) = \Omega(R^{-4})$ satisfies $c_*(32.032) \ge 1.057\times 10^{-9}$,
+and~\eqref{eq:qp1-contra} fails at $c = c_*(R)$ and
+$\widetilde\Delta = \widetilde\Delta_*(R)$. Consequently, for every
+$\mu \in \cP(\overline{D(0, R)})$ with $\int w\,d\mu = 1$ and
+$\int |w - 1|^2\,d\mu > 0.55$, there exists $w_* \in \supp(\mu)$ with
+$|w_*| \ge 1 + M_{2+}\,\widetilde\Delta_*(R)$ whose reciprocal $z_* = 1/w_*$
+connects to $z_0 = 1/R^2$ inside $\{z \in D(0, 2) : U_\mu(z) < -c_*(R)\}$.
 \end{theorem}
 
 \begin{proof}
@@ -1598,11 +1674,12 @@ $R^{1/3} > u_{3,\min,4}$ yields
 
 Substituting into~\eqref{eq:maria-balance} (using $w_{\mathrm{deep}} = R^2$ in
 Tiers~1--2 or~\eqref{eq:valley-bridge-c4} in Large-$\Gamma_0$) forces
-$c > c_*(R)$, contradicting $c = c_*(R)$. Hence there exists
-$w_* \in \supp(\mu_{\mathrm{orig}})$ with
-$|w_*|/m_1 - 1 \ge M_{2+}\,\widetilde\Delta_*(R)$ whose reciprocal
-$z_* = 1/w_*$ connects to $z_0 = 1/R$ inside
-$\{z \in D(0, 2 R) : U_{\mu_{\mathrm{orig}}}(z) < -c_*(R)\}$.
+$c > c_*(R)$, contradicting $c = c_*(R)$. Hence~\eqref{eq:qp1-contra} fails,
+so there exists $w_* \in \supp(\hat\mu) \cap \{|w| > r\} = \supp(\mu) \cap \{|w| > r\}$
+(giving $|w_*| \ge 1 + M_{2+}\,\widetilde\Delta_*(R)$) in
+$\cW_{-c_*(R)}(\hat\mu) \subset \cW_{-c_*(R)}(\mu) \cap \{|w| > \frac{1}{2}\}$
+by~\eqref{eq:w-half-confine}. Passing to $z = 1/w$, $z_* = 1/w_*$ connects to
+$z_0 = 1/R^2$ inside $\{z \in D(0, 2) : U_\mu(z) < -c_*(R)\}$.
 \end{proof}
 
 % ============================================================================
@@ -1610,19 +1687,40 @@ $\{z \in D(0, 2 R) : U_{\mu_{\mathrm{orig}}}(z) < -c_*(R)\}$.
 \label{sec:step1}
 % ============================================================================
 
-Apply Theorem~\ref{thm:valley-bridge} directly to the finite-$n$ empirical
-measure $\mu_n$ of a normalized $P \in \cP_n$ with $|m_1^{(n)}| > 1/R_0$ and
-$V > 0.55$ ($R \in (1.24, R_0)$). Rotate so $m_1 := m_1^{(n)} > 0$, set
-$m := n - 1$, $m_2 := m_2^{(n)}$, and $M_{2+} := \max(1, R^2\re m_2)$.
-By Theorem~\ref{thm:valley-bridge} and strict monotonicity of $c_*$ and
-$\widetilde\Delta_*$, there exists a critical point $\zeta_{j_*} = 1/w_{j_*}$
-satisfying
+Let $P \in \cP_n$ be normalized with $|m_1^{(n)}| > 1/R_0$ and
+$V = R_{\mathrm{true}}^2\Var(\mu_n) > 0.55$, where
+$R_{\mathrm{true}} := 1/|m_1^{(n)}| \in (1.24, R_0)$. Rotate so
+$m_1 := m_1^{(n)} > 0$, set $m := n - 1$, $m_2 := m_2^{(n)}$, and
+$M_{2+} := \max(1, R_{\mathrm{true}}^2\re m_2) \in [1, R_{\mathrm{true}}^2] \subset [1, R_0^2]$.
+Rescaling $w \mapsto w/m_1$ maps $\mu_n \in \cP(\overline{\D})$ to a
+probability measure $\mu \in \cP(\overline{D(0, R_{\mathrm{true}})}) \subset
+\cP(\overline{D(0, R_0)})$ with $\int w\,d\mu = 1$ and
+$\int |w - 1|^2\,d\mu = V > 0.55$. Because
+Sections~\ref{sec:qp1}--\ref{sec:valley-bridge} require only the support upper
+bound $\supp(\mu) \subset \overline{D(0, R)}$ and never use equality
+$\sup_{\supp(\mu)} |w| = R$, we apply Theorem~\ref{thm:valley-bridge}
+\emph{directly with $R := R_0$} (no monotonicity of $C_4$, $c_*$, or
+$\widetilde\Delta_*$ is needed). This produces a critical point
+$\zeta_{j_*} = 1/w_{j_*}$ satisfying
 \begin{equation}\label{eq:witness-props}
   \frac{|w_{j_*}|}{m_1} = 1 + \Delta' \ge 1 + \Delta_0,
   \qquad \Delta_0 := M_{2+}\,\widetilde\Delta_*(R_0) \le 0.03\,\gamma_0(R_0) < \frac{1}{500},
 \end{equation}
-such that $z_* := \zeta_{j_*}$ lies in the same connected component of
-$\{z \in D(0, 2 R) : U_{\mu_n}(z) < -c_*(R_0)\}$ as $z_0 := 1/R$.
+such that the rescaled reciprocal $m_1\zeta_{j_*}$ connects to $1/R_0^2$ inside
+$\{z \in D(0, 2) : U_\mu(z) < -c_*(R_0)\}$. Moreover, every $z$ on the real
+interval $[1/R_0^2, 1/R_{\mathrm{true}}^2] \subset D(0, 1)$ satisfies
+$0 < z \le 1/R_{\mathrm{true}}^2$, so Jensen's inequality~\eqref{eq:jensen-base}
+applied to $\mu \in \cP(\overline{D(0, R_{\mathrm{true}})})$ gives
+$U_\mu(z) \le -\frac{1}{2} z \le -\frac{1}{2 R_0^2} < -c_*(R_0)$.
+Concatenating this real segment with the path to $m_1\zeta_{j_*}$ and rescaling
+back to original coordinates via $u = R_{\mathrm{true}} z$
+($U_{\mu_n}(u) = U_\mu(u / R_{\mathrm{true}})$), we conclude that
+$z_* := \zeta_{j_*}$ lies in the same connected component of
+$\{u \in D(0, 2 R_{\mathrm{true}}) : U_{\mu_n}(u) < -c_*(R_0)\}$ as
+$z_0^{\mathrm{orig}} := R_{\mathrm{true}}\cdot (1/R_{\mathrm{true}}^2) = 1/R_{\mathrm{true}} = m_1$.
+
+In Subsections~\ref{sec:step1}.1--\ref{sec:step1}.2 below, write simply
+$R := R_{\mathrm{true}} = 1/m_1 \in (1.24, R_0)$ and $z_0 := z_0^{\mathrm{orig}} = 1/R$.
 
 \subsection{Second-Order Step~1 via the Cubic Weierstrass Factor}
 
