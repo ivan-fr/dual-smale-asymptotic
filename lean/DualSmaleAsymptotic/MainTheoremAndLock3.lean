@@ -111,13 +111,8 @@ theorem dualSmaleMaxPoly_nonneg (P : Polynomial ℂ) (n : ℕ) (hn : 2 ≤ n)
     (ζ : Fin (n - 1) → ℂ) :
     0 ≤ dualSmaleMaxPoly P n hn ζ := by
   unfold dualSmaleMaxPoly
-  have h0 :
-      ‖(n : ℂ) * P.eval (ζ ⟨0, by omega⟩) / ζ ⟨0, by omega⟩‖ ≤
-        Finset.sup' Finset.univ ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
-          (fun k : Fin (n - 1) => ‖(n : ℂ) * P.eval (ζ k) / ζ k‖) :=
-    Finset.le_sup' (f := fun k : Fin (n - 1) => ‖(n : ℂ) * P.eval (ζ k) / ζ k‖)
-      (Finset.mem_univ ⟨0, by omega⟩)
-  exact le_trans (norm_nonneg _) h0
+  rw [Finset.le_sup'_iff]
+  exact ⟨⟨0, by omega⟩, Finset.mem_univ _, norm_nonneg _⟩
 
 private lemma continuous_poly_eval_line (Q : Polynomial ℂ) (z : ℂ) :
     Continuous (fun t : ℝ => Q.eval ((t : ℂ) * z)) := by
@@ -150,10 +145,10 @@ private lemma hasDerivAt_poly_eval_div_line (P : Polynomial ℂ) {z : ℂ} (hz :
     | zero =>
       have hfun : (fun s : ℝ => z⁻¹ * (Polynomial.monomial 0 c).eval ((s : ℂ) * z)) =
           fun _ => z⁻¹ * c := by
-        ext s; simp [Polynomial.eval_monomial]
+        ext s; simp
       rw [hfun]
       refine (hasDerivAt_const t (z⁻¹ * c)).congr_deriv ?_
-      simp [Polynomial.derivative_monomial]
+      simp
     | succ m =>
       have hpow : HasDerivAt (fun s : ℝ => s ^ (m + 1)) (((m + 1 : ℕ) : ℝ) * t ^ m) t := by
         refine ((hasDerivAt_id' t).pow (m + 1)).congr_deriv ?_
@@ -164,7 +159,7 @@ private lemma hasDerivAt_poly_eval_div_line (P : Polynomial ℂ) {z : ℂ} (hz :
           (fun s : ℝ => (s ^ (m + 1) : ℝ) • (c * z ^ m)) := by
         ext s
         simp only [Polynomial.eval_monomial, Complex.real_smul, Complex.ofReal_pow]
-        rw [mul_pow, pow_succ']
+        rw [mul_pow, pow_succ' z m]
         calc z⁻¹ * (c * ((s : ℂ) ^ (m + 1) * (z * z ^ m)))
             = (z⁻¹ * z) * ((s : ℂ) ^ (m + 1) * (c * z ^ m)) := by ring
           _ = (s : ℂ) ^ (m + 1) * (c * z ^ m) := by rw [hz_cancel, one_mul]
@@ -263,8 +258,9 @@ theorem eval_div_eq_dualSmaleQ {P : Polynomial ℂ} {n : ℕ} (hn : 2 ≤ n)
     calc ((m + 1 : ℕ) : ℂ) * (t : ℂ) ^ m * (c m / ((m + 1 : ℕ) : ℂ))
         = (c m / ((m + 1 : ℕ) : ℂ) * ((m + 1 : ℕ) : ℂ)) * (t : ℂ) ^ m := by ring
       _ = c m * (t : ℂ) ^ m := by rw [div_mul_cancel₀ _ hm1_ne]
-  have hcont : Continuous (fun t : ℝ => ∑ m ∈ Finset.range n, c m * (t : ℂ) ^ m) :=
-    continuous_finset_sum _ (fun m _ => continuous_const.mul (Complex.continuous_ofReal.pow m))
+  have hcont : Continuous (fun t : ℝ => ∑ m ∈ Finset.range n, c m * (t : ℂ) ^ m) := by
+    rw [← hfun_eq]
+    exact continuous_poly_eval_line (Polynomial.derivative P) ζ_j
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hH_deriv (hcont.intervalIntegrable 0 1)]
   have hH1 : H 1 = dualSmaleQuotient n w j := by
     dsimp only [H, c]
@@ -294,8 +290,8 @@ theorem dualSmaleMaxPoly_eq_max_quotient {P : Polynomial ℂ} {n : ℕ} {ζ : Fi
       Finset.sup' Finset.univ ⟨⟨0, by have := hP.hn; omega⟩, Finset.mem_univ _⟩
         (fun j : Fin (n - 1) => ‖(n : ℂ) * dualSmaleQuotient n (invCrit ζ) j‖) := by
   unfold dualSmaleMaxPoly
-  refine Finset.sup'_congr rfl ?_
-  intro j _
+  congr 1
+  funext j
   rw [mul_div_assoc, eval_div_eq_dualSmaleQ_poly hP j]
 
 /-! ### Part 2: End-to-End Lock 3 (Main Theorem 4 & Wave-10 Rouché Lock 3) for `P : Polynomial ℂ` -/
@@ -471,8 +467,11 @@ theorem lock3_strict_gt_one_poly {P : Polynomial ℂ} {n K : ℕ} {ζ : Fin (n -
     have hmul : ((2 : ℕ) : ℝ) * (1 / 2 : ℝ) = 1 := by norm_num
     rw [hmul, Real.rpow_one]
   have hpow_eq : (2 * (4 : ℝ) ^ (1 / η)) ^ K = (4 : ℝ) ^ ((1 / 2 + 1 / η) * (K : ℝ)) := by
-    rw [h2_eq, ← Real.rpow_add (by norm_num : (0 : ℝ) < 4), ← Real.rpow_natCast,
-      ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 4)]
+    calc (2 * (4 : ℝ) ^ (1 / η)) ^ K
+        = ((4 : ℝ) ^ (1 / 2 : ℝ) * (4 : ℝ) ^ (1 / η)) ^ K := by rw [← h2_eq]
+      _ = ((4 : ℝ) ^ (1 / 2 + 1 / η)) ^ K := by rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 4)]
+      _ = (4 : ℝ) ^ ((1 / 2 + 1 / η) * (K : ℝ)) := by
+            rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 4)]
   have hexp_lt : (n : ℝ) < (1 / 2 + 1 / η) * (K : ℝ) := by
     have hK_div_η : ((n - 1 : ℕ) : ℝ) ≤ (K : ℝ) / η := by
       rw [le_div_iff₀ hη_pos, mul_comm]
@@ -555,7 +554,6 @@ theorem lock3_rouche_strict_gt_one_poly {P : Polynomial ℂ} {n K : ℕ} {ζ : F
     have hlhs : δ * ((roucheS - roucheEps1) * r0Wave9 δ η) = p * (4 : ℝ) ^ (1 / η) := by
       dsimp only [p, r0Wave9]
       field_simp [ne_of_gt hδ_pos]
-      ring
     have hrhs : δ * ((n : ℝ) * r_n) = δ * (n : ℝ) * r_n := by ring
     linarith
   -- Step 2: `log (4^n) < log ((p * 4^(1/η))^K)`.
@@ -588,7 +586,10 @@ theorem lock3_rouche_strict_gt_one_poly {P : Polynomial ℂ} {n K : ℕ} {ζ : F
           (K : ℝ) * (Real.log p + (1 / η) * Real.log 4) := by
       rw [Real.log_pow, Real.log_mul (ne_of_gt hp_pos) (ne_of_gt h4pow_pos),
         Real.log_rpow (by norm_num : (0 : ℝ) < 4)]
-    have hexp := Real.exp_lt_exp.mpr (by rw [← hlog_lhs, ← hlog_rhs]; exact hlog_lt)
+    have hlog_ineq : Real.log ((4 : ℝ) ^ n) < Real.log ((p * (4 : ℝ) ^ (1 / η)) ^ K) := by
+      rw [hlog_lhs, hlog_rhs]
+      exact hlog_lt
+    have hexp := Real.exp_lt_exp.mpr hlog_ineq
     rwa [Real.exp_log (by positivity), Real.exp_log (by positivity)] at hexp
   have hthr : (4 : ℝ) ^ n < (δ * (n : ℝ) * r_n) ^ K :=
     lt_of_lt_of_le h4n_lt (pow_le_pow_left₀ (by positivity) (le_of_lt hbase_gt) K)
