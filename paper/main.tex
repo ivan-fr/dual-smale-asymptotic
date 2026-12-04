@@ -41,10 +41,11 @@
 \address{ESIEE-IT, France}
 \email{ivan.besevic@edu.esiee-it.fr}
 \thanks{ORCID: \texttt{0009-0004-4124-1465}. A standalone $16$-page core
-journal extract (\texttt{paper/short\_core.pdf}), reproducible verification
-scripts, and pure-kernel Lean~4.36.0 formalization ($568$ audited auxiliary
-lemmas and polynomial-level theorems across $28$ modules, CI green) are hosted
-at \url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
+journal extract (\texttt{paper/short\_core.pdf}), a standalone $13$-page
+Effective Lock~1 note (\texttt{paper/effective\_lock1.pdf}), reproducible
+verification scripts, and pure-kernel Lean~4.36.0 formalization ($586$ audited
+auxiliary lemmas and polynomial-level theorems across $29$ modules, CI green)
+are hosted at \url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
 
 \date{December 4, 2026}
 
@@ -2356,16 +2357,21 @@ and let $\nu = \nu_{\mathrm{circ}} + \nu_{\mathrm{out}}$
 ($\nu_{\mathrm{circ}} := \nu|_{\partial\D}$, $\nu_{\mathrm{out}} := \nu|_{\{|w|>1\}}$)
 be the measure produced by Theorem~\ref{thm:balayage}. Set
 $K := \overline{\supp(\nu) \cap \{|w| > 1\}} \subset \{|w| \ge 1\}$. By upper
-semicontinuity of $h_\nu$ on $\C \setminus \{0\}$, $h_\nu \ge 0$ everywhere on
-$K$; hence $V_{\nu_{\mathrm{out}}}(w) \ge \log|w| - V_{\nu_{\mathrm{circ}}}(w)
-> -\infty$ on $K$, so $\nu_{\mathrm{out}}$ has finite logarithmic energy and
-assigns zero mass to polar sets. Let $\Omega_K$ be the unbounded component of
-$\C \setminus K$. We consider three exhaustive subcases:
+semicontinuity of $h_\nu$ on $\C \setminus \{0\}$, $h_\nu \ge 0$ on $K$, so
+$-V_\nu(w) \le -\log|w| \le 0 < +\infty$ everywhere on $K$; hence $\nu$ (both
+$\nu_{\mathrm{out}}$ and $\nu_{\mathrm{circ}}|_{K \cap \partial\D}$) charges no
+polar subset of $K$ (Saff--Totik~\cite[Ch.~I, Theorem~1.3]{SaffTotik1997}). Let
+$\Omega_K$ be the unbounded component of $\C \setminus K$. We consider three
+exhaustive subcases:
 \begin{itemize}
   \item \emph{Subcase A ($\nu_{\mathrm{circ}} = 0$ or $0 \notin \Omega_K$).}
-    Let $\omega_K \in \cP(\partial\Omega_K)$ be the unweighted equilibrium
-    measure of $K$, with $V_{\omega_K}(u) = \log\capc(K) + g_{\Omega_K}(u, \infty)$
-    q.e.\ on $\C$. By Fubini,
+    Let $\omega_K \in \cP(\partial\Omega_K)$ be the equilibrium measure of $K$,
+    with $V_{\omega_K}(u) = \log\capc(K) + g_{\Omega_K}(u, \infty)$ outside the
+    irregular boundary set $E_{\mathrm{irr}} \subset \partial\Omega_K \subset K$.
+    By Kellogg's theorem $E_{\mathrm{irr}}$ is polar, so
+    $\nu_{\mathrm{out}}(E_{\mathrm{irr}}) = \nu_{\mathrm{circ}}(E_{\mathrm{irr}}) = 0$
+    and $V_{\omega_K} = \log\capc(K)$ holds $\nu_{\mathrm{circ}}$-a.e.\ on
+    $K \cap \partial\D$. By Fubini (and $0 \notin K$),
     \[
       0 \le \int_K h_\nu\,d\omega_K
       = \int_{\partial\D} g_{\Omega_K}(u, \infty)\,d\nu_{\mathrm{circ}}(u)
@@ -2373,10 +2379,10 @@ $\C \setminus K$. We consider three exhaustive subcases:
     \]
     If $\nu_{\mathrm{circ}} = 0$ and $0 \in \Omega_K$, the RHS is
     $-g_{\Omega_K}(0, \infty) < 0$, contradiction. If $0 \notin \Omega_K$, then
-    since $\D$ is connected and disjoint from $K$, $\overline{\D}$ is disjoint
-    from $\Omega_K$, so $g_{\Omega_K}(\cdot, \infty) \equiv 0$ on $\overline{\D}$
-    and $\int_{\partial\Omega_K} h_\nu\,d\omega_K = 0$. Since $h_\nu \ge 0$ on
-    $K$ and $h_\nu$ is bounded and harmonic on $\Omega_K$, this forces
+    $\overline{\D} \cap \Omega_K = \emptyset$, so $g_{\Omega_K}(\cdot, \infty) = 0$
+    holds $\nu_{\mathrm{circ}}$-a.e.\ on $\partial\D$ and
+    $\int_{\partial\Omega_K} h_\nu\,d\omega_K = 0$. Since $h_\nu \ge 0$ on $K$
+    and $h_\nu$ is bounded and harmonic on $\Omega_K$, this forces
     $h_\nu \equiv 0$ on $\Omega_K$, contradicting
     $h_\nu(w) = -\re(1/w) + O(|w|^{-2})$ at $\infty$.
   \item \emph{Subcase B ($\supp(\nu_{\mathrm{out}}) \subset \{\re(w) \le 1\}$).}
@@ -2392,12 +2398,14 @@ $\C \setminus K$. We consider three exhaustive subcases:
     Since $\nu_{\mathrm{out}}$ has finite energy, there exists $\delta > 0$ with
     $\capc(K_\delta) > 0$, where $K_\delta := K \cap \{\re(w) \ge 1 + \delta\}$.
     For each $b \ge 0$, let $\lambda_b \in \cP(K)$ be the unique weighted
-    logarithmic equilibrium measure for external field $Q(u) = -b\re(u)$ with
-    modified Robin constant $F(b)$ (Saff--Totik~\cite[Theorem~I.1.3]{SaffTotik1997}):
-    $V_{\lambda_b}(u) + b\re(u) \le F(b)$ q.e.\ on $K$ and $\ge F(b)$
-    everywhere on $S_b := \supp(\lambda_b)$. Define
-    $\Delta(b) := F(b) - V_{\lambda_b}(0) - b$, which is continuous on $[0, \infty)$
-    (since $0 \notin K$). At $b = 0$, $\lambda_0 = \omega_K$, so
+    equilibrium measure for external field $Q_b(u) = -b\re(u)$ with modified
+    Robin constant $F(b)$: $V_{\lambda_b}(u) + b\re(u) \le F(b)$ q.e.\ on $K$
+    and $\ge F(b)$ on $S_b := \supp(\lambda_b)$. By uniqueness of the minimizer
+    and lower semicontinuity of the weighted energy functional
+    (Saff--Totik~\cite[Ch.~I, Theorem~1.3 and \S I.4]{SaffTotik1997}),
+    $b \mapsto \lambda_b$ is weak-$\ast$ continuous on $[0, \infty)$, whence
+    $b \mapsto F(b)$, $b \mapsto V_{\lambda_b}(0)$ ($0 \notin K$), and
+    $\Delta(b) := F(b) - V_{\lambda_b}(0) - b$ are continuous on $[0, \infty)$. At $b = 0$, $\lambda_0 = \omega_K$, so
     $\Delta(0) = -g_{\Omega_K}(0, \infty) < 0$. As $b \to +\infty$, integrating
     $V_{\lambda_b}(u) + b\re(u) \le F(b)$ against $\omega_{K_\delta}$ gives
     $F(b) \ge \log\capc(K_\delta) + b(1+\delta)$, while $V_{\lambda_b}(0) = O(1)$,
@@ -4567,46 +4575,52 @@ non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 
 \paragraph{Pure-kernel Lean~4.36.0 formalization (scope and boundary).}
 Main Theorems~1--4 are proved on paper in Sections~\ref{sec:contour}--\ref{sec:assembly}
-(and extracted in standalone $16$-page journal form in \texttt{paper/short\_core.pdf}).
-To machine-check the algebraic, real-analytic, univalence, stability, and
-threshold-assembly backbone, the companion directory \texttt{lean/} formalizes
-$568$ auxiliary lemmas and polynomial-level theorems across twenty-eight
-Lean~4.36.0 / Mathlib4 modules (\texttt{Basic}, \texttt{WeierstrassAndStability},
-\texttt{OriginCornerAlgebra}, \texttt{CapacityTruncation}, \texttt{ACFAlgebra},
-\texttt{GoldenAndBernoulli}, \texttt{CesaroFejerHalfDisk},
-\texttt{CenteredLocalBallCore}, \texttt{EffectiveLockCore},
-\texttt{PerturbedACFCore}, \texttt{GraceHeawoodUnivalence},
-\texttt{EffectiveThresholdAssembly}, \texttt{N0CrusherCore},
-\texttt{RGCascadeAndU0Core}, \texttt{SuperCrusherCore},
+(extracted in standalone $16$-page journal form in \texttt{paper/short\_core.pdf},
+with the effective Lock~1 proof isolated in standalone $13$-page form in
+\texttt{paper/effective\_lock1.pdf}).
+To machine-check the algebraic, real-analytic, univalence, stability, Step~1
+Laplace, and threshold-assembly backbone, the companion directory \texttt{lean/}
+formalizes $586$ auxiliary lemmas and polynomial-level theorems across
+twenty-nine Lean~4.36.0 / Mathlib4 modules (\texttt{Basic},
+\texttt{WeierstrassAndStability}, \texttt{OriginCornerAlgebra},
+\texttt{CapacityTruncation}, \texttt{ACFAlgebra}, \texttt{GoldenAndBernoulli},
+\texttt{CesaroFejerHalfDisk}, \texttt{CenteredLocalBallCore},
+\texttt{EffectiveLockCore}, \texttt{PerturbedACFCore},
+\texttt{GraceHeawoodUnivalence}, \texttt{EffectiveThresholdAssembly},
+\texttt{N0CrusherCore}, \texttt{RGCascadeAndU0Core}, \texttt{SuperCrusherCore},
 \texttt{FinalClosuresCore}, \texttt{ValleyBridgeCore},
 \texttt{Case2AndMasterMeasureCore}, \texttt{RealAndKStarCore},
 \texttt{LocalACFAndZeroMeanCore}, \texttt{DeepCase2Core},
 \texttt{Wave12GWSAndUnivalenceCore}, \texttt{Wave13ConformalEikonalCore},
 \texttt{Wave14FejerAndWallACore}, \texttt{Wave15Delta0AndWallACore},
-\texttt{MainTheoremAndLock3}, \texttt{PrincipalUnivalenceLock3}, and
-\texttt{UnconditionalLock2}).
+\texttt{MainTheoremAndLock3}, \texttt{PrincipalUnivalenceLock3},
+\texttt{UnconditionalLock2}, and \texttt{EffectiveLock1Reduction}).
 In particular, for an actual Mathlib polynomial $P \in \C[X]$ (via the exact
-FTC bridge \texttt{eval\_div\_eq\_dualSmaleQ\_poly}):
-(i)~\texttt{UnconditionalLock2.lean} \emph{proves Lock~2 unconditionally}
+FTC bridge \texttt{eval\_div\_eq\_dualSmaleQ\_poly}), no lock in Main Theorem~1
+remains a black-box hypothesis concluding $1 < M$:
+(i)~\texttt{UnconditionalLock2.lean} proves Lock~2 unconditionally
 (\texttt{lock2\_wave10\_unconditional\_poly}) for every non-extremal $P$
 ($\Var(\mu_n) > 0$) with $1/R_0 < |m_1^{(n)}|$, $R^2 \Var(\mu_n) \le 0.55$,
-and $n \ge 140 R_0^4 + 60001$, completely eliminating
-\texttt{Lock2EffectiveAnalyticHyp} from the Main Theorem~1 assembly
-(\texttt{main\_theorem\_1\_from\_lemniscate\_and\_unconditional\_lock2\_poly});
-(ii)~\texttt{PrincipalUnivalenceLock3.lean} \emph{proves unconditionally} the
+and $n \ge 140 R_0^4 + 60001$;
+(ii)~\texttt{PrincipalUnivalenceLock3.lean} proves unconditionally the
 principal univalence radius lower bound of Lemma~\ref{lem:univalence} and
-\emph{reduces Main Theorem~4 (Lock~3)} to the single classical
-potential-theoretic hypothesis \texttt{LemniscateConnectedAndCapacity}
-(Lemma~\ref{lem:no-escape});
-(iii)~\texttt{MainTheoremAndLock3.lean} certifies the unified threshold bound
+reduces Main Theorem~4 (Lock~3) to the single classical potential-theoretic
+hypothesis \texttt{LemniscateConnectedAndCapacity} (Lemma~\ref{lem:no-escape});
+(iii)~\texttt{EffectiveLock1Reduction.lean} proves unconditionally the complete
+Step~1 second-order Laplace asymptotic on $[0, \frac{1}{100R}] \cup [\frac{1}{100R}, \frac{1}{R}]$
+(\texttt{step1\_second\_order\_asymptotic\_poly}) and exponential tail
+monotonicity for all $n \ge 7.85\times 10^{10}$
+(\texttt{lock1\_outer\_tail\_lt\_half\_half}), reducing Lock~1
+(\texttt{main\_theorem\_1\_noncircular\_half\_half\_poly},
+\texttt{main\_theorem\_1\_noncircular\_lemniscate\_poly}) to the non-circular
+potential-theoretic input \texttt{Lock1PotentialAndTailInput} (the quantitative
+P1 modulus margin and outer contour tail, proved in \texttt{paper/effective\_lock1.pdf});
+and (iv)~\texttt{MainTheoremAndLock3.lean} certifies the unified threshold bound
 \texttt{effective\_N0\_half\_half\_le\_7\_85e10}
-($N_0'''(\frac{1}{2}, \frac{1}{2}) < 7.85\times 10^{10}$); and
-(iv)~Lock~1 remains declared transparently as the named analytic hypothesis
-\texttt{Lock1EffectiveAnalyticHyp} whose proof (2D ACF, balayage/P1, contour
-descent) is on paper.
+($N_0'''(\frac{1}{2}, \frac{1}{2}) < 7.85\times 10^{10}$).
 The full Lean build and \texttt{\#print axioms} gate (\texttt{CheckAxioms.lean})
-pass 100\% green on GitHub Actions CI with zero \texttt{sorry}, zero
-\texttt{admit}, zero \texttt{native\_decide}, and strictly standard axioms
+pass on GitHub Actions CI with zero \texttt{sorry}, zero \texttt{admit}, zero
+\texttt{native\_decide}, and strictly standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]}.
 
 % ============================================================================

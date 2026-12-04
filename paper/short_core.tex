@@ -785,16 +785,21 @@ and let $\nu = \nu_{\mathrm{circ}} + \nu_{\mathrm{out}}$
 ($\nu_{\mathrm{circ}} := \nu|_{\partial\D}$, $\nu_{\mathrm{out}} := \nu|_{\{|w|>1\}}$)
 be the measure produced by Theorem~\ref{thm:balayage}. Set
 $K := \overline{\supp(\nu) \cap \{|w| > 1\}} \subset \{|w| \ge 1\}$. By upper
-semicontinuity of $h_\nu$ on $\C \setminus \{0\}$, $h_\nu \ge 0$ everywhere on
-$K$; hence $V_{\nu_{\mathrm{out}}}(w) \ge \log|w| - V_{\nu_{\mathrm{circ}}}(w)
-> -\infty$ on $K$, so $\nu_{\mathrm{out}}$ has finite logarithmic energy and
-assigns zero mass to polar sets. Let $\Omega_K$ be the unbounded component of
-$\C \setminus K$. We consider three exhaustive subcases:
+semicontinuity of $h_\nu$ on $\C \setminus \{0\}$, $h_\nu \ge 0$ on $K$, so
+$-V_\nu(w) \le -\log|w| \le 0 < +\infty$ everywhere on $K$; hence $\nu$ (both
+$\nu_{\mathrm{out}}$ and $\nu_{\mathrm{circ}}|_{K \cap \partial\D}$) charges no
+polar subset of $K$ (Saff--Totik~\cite[Ch.~I, Theorem~1.3]{SaffTotik1997}). Let
+$\Omega_K$ be the unbounded component of $\C \setminus K$. We consider three
+exhaustive subcases:
 \begin{itemize}
   \item \emph{Subcase A ($\nu_{\mathrm{circ}} = 0$ or $0 \notin \Omega_K$).}
-    Let $\omega_K \in \cP(\partial\Omega_K)$ be the unweighted equilibrium
-    measure of $K$, with $V_{\omega_K}(u) = \log\capc(K) + g_{\Omega_K}(u, \infty)$
-    q.e.\ on $\C$. By Fubini,
+    Let $\omega_K \in \cP(\partial\Omega_K)$ be the equilibrium measure of $K$,
+    with $V_{\omega_K}(u) = \log\capc(K) + g_{\Omega_K}(u, \infty)$ outside the
+    irregular boundary set $E_{\mathrm{irr}} \subset \partial\Omega_K \subset K$.
+    By Kellogg's theorem $E_{\mathrm{irr}}$ is polar, so
+    $\nu_{\mathrm{out}}(E_{\mathrm{irr}}) = \nu_{\mathrm{circ}}(E_{\mathrm{irr}}) = 0$
+    and $V_{\omega_K} = \log\capc(K)$ holds $\nu_{\mathrm{circ}}$-a.e.\ on
+    $K \cap \partial\D$. By Fubini (and $0 \notin K$),
     \[
       0 \le \int_K h_\nu\,d\omega_K
       = \int_{\partial\D} g_{\Omega_K}(u, \infty)\,d\nu_{\mathrm{circ}}(u)
@@ -802,10 +807,10 @@ $\C \setminus K$. We consider three exhaustive subcases:
     \]
     If $\nu_{\mathrm{circ}} = 0$ and $0 \in \Omega_K$, the RHS is
     $-g_{\Omega_K}(0, \infty) < 0$, contradiction. If $0 \notin \Omega_K$, then
-    since $\D$ is connected and disjoint from $K$, $\overline{\D}$ is disjoint
-    from $\Omega_K$, so $g_{\Omega_K}(\cdot, \infty) \equiv 0$ on $\overline{\D}$
-    and $\int_{\partial\Omega_K} h_\nu\,d\omega_K = 0$. Since $h_\nu \ge 0$ on
-    $K$ and $h_\nu$ is bounded and harmonic on $\Omega_K$, this forces
+    $\overline{\D} \cap \Omega_K = \emptyset$, so $g_{\Omega_K}(\cdot, \infty) = 0$
+    holds $\nu_{\mathrm{circ}}$-a.e.\ on $\partial\D$ and
+    $\int_{\partial\Omega_K} h_\nu\,d\omega_K = 0$. Since $h_\nu \ge 0$ on $K$
+    and $h_\nu$ is bounded and harmonic on $\Omega_K$, this forces
     $h_\nu \equiv 0$ on $\Omega_K$, contradicting
     $h_\nu(w) = -\re(1/w) + O(|w|^{-2})$ at $\infty$.
   \item \emph{Subcase B ($\supp(\nu_{\mathrm{out}}) \subset \{\re(w) \le 1\}$).}
@@ -821,24 +826,25 @@ $\C \setminus K$. We consider three exhaustive subcases:
     Since $\nu_{\mathrm{out}}$ has finite energy, there exists $\delta > 0$ with
     $\capc(K_\delta) > 0$, where $K_\delta := K \cap \{\re(w) \ge 1 + \delta\}$.
     For each $b \ge 0$, let $\lambda_b \in \cP(K)$ be the unique weighted
-    logarithmic equilibrium measure for external field $Q(u) = -b\re(u)$ with
-    modified Robin constant $F(b)$ (Saff--Totik~\cite[Theorem~I.1.3]{SaffTotik1997}):
-    $V_{\lambda_b}(u) + b\re(u) \le F(b)$ q.e.\ on $K$ and $\ge F(b)$
-    everywhere on $S_b := \supp(\lambda_b)$. Define
-    $\Delta(b) := F(b) - V_{\lambda_b}(0) - b$, which is continuous on $[0, \infty)$
-    (since $0 \notin K$). At $b = 0$, $\lambda_0 = \omega_K$, so
+    equilibrium measure for external field $Q_b(u) = -b\re(u)$ with modified
+    Robin constant $F(b)$: $V_{\lambda_b}(u) + b\re(u) \le F(b)$ q.e.\ on $K$
+    and $\ge F(b)$ on $S_b := \supp(\lambda_b)$. By uniqueness of the minimizer
+    and lower semicontinuity of the weighted energy functional
+    (Saff--Totik~\cite[Ch.~I, Theorem~1.3 and \S I.4]{SaffTotik1997}),
+    $b \mapsto \lambda_b$ is weak-$\ast$ continuous on $[0, \infty)$, whence
+    $b \mapsto F(b)$, $b \mapsto V_{\lambda_b}(0)$ ($0 \notin K$), and
+    $\Delta(b) := F(b) - V_{\lambda_b}(0) - b$ are continuous on $[0, \infty)$. At $b = 0$, $\lambda_0 = \omega_K$, so
     $\Delta(0) = -g_{\Omega_K}(0, \infty) < 0$. As $b \to +\infty$, integrating
     $V_{\lambda_b}(u) + b\re(u) \le F(b)$ against $\omega_{K_\delta}$ gives
     $F(b) \ge \log\capc(K_\delta) + b(1+\delta)$, while $V_{\lambda_b}(0) = O(1)$,
     so $\Delta(b) \ge \delta b - O(1) \to +\infty$. By the Intermediate Value
     Theorem, there exists $b_* > 0$ with $\Delta(b_*) = 0$.
-
     Set $t := 1/b_* > 0$ and
     $g(u) := t(V_{\lambda_{b_*}}(u) - F(b_*)) + \re(u)
     = t(V_{\lambda_{b_*}}(u) - V_{\lambda_{b_*}}(0)) + \re(u) - 1$.
     Then $g(0) = -1$, $g \ge 0$ everywhere on $S := \supp(\lambda_{b_*}) \subset K$,
-    and $g \le 0$ q.e.\ on $K$ (hence $\nu_{\mathrm{out}}$-a.e.). By \textbf{(M1)}
-    above, $g(u) < 0$ strictly for all $u \in \overline{\D}$. By Fubini's
+    and $g \le 0$ q.e.\ on $K$ (hence $\nu_{\mathrm{out}}$-a.e.). By \textbf{(M1)},
+    $g(u) < 0$ strictly for all $u \in \overline{\D}$. By Fubini's
     theorem and $\int \re(u)\,d\nu(u) = 1$,
     \[
       0 \le \int_S h_\nu(w)\,d\lambda_{b_*}(w)
@@ -1373,45 +1379,34 @@ falls into one of three exhaustive cases:
 Every case yields a contradiction, completing the proof.
 \end{proof}
 
-\subsection*{Companion extended preprint and verification scope}
-The companion extended preprint (\texttt{paper/main.pdf}, hosted in the same
-repository) expands the core framework established here in two directions:
-(i)~replacing the weak-$\ast$ compactness step above by quantitative mass-term
-2D ACF, Valley-Bridge contour estimates, and exact-exponential Rouch\'e bounds
-to obtain a compactness-free effective threshold
-$N_0(\delta, \eta) = O(R_0^5 \log R_0)$ with
-$R_0 := 1.001 \cdot 4^{1/\eta}/\delta$ (for instance,
-$N_0(0.5, 0.5) < 7.85\times 10^{10}$); and (ii)~investigating the excluded
-origin-collapsing corner $\mu = \delta_0$, including a 2D ACF contraction for
-the Speiser-class entire scaling limit for every fixed outlier count $K \ge 1$,
-sub-exponential no-escape $L_n = e^{o(n)}$, and rescaled zero-excess potential
-compactness.
+\subsection*{Companion preprints and verification scope}
+The companion standalone note (\texttt{paper/effective\_lock1.pdf}) and
+extended preprint (\texttt{paper/main.pdf}) expand this core framework in two
+directions: (i)~replacing weak-$\ast$ compactness by quantitative mass-term 2D
+ACF, Valley-Bridge contour estimates, and exact-exponential Rouch\'e bounds for
+the explicit threshold $N_0(\delta, \eta) = O(R_0^5 \log R_0)$ with
+$R_0 := 1.001 \cdot 4^{1/\eta}/\delta$ (e.g.\ $N_0(0.5, 0.5) < 7.85\times 10^{10}$);
+and (ii)~analyzing the excluded origin-collapsing corner $\mu = \delta_0$
+(Speiser-class 2D ACF contraction for fixed outlier count $K \ge 1$,
+sub-exponential no-escape $L_n = e^{o(n)}$, and zero-excess potential compactness).
 
 Main Theorems~1--4 are proved on paper in Sections~\ref{sec:contour}--\ref{sec:assembly}.
-To provide machine-checked support for the algebraic, real-analytic, and
-polynomial-level infrastructure, the companion Lean~4.36.0 / Mathlib4
-repository (\texttt{lean/}, $568$ audited declarations across $28$ modules)
-formalizes the auxiliary lemmas, the exact Fundamental Theorem of Calculus
-bridge and threshold bound $N_0(0.5, 0.5) < 7.85\times 10^{10}$
-(\texttt{MainTheorem\allowbreak AndLock3.lean}), an unconditional proof of
-Lock~2 for every non-extremal $P \in \C[X]$ with $R^2 \Var(\mu_n) \le 0.55$
-and $n \ge 140 R_0^4 + 60001$ (\texttt{Unconditional\allowbreak Lock2.lean}),
-and an unconditional proof of the principal univalence radius lower bound of
-Lemma~\ref{lem:univalence} (\texttt{Principal\allowbreak Univalence\allowbreak Lock3.lean})
-reducing Main Theorem~\ref{thm:main4} to the single classical lemniscate
-connectedness and capacity hypothesis
-\texttt{Lemniscate\allowbreak Connected\allowbreak And\allowbreak Capacity}
-(so that only Lock~1 remains a named analytic hypothesis in Lean, proved on
-paper). The build passes continuous integration with zero \texttt{sorry}, zero
-\texttt{admit}, zero \texttt{native\_\allowbreak decide}, and strictly standard
-axioms \texttt{[propext, Classical.choice, Quot.sound]}.
-In addition, high-precision Python/\texttt{mpmath} scripts
+The companion Lean~4.36.0 / Mathlib4 repository (\texttt{lean/}) formalizes the
+auxiliary lemmas, the FTC polynomial-to-integral bridge and threshold bound
+$N_0(0.5, 0.5) < 7.85\times 10^{10}$ (\texttt{MainTheorem\allowbreak AndLock3.lean}),
+an unconditional proof of Lock~2 for $R^2 \Var(\mu_n) \le 0.55$ and
+$n \ge 140 R_0^4 + 60001$ (\texttt{Unconditional\allowbreak Lock2.lean}),
+an unconditional proof of Lemma~\ref{lem:univalence}
+(\texttt{Principal\allowbreak Univalence\allowbreak Lock3.lean}), and the Step~1
+reduction for Lock~1 (\texttt{EffectiveLock1\allowbreak Reduction.lean}), with
+zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_\allowbreak decide},
+and standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+High-precision Python/\texttt{mpmath} scripts
 (\texttt{verify\_\allowbreak steepest\_\allowbreak descent.py},
 \texttt{verify\_\allowbreak multiconn.py},
-\texttt{verify\_\allowbreak lock2.py}, and
-\texttt{verify\_\allowbreak lock3.py}) provide independent numerical consistency checks of
-the intermediate inequalities and adversarial test cases at 60--600 decimal
-digits.
+\texttt{verify\_\allowbreak lock2.py},
+\texttt{verify\_\allowbreak lock3.py}) provide independent numerical audits at
+60--600 decimal digits.
 
 % ============================================================================
 \begin{thebibliography}{99}

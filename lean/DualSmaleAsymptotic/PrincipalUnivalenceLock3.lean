@@ -7,7 +7,7 @@
   Polynomial Sublevel Sets, and Reduction of Lock 3 (Main Theorem 4) to the Single
   Potential-Theoretic Hypothesis `LemniscateConnectedAndCapacity`.
 
-  Mathematical Architecture (100% unconditional inside the Lean 4 kernel):
+  Mathematical Architecture (proved inside the Lean 4 kernel):
     1. Concrete critical-point radii (eliminating all existentials `∃ L r_n`):
          `maxCritNorm n hn ζ = max_k ‖ζ k‖` (`L_n`),
          `maxCritVal P n hn ζ = max_k ‖P.eval (ζ k)‖` (`R_n^{max}`),
@@ -1227,7 +1227,7 @@ theorem lock3CapacityAnalyticInput_of_lemniscate {P : Polynomial ℂ} {n K : ℕ
   · exact mul_maxCritVal_le_dualSmaleMaxPoly_mul_maxCritNorm hP
   · exact huniv.2
 
-/-- **Sharp Main Theorem 4 (Lock 3) for `P : Polynomial ℂ` from `LemniscateConnectedAndCapacity` ONLY**
+/-- **Sharp Main Theorem 4 (Lock 3) for `P : Polynomial ℂ` from `LemniscateConnectedAndCapacity`**
     (preserving `1 / 0 = +∞` at `meanW = 0` via `principalUnivalenceScale`). -/
 theorem lock3_main_theorem4_from_lemniscate_poly_sharp {P : Polynomial ℂ} {n K : ℕ}
     {ζ : Fin (n - 1) → ℂ} {δ : ℝ}
@@ -1240,7 +1240,7 @@ theorem lock3_main_theorem4_from_lemniscate_poly_sharp {P : Polynomial ℂ} {n K
       dualSmaleMaxPoly P n hP.hn ζ :=
   lock3_main_theorem4_poly_sharp hP hδ_nn (lock3CapacityAnalyticInput_of_lemniscate hP hLem hK)
 
-/-- **Main Theorem 4 (Lock 3) for Real `P : Polynomial ℂ` from `LemniscateConnectedAndCapacity` ONLY**:
+/-- **Main Theorem 4 (Lock 3) for Real `P : Polynomial ℂ` from `LemniscateConnectedAndCapacity`**:
     With the entire Principal Univalence Lower Bound proved unconditionally inside Lean 4,
     `LemniscateConnectedAndCapacity` alone implies:
       `4 ^ (-n / (K + 1)) * ((δ * n / (10 * (n - 1))) * min (‖meanW‖⁻¹) √(6 (n - 1))) ^ (K / (K + 1))
@@ -1257,7 +1257,7 @@ theorem lock3_main_theorem4_from_lemniscate_poly {P : Polynomial ℂ} {n K : ℕ
       dualSmaleMaxPoly P n hP.hn ζ :=
   lock3_main_theorem4_poly hP hδ_nn (lock3CapacityAnalyticInput_of_lemniscate hP hLem hK)
 
-/-- **Strict Exceedance `1 < dualSmaleMaxPoly` from `LemniscateConnectedAndCapacity` ONLY**:
+/-- **Strict Exceedance `1 < dualSmaleMaxPoly` from `LemniscateConnectedAndCapacity`**:
     Under non-origin-collapsing `η * (n - 1) ≤ K`, small empirical mean
     `‖meanW (n - 1) (invCrit ζ)‖ ≤ 1 / r0Main4 δ η` (including `meanW = 0`), and
     `nLock3Main4 δ η ≤ n`, `LemniscateConnectedAndCapacity` alone implies

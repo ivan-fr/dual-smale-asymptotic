@@ -1,11 +1,11 @@
 /-
   DualSmaleAsymptotic/UnconditionalLock2.lean
 
-  Module 28 — 100% Unconditional Lean 4 Kernel Proof of Wave-10 Lock 2
-  (`V_cut = 55 / 100`, `N_L2 = 140 * R₀ ^ 4 + 60001`) for Any Actual Mathlib
-  Polynomial `P : Polynomial ℂ`, Completely Eliminating `Lock2EffectiveAnalyticHyp`!
+  Module 28 — Unconditional Lean 4 Kernel Proof of Wave-10 Lock 2
+  (`V_cut = 55 / 100`, `N_L2 = 140 * R₀ ^ 4 + 60001`) for Any Mathlib
+  Polynomial `P : Polynomial ℂ`, Discharging `Lock2EffectiveAnalyticHyp`.
 
-  Mathematical Architecture (100% unconditional inside the Lean 4 kernel):
+  Mathematical Architecture (proved inside the Lean 4 kernel):
     1. Exact Integral Representation & Elementary 1D FTC Bounds:
          - Scale equivariance `meanW_scale` and `varAbs_scale`.
          - Exact quotient integral identity `dualSmaleQuotient_eq_integral`:
@@ -39,11 +39,11 @@
          - Subbranch 2.2 (`105 / 100 < M`): closed by `norm_nQ_ge_of_split` at `t₀ = M / (12 * R)`.
     5. Unconditional Lock 2 & Main Theorem 1 Assemblies:
          - `lock2_wave10_unconditional_poly` & `lock2EffectiveAnalyticHyp_unconditional`
-           (completely discharging `Lock2EffectiveAnalyticHyp`).
+           (discharging `Lock2EffectiveAnalyticHyp`).
          - `main_theorem_1_effective_unconditional_lock2_poly`,
            `main_theorem_1_half_half_unconditional_lock2_poly`, and
            `main_theorem_1_from_lemniscate_and_unconditional_lock2_poly` (with Lock 2
-           100% unconditional inside Lean 4!).
+           proved unconditionally inside Lean 4).
 -/
 
 import DualSmaleAsymptotic.Basic
@@ -3088,7 +3088,7 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
     exact lt_of_le_of_lt hprod2 l2_const_22_amgm
   linarith only [hsplit, hmain, hweier, hbdry, hamgm]
 
-/-! ### Part 5: Unconditional Wave-10 Lock 2 & Zero-Lock-2-Hypothesis Main Theorem 1 -/
+/-! ### Part 5: Unconditional Wave-10 Lock 2 & Main Theorem 1 Assemblies -/
 
 set_option maxHeartbeats 1600000 in
 /-- **Unconditional Wave-10 Lock 2 (Vector Form)** (`V_cut = 55 / 100`, `N_L2 = 140 * R ^ 4 + 60001`):
@@ -3460,8 +3460,8 @@ private lemma l2_le_finMaxOfPos {m : ℕ} (hm : 1 ≤ m) (f : Fin m → ℝ) (k 
   have h := l2_le_finMax (fun j : Fin (m - 1 + 1) => f ⟨j.1, by omega⟩) ⟨k.1, by omega⟩
   simpa using h
 
-/-- **100% Unconditional Wave-10 Lock 2 for Any Actual Mathlib `P : Polynomial ℂ`**
-    (`V_cut = 55 / 100`, `N_L2 = 140 * R₀ ^ 4 + 60001`, ZERO analytic hypotheses!):
+/-- **Unconditional Wave-10 Lock 2 for Any Mathlib `P : Polynomial ℂ`**
+    (`V_cut = 55 / 100`, `N_L2 = 140 * R₀ ^ 4 + 60001`):
     For any normalized non-extremal Dual Smale polynomial `P : Polynomial ℂ` with `1 ≤ R₀`,
     `1 / R₀ < ‖meanW (n - 1) (invCrit ζ)‖`,
     `(1 / ‖meanW (n - 1) (invCrit ζ)‖) ^ 2 * varAbs (n - 1) (invCrit ζ) ≤ 55 / 100`,
@@ -3494,7 +3494,7 @@ theorem lock2_wave10_unconditional_poly
     (fun k : Fin (n - 1) => ‖(n : ℂ) * dualSmaleQuotient n (invCrit ζ) k‖) j)
 
 /-- **Unconditional Discharge of `Lock2EffectiveAnalyticHyp`**:
-    Completely eliminates `Lock2EffectiveAnalyticHyp` at `V_cut = 55 / 100` and
+    Discharges `Lock2EffectiveAnalyticHyp` at `V_cut = 55 / 100` and
     `N_L2 = nLock2Wave10 R₀ = 140 * R₀ ^ 4 + 60001` inside the Lean 4 kernel. -/
 theorem lock2EffectiveAnalyticHyp_unconditional
     {P : Polynomial ℂ} {n : ℕ} {ζ : Fin (n - 1) → ℂ} {R₀ : ℝ}
@@ -3519,9 +3519,9 @@ private lemma l2_lock2Hyp_of_pos
     linarith
   exact lock2_wave10_unconditional_poly hP hnonext hR₀_ge hmean hvar hn
 
-/-- **Effective Main Theorem 1 for Real `P : Polynomial ℂ` with 100% Unconditional Lock 2**:
-    No `Lock2EffectiveAnalyticHyp` argument! Discharges Lock 2 unconditionally via
-    `lock2_wave10_unconditional_poly` and Lock 3 via `lock3_rouche_strict_gt_one_poly`. -/
+/-- **Effective Main Theorem 1 for Real `P : Polynomial ℂ` with Unconditional Lock 2**:
+    Discharges Lock 2 unconditionally via `lock2_wave10_unconditional_poly` (without requiring
+    `Lock2EffectiveAnalyticHyp`) and Lock 3 via `lock3_rouche_strict_gt_one_poly`. -/
 theorem main_theorem_1_effective_unconditional_lock2_poly
     {P : Polynomial ℂ} {n K : ℕ} {ζ : Fin (n - 1) → ℂ} {δ η c_star Δ_lo N_ref : ℝ}
     (hP : IsNormalizedDualSmalePoly P n ζ)
@@ -3542,7 +3542,7 @@ theorem main_theorem_1_effective_unconditional_lock2_poly
     (l2_lock2Hyp_of_pos hP hnonext hR₀_pos) hL1
 
 /-- **Concrete `(δ, η) = (1/2, 1/2)` Effective Main Theorem 1 at `n ≥ 78500000000`
-    with 100% Unconditional Lock 2** (NO `Lock2EffectiveAnalyticHyp` argument!): -/
+    with Unconditional Lock 2** (discharging `Lock2EffectiveAnalyticHyp`): -/
 theorem main_theorem_1_half_half_unconditional_lock2_poly
     {P : Polynomial ℂ} {n K : ℕ} {ζ : Fin (n - 1) → ℂ}
     (hP : IsNormalizedDualSmalePoly P n ζ)
@@ -3559,11 +3559,11 @@ theorem main_theorem_1_half_half_unconditional_lock2_poly
     (le_trans effective_N0_half_half_le_7_85e10.1 hn_ge) hL3 hL1
 
 /-- **Effective Main Theorem 1 for Real `P : Polynomial ℂ` with Unconditional Lock 2
-    and Single-Hypothesis Lemniscate Lock 3**:
-    - Lock 2 (`V ≤ 55 / 100`) is **100% UNCONDITIONAL** inside Lean 4 (`lock2_wave10_unconditional_poly`);
-    - Lock 3 (`‖meanW‖ ≤ 1 / r0Main4 δ η`) depends **ONLY on `LemniscateConnectedAndCapacity`**
-      (with the entire Principal Univalence Lower Bound proved unconditionally in Module 27);
-    - **ONLY Lock 1** (`Lock1EffectiveAnalyticHyp`) remains an analytic hypothesis! -/
+    and Lemniscate Lock 3**:
+    - Lock 2 (`V ≤ 55 / 100`) is proved unconditionally inside Lean 4 (`lock2_wave10_unconditional_poly`);
+    - Lock 3 (`‖meanW‖ ≤ 1 / r0Main4 δ η`) uses `LemniscateConnectedAndCapacity`
+      (with the Principal Univalence Lower Bound proved unconditionally in Module 27);
+    - Lock 1 uses `Lock1EffectiveAnalyticHyp`. -/
 theorem main_theorem_1_from_lemniscate_and_unconditional_lock2_poly
     {P : Polynomial ℂ} {n K : ℕ} {ζ : Fin (n - 1) → ℂ} {δ η N_L1_alg N_L1_exp : ℝ}
     (hP : IsNormalizedDualSmalePoly P n ζ)
