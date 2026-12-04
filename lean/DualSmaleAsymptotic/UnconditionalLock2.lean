@@ -592,36 +592,28 @@ theorem dualSmaleQuotient_eq_integral {n : ℕ} (hn : 2 ≤ n) (v : Fin (n - 1) 
     simp [zero_pow (Nat.succ_ne_zero m)]
   rw [hH1, hH0, sub_zero]
 
+private lemma l2_hasDerivAt_one_sub_real_mul (u : ℂ) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => 1 - (s : ℂ) * u) (-u) t := by
+  have hs : HasDerivAt (fun s : ℝ => (s : ℂ) * u) u t := by
+    have h := (hasDerivAt_id' t).smul_const u
+    have hfun : (fun s : ℝ => s • u) = fun s : ℝ => (s : ℂ) * u := by
+      ext s; exact Complex.real_smul
+    rw [hfun] at h
+    simpa using h
+  exact ((hasDerivAt_const t (1 : ℂ)).sub hs).congr_deriv (by ring)
+
 private lemma l2_hasDerivAt_one_sub_pow (u : ℂ) (t : ℝ) :
     ∀ k : ℕ,
       HasDerivAt (fun s : ℝ => (1 - (s : ℂ) * u) ^ (k + 1))
         (-((k + 1 : ℕ) : ℂ) * u * (1 - (t : ℂ) * u) ^ k) t
   | 0 => by
-    have hs : HasDerivAt (fun s : ℝ => (s : ℂ) * u) u t := by
-      have h := (hasDerivAt_id' t).smul_const u
-      have hfun : (fun s : ℝ => s • u) = fun s : ℝ => (s : ℂ) * u := by
-        ext s; exact Complex.real_smul s u
-      rw [hfun] at h
-      simpa using h
-    have hlin : HasDerivAt (fun s : ℝ => 1 - (s : ℂ) * u) (-u) t := by
-      refine ((hasDerivAt_const t (1 : ℂ)).sub hs).congr_deriv ?_
-      ring
     have hfun : (fun s : ℝ => (1 - (s : ℂ) * u) ^ 1) = fun s : ℝ => 1 - (s : ℂ) * u := by
       ext s; exact pow_one _
     rw [hfun]
-    refine hlin.congr_deriv ?_
-    simp
+    exact (l2_hasDerivAt_one_sub_real_mul u t).congr_deriv (by simp)
   | k + 1 => by
     have ih := l2_hasDerivAt_one_sub_pow u t k
-    have hs : HasDerivAt (fun s : ℝ => (s : ℂ) * u) u t := by
-      have h := (hasDerivAt_id' t).smul_const u
-      have hfun : (fun s : ℝ => s • u) = fun s : ℝ => (s : ℂ) * u := by
-        ext s; exact Complex.real_smul s u
-      rw [hfun] at h
-      simpa using h
-    have hlin : HasDerivAt (fun s : ℝ => 1 - (s : ℂ) * u) (-u) t := by
-      refine ((hasDerivAt_const t (1 : ℂ)).sub hs).congr_deriv ?_
-      ring
+    have hlin := l2_hasDerivAt_one_sub_real_mul u t
     have hfun : (fun s : ℝ => (1 - (s : ℂ) * u) ^ (k + 2)) =
         fun s : ℝ => (1 - (s : ℂ) * u) ^ (k + 1) * (1 - (s : ℂ) * u) := by
       ext s; exact pow_succ _ (k + 1)
@@ -633,6 +625,7 @@ private lemma l2_hasDerivAt_one_sub_pow (u : ℂ) (t : ℝ) :
 /-- **Exact Main-Term FTC Integral**:
     For `n ≥ 2`, `u ≠ 0`, and any `t₀ : ℝ`,
       `(n : ℂ) * ∫ t in (0 : ℝ)..t₀, (1 - (t : ℂ) * u) ^ (n - 1) = (1 - (1 - (t₀ : ℂ) * u) ^ n) / u`. -/
+set_option maxHeartbeats 400000 in
 theorem integral_one_sub_pow_main {n : ℕ} (hn : 2 ≤ n) {u : ℂ} (hu : u ≠ 0) (t₀ : ℝ) :
     (n : ℂ) * ∫ t in (0 : ℝ)..t₀, (1 - (t : ℂ) * u) ^ (n - 1) =
       (1 - (1 - (t₀ : ℂ) * u) ^ n) / u := by
@@ -646,15 +639,16 @@ theorem integral_one_sub_pow_main {n : ℕ} (hn : 2 ≤ n) {u : ℂ} (hu : u ≠
     rw [hnm] at hpow
     have hneg : HasDerivAt (fun s : ℝ => -((1 - (s : ℂ) * u) ^ n))
         (-(-(n : ℂ) * u * (1 - (t : ℂ) * u) ^ (n - 1))) t := hpow.neg
-    refine (hneg.div_const ((n : ℂ) * u)).congr_deriv ?_
-    field_simp [hn_ne, hu]
-    ring
+    have hcancel : -(-(n : ℂ) * u * (1 - (t : ℂ) * u) ^ (n - 1)) / ((n : ℂ) * u) =
+        (1 - (t : ℂ) * u) ^ (n - 1) := by
+      rw [div_eq_iff hnu_ne]; ring
+    exact (hneg.div_const ((n : ℂ) * u)).congr_deriv hcancel
   have hcont : Continuous (fun t : ℝ => (1 - (t : ℂ) * u) ^ (n - 1)) :=
     (continuous_const.sub (Complex.continuous_ofReal.mul continuous_const)).pow (n - 1)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hcont.intervalIntegrable 0 t₀)]
   dsimp only [G]
   simp only [Complex.ofReal_zero, zero_mul, sub_zero, one_pow]
-  field_simp [hn_ne, hu]
+  rw [div_sub_div_same, mul_div_assoc', div_eq_div_iff hnu_ne hu]
   ring
 
 /-- Elementary factorial lower bound for `Real.exp`:
@@ -724,13 +718,14 @@ private lemma l2_exp_taylor3_le {x : ℝ} (hx : 0 ≤ x) :
           ((hasDerivAt_const t (1 : ℝ)).add (hasDerivAt_id' t)).congr_deriv (by ring)
         have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
           refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-          simp; ring
+          simp
         exact hlin.add hsq
       exact (Real.hasDerivAt_exp t).sub hp
     have hc : Continuous (fun t : ℝ => Real.exp t - (1 + t)) :=
       Real.continuous_exp.sub (continuous_const.add continuous_id)
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable 0 y)
-    have hnn := intervalIntegral.integral_nonneg hy (fun t ht => sub_nonneg.mpr (h1 t ht.1))
+    have hnn : 0 ≤ ∫ t in (0 : ℝ)..y, (Real.exp t - (1 + t)) :=
+      intervalIntegral.integral_nonneg hy (fun t ht => sub_nonneg.mpr (h1 t ht.1))
     simp only [Real.exp_zero, add_zero, zero_pow (by norm_num : 2 ≠ 0), zero_div, sub_self,
       sub_zero] at hftc
     linarith
@@ -743,7 +738,7 @@ private lemma l2_exp_taylor3_le {x : ℝ} (hx : 0 ≤ x) :
         ((hasDerivAt_const t (1 : ℝ)).add (hasDerivAt_id' t)).congr_deriv (by ring)
       have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
         refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-        simp; ring
+        simp
       exact hlin.add hsq
     have hp2 : HasDerivAt (fun s : ℝ => s ^ 3 / 6) (t ^ 2 / 2) t := by
       refine (((hasDerivAt_id' t).pow 3).div_const 6).congr_deriv ?_
@@ -753,7 +748,8 @@ private lemma l2_exp_taylor3_le {x : ℝ} (hx : 0 ≤ x) :
   have hc : Continuous (fun t : ℝ => Real.exp t - (1 + t + t ^ 2 / 2)) :=
     Real.continuous_exp.sub ((continuous_const.add continuous_id).add ((continuous_id.pow 2).div_const 2))
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable 0 x)
-  have hnn := intervalIntegral.integral_nonneg hx (fun t ht => sub_nonneg.mpr (h2 t ht.1))
+  have hnn : 0 ≤ ∫ t in (0 : ℝ)..x, (Real.exp t - (1 + t + t ^ 2 / 2)) :=
+    intervalIntegral.integral_nonneg hx (fun t ht => sub_nonneg.mpr (h2 t ht.1))
   simp only [Real.exp_zero, add_zero, zero_pow (by norm_num : 2 ≠ 0),
     zero_pow (by norm_num : 3 ≠ 0), zero_div, sub_self, sub_zero] at hftc
   linarith
@@ -788,16 +784,16 @@ private lemma l2_exp_neg_taylor3_le {x : ℝ} (hx : 0 ≤ x) :
           ((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id' t)).congr_deriv (by ring)
         have hb : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
           refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-          simp; ring
+          simp
         exact ha.add hb
       have he : HasDerivAt (fun s : ℝ => Real.exp (-s)) (-Real.exp (-t)) t :=
-        ((hasDerivAt_id' t).neg.exp).congr_deriv (by ring)
+        ((Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_id' t).neg).congr_deriv (by ring)
       exact (h1.sub he).congr_deriv (by ring)
     have hc : Continuous (fun t : ℝ => Real.exp (-t) - (1 - t)) :=
       (Real.continuous_exp.comp continuous_neg).sub (continuous_const.sub continuous_id)
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable 0 y)
-    have hnn := intervalIntegral.integral_nonneg hy
-      (fun t _ => by linarith [Real.add_one_le_exp (-t)])
+    have hnn : 0 ≤ ∫ t in (0 : ℝ)..y, (Real.exp (-t) - (1 - t)) :=
+      intervalIntegral.integral_nonneg hy (fun t _ => by linarith [Real.add_one_le_exp (-t)])
     simp only [sub_zero, zero_pow (by norm_num : 2 ≠ 0), zero_div, add_zero, neg_zero,
       Real.exp_zero, sub_self] at hftc
     linarith
@@ -806,13 +802,13 @@ private lemma l2_exp_neg_taylor3_le {x : ℝ} (hx : 0 ≤ x) :
         ((1 - t + t ^ 2 / 2) - Real.exp (-t)) t := by
     intro t _
     have he : HasDerivAt (fun s : ℝ => Real.exp (-s)) (-Real.exp (-t)) t :=
-      ((hasDerivAt_id' t).neg.exp).congr_deriv (by ring)
+      ((Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_id' t).neg).congr_deriv (by ring)
     have hp1 : HasDerivAt (fun s : ℝ => 1 - s + s ^ 2 / 2) (-1 + t) t := by
       have ha : HasDerivAt (fun s : ℝ => 1 - s) (-1) t :=
         ((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id' t)).congr_deriv (by ring)
       have hb : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
         refine (((hasDerivAt_id' t).pow 2).div_const 2).congr_deriv ?_
-        simp; ring
+        simp
       exact ha.add hb
     have hp2 : HasDerivAt (fun s : ℝ => s ^ 3 / 6) (t ^ 2 / 2) t := by
       refine (((hasDerivAt_id' t).pow 3).div_const 6).congr_deriv ?_
@@ -823,7 +819,8 @@ private lemma l2_exp_neg_taylor3_le {x : ℝ} (hx : 0 ≤ x) :
     ((continuous_const.sub continuous_id).add ((continuous_id.pow 2).div_const 2)).sub
       (Real.continuous_exp.comp continuous_neg)
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable 0 x)
-  have hnn := intervalIntegral.integral_nonneg hx (fun t ht => sub_nonneg.mpr (h2 t ht.1))
+  have hnn : 0 ≤ ∫ t in (0 : ℝ)..x, ((1 - t + t ^ 2 / 2) - Real.exp (-t)) :=
+    intervalIntegral.integral_nonneg hx (fun t ht => sub_nonneg.mpr (h2 t ht.1))
   simp only [neg_zero, Real.exp_zero, sub_zero, zero_pow (by norm_num : 2 ≠ 0),
     zero_pow (by norm_num : 3 ≠ 0), zero_div, add_zero, sub_self] at hftc
   linarith
@@ -908,6 +905,7 @@ private lemma l2_hasDerivAt_sq_exp_antideriv {α : ℝ} (hα : 0 < α) (u : ℝ)
       - Main term + boundary decay on `[0, t₀]`,
       - Centered Weierstrass perturbation error on `[0, t₀]` (via Module 2 & gamma integral),
       - AM–GM exponential tail on `[t₀, 1]` (via Module 2's `amgm_tail_decay_avg`). -/
+set_option maxHeartbeats 400000 in
 theorem norm_nQ_ge_of_split {n : ℕ} (hn : 2 ≤ n) (v : Fin (n - 1) → ℂ) (j : Fin (n - 1))
     (hvj : v j = 1) (hu_ne : meanW (n - 1) v ≠ 0)
     {t₀ ρ a B c_amgm : ℝ}
@@ -1027,7 +1025,10 @@ theorem norm_nQ_ge_of_split {n : ℕ} (hn : 2 ≤ n) (v : Fin (n - 1) → ℂ) (
             -((t : ℂ) * (v k - u)) / (1 - (t : ℂ) * u) =
               (-(t : ℂ) / (1 - (t : ℂ) * u)) * (v k - u) := by
           intro k; ring
-        simp_rw [hfac, ← Finset.mul_sum, sum_sub_meanW hm_nat v, mul_zero]
+        simp_rw [hfac]
+        rw [← Finset.mul_sum]
+        dsimp only [u]
+        rw [sum_sub_meanW hm_nat v, mul_zero]
       have hz_B : ∀ k : Fin (n - 1), ‖z k‖ ≤ B := hhd.2.2
       have hprod_id : f t - f₀ t = f₀ t * ((∏ k : Fin (n - 1), (1 + z k)) - 1) := by
         have h1 : ∀ k : Fin (n - 1), 1 - (t : ℂ) * v k = (1 - (t : ℂ) * u) * (1 + z k) := by
@@ -1228,8 +1229,10 @@ theorem norm_nQ_ge_of_split {n : ℕ} (hn : 2 ≤ n) (v : Fin (n - 1) → ℂ) (
           ‖-((n : ℂ) * ∫ t in t₀..1, f t)‖ := norm_add_le _ _
       _ ≤ ‖(n : ℂ) * dualSmaleQuotient n v j‖ +
           ‖-((n : ℂ) * ∫ t in (0 : ℝ)..t₀, (f t - f₀ t))‖ +
-          ‖-((n : ℂ) * ∫ t in t₀..1, f t)‖ := by linarith [norm_add_le
-            ((n : ℂ) * dualSmaleQuotient n v j) (-((n : ℂ) * ∫ t in (0 : ℝ)..t₀, (f t - f₀ t)))]
+          ‖-((n : ℂ) * ∫ t in t₀..1, f t)‖ := by
+        have hna := norm_add_le ((n : ℂ) * dualSmaleQuotient n v j)
+          (-((n : ℂ) * ∫ t in (0 : ℝ)..t₀, (f t - f₀ t)))
+        linarith
       _ = ‖(n : ℂ) * dualSmaleQuotient n v j‖ +
           ‖(n : ℂ) * ∫ t in (0 : ℝ)..t₀, (f t - f₀ t)‖ +
           ‖(n : ℂ) * ∫ t in t₀..1, f t‖ := by rw [norm_neg, norm_neg]
@@ -1428,6 +1431,7 @@ private lemma l2_prod_le_prod {ι : Type*} (s : Finset ι) (f g : ι → ℝ)
     If `15 ≤ n`, `meanW (n - 1) w ≠ 0`, `0 < varAbs (n - 1) w`, and every centered displacement
     satisfies `‖w k / meanW (n - 1) w - 1‖ ≤ 1 / 4`, then
       `∃ j : Fin (n - 1), 1 < ‖(n : ℂ) * dualSmaleQuotient n w j‖`. -/
+set_option maxHeartbeats 400000 in
 theorem centered_local_ball_strict_gt_one_w {n : ℕ} (hn : 15 ≤ n)
     (w : Fin (n - 1) → ℂ)
     (hmean : meanW (n - 1) w ≠ 0)
@@ -1452,7 +1456,10 @@ theorem centered_local_ball_strict_gt_one_w {n : ℕ} (hn : 15 ≤ n)
   have hsum_d : ∑ k : Fin (n - 1), d k = 0 := by
     have hrew : ∀ k : Fin (n - 1), d k = z_star⁻¹ * (w k - z_star) := by
       intro k; dsimp only [d]; field_simp [hmean]
-    simp_rw [hrew, ← Finset.mul_sum, sum_sub_meanW hm_nat w, mul_zero]
+    simp_rw [hrew]
+    rw [← Finset.mul_sum]
+    dsimp only [z_star]
+    rw [sum_sub_meanW hm_nat w, mul_zero]
   have hV_pos : 0 < ∑ k : Fin (n - 1), ‖d k‖ ^ 2 := by
     have hrew : ∀ k : Fin (n - 1), ‖d k‖ ^ 2 = ‖w k - z_star‖ ^ 2 / ‖z_star‖ ^ 2 := by
       intro k
@@ -1577,7 +1584,7 @@ theorem centered_local_ball_strict_gt_one_w {n : ℕ} (hn : 15 ≤ n)
                 (n : ℂ) * ((Nat.choose (n - 1) r : ℝ) : ℂ) := by ring
           _ = ((Nat.choose (n - 1) r : ℝ) : ℂ) *
                 (((Nat.factorial r : ℝ) * (Nat.factorial (n - 1 - r) : ℝ)) : ℂ) * (n : ℂ) := by
-                rw [h1, Complex.ofReal_mul]; ring
+                rw [h1]; ring
           _ = ((Nat.factorial n : ℝ) : ℂ) := hfac_c
           _ = 1 * ((Nat.factorial n : ℝ) : ℂ) := (one_mul _).symm
           _ = (1 / ((Nat.choose (n - 1) r : ℝ) : ℂ)) * ((Nat.choose (n - 1) r : ℝ) : ℂ) *
@@ -1599,8 +1606,8 @@ theorem centered_local_ball_strict_gt_one_w {n : ℕ} (hn : 15 ≤ n)
     have h0_not : (0 : ℕ) ∉ insert 1 (Finset.Icc 2 (n - 1)) := by simp
     have h1_not : (1 : ℕ) ∉ Finset.Icc 2 (n - 1) := by simp
     rw [hsplit_set, Finset.sum_insert h0_not, Finset.sum_insert h1_not]
-    simp only [pow_zero, Nat.choose_zero_right, Nat.cast_one, div_one, elemSym_zero_right, mul_one,
-      elemSym_one_right, hsum_d, mul_zero, zero_add]
+    simp only [pow_zero, Nat.choose_zero_right, Nat.cast_one, Complex.ofReal_one, div_one,
+      elemSym_zero_right, mul_one, elemSym_one_right, hsum_d, mul_zero, zero_add]
   -- 2. Connect `(n : ℂ) * dualSmaleQuotient n w j = (n : ℂ) * (1 + d j) * G.eval ((1 + d j)⁻¹)`
   let nQ : Fin (n - 1) → ℂ := fun j => (n : ℂ) * dualSmaleQuotient n w j
   have hnQ_eq : ∀ j : Fin (n - 1), nQ j = (n : ℂ) * (1 + d j) * G.eval ((1 + d j)⁻¹) := by
@@ -1688,7 +1695,7 @@ theorem centered_local_ball_strict_gt_one_w {n : ℕ} (hn : 15 ≤ n)
           (fun _ => (2 / 3 : ℝ)) (fun _ _ => norm_nonneg _) hfk
         have hconst : ∏ _k ∈ Finset.univ.erase j, (2 / 3 : ℝ) = (2 / 3 : ℝ) ^ (n - 2) := by
           have hmul := Finset.mul_prod_erase Finset.univ (fun _ : Fin (n - 1) => (2 / 3 : ℝ)) (Finset.mem_univ j)
-          rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hmul
+          conv_rhs at hmul => rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
           have hpow : (2 / 3 : ℝ) ^ (n - 1) = (2 / 3 : ℝ) * (2 / 3 : ℝ) ^ (n - 2) := by
             conv_lhs => rw [show n - 1 = (n - 2) + 1 by omega, pow_succ']
           rw [hpow] at hmul
@@ -1718,7 +1725,7 @@ theorem centered_local_ball_strict_gt_one_w {n : ℕ} (hn : 15 ≤ n)
         ((n : ℝ) / 2) * (2 / 3 : ℝ) ^ (n - 2) * ‖d j‖ ^ 2 := by
       dsimp only [C_seg]
       field_simp [ne_of_gt h1dj_pos]
-      ring
+      all_goals ring
     linarith
   exact (centered_local_ball_mean_sq_gt_one hn d nQ Δ hsum_d hball hV_pos hdecomp hΔ).2
 
@@ -1741,6 +1748,7 @@ private lemma l2_m_div_R_ge_12000 {R m : ℝ} (hR : 1 ≤ R) (hm : 140 * R ^ 4 +
     have h2 : 0 ≤ 140 * R ^ 4 := by positivity
     linarith
   · have hR5' : 5 < R := not_le.mp hR5
+    have hR2 : 25 ≤ R ^ 2 := by nlinarith
     have hR3 : 125 ≤ R ^ 3 := by nlinarith
     have h1 : 12000 * R ≤ 140 * R ^ 4 := by nlinarith
     linarith
@@ -1769,8 +1777,65 @@ private lemma l2_re_inv_eq {z : ℂ} (hz : z ≠ 0) :
     rw [div_eq_div_iff hz hnorm_ne_c, one_mul, mul_comm, hmul_conj]
   rw [hinv_eq, Complex.div_ofReal_re, Complex.conj_re]
 
+private lemma l2_fac2 : (Nat.factorial 2 : ℝ) = 2 := by
+  rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_zero]; norm_num
+
+private lemma l2_fac4 : (Nat.factorial 4 : ℝ) = 24 := by
+  rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ,
+    Nat.factorial_zero]; norm_num
+
+private lemma l2_const_1a_weier :
+    (2 * (53 / 100 : ℝ) / ((1 - (1 / 40 : ℝ)) ^ 2 * (76 / 100 : ℝ) ^ 3)) * (2 / 60140 : ℝ) <
+      1 / 4 := by norm_num
+
+private lemma l2_const_1a_bdry :
+    (105 / 100 : ℝ) * 24 < (1 / 144 : ℝ) * ((77 / 4000 : ℝ) ^ 4 * (60141 : ℝ) ^ 3) := by norm_num
+
+private lemma l2_const_1a_amgm :
+    4 * (800 : ℝ) ^ 2 * (3 / 8 : ℝ) ^ 30 < 1 / 144 := by norm_num
+
+private lemma l2_const_1b_beta :
+    (60 / 100 : ℝ) * (55 / 100 : ℝ) * (2 / 25 : ℝ) / (1 - (2 / 25 : ℝ)) ^ 2 ≤ 4 / 100 := by
+  norm_num
+
+private lemma l2_const_1b_weier :
+    2 * (60 / 100 : ℝ) * (55 / 100 : ℝ) / ((1 - (2 / 25 : ℝ)) ^ 2 * (80 / 100 : ℝ) ^ 3) ≤ 2 := by
+  norm_num
+
+private lemma l2_const_1b_bdry :
+    (2 : ℝ) / ((168 / 2500 : ℝ) ^ 2 * 140 * 5796) < 1 / 200 := by norm_num
+
+private lemma l2_const_1b_amgm :
+    (64 * (2500 / 21 : ℝ) ^ 2 / 140) * (3 / 8 : ℝ) ^ 36 < 1 / 200 := by norm_num
+
+private lemma l2_const_21_weier :
+    2 * (60 / 100 : ℝ) / ((1 - (1 / 12 : ℝ)) ^ 2 * (66 / 100 : ℝ) ^ 3 * (34 / 100 : ℝ)) ≤ 15 := by
+  norm_num
+
+private lemma l2_const_21_bdry :
+    (105 / 100 : ℝ) * 24 * (120 / 7 : ℝ) ^ 4 * (1 / 140 : ℝ) * (1 / (60000 : ℝ) ^ 2) <
+      1 / 464 := by norm_num
+
+private lemma l2_const_21_amgm :
+    (48 * (40000 / 33 : ℝ) ^ 4 / (140 * 60000)) * (3 / 8 : ℝ) ^ 39 < 1 / 464 := by norm_num
+
+private lemma l2_const_22_beta :
+    (60 / 100 : ℝ) * (55 / 100 : ℝ) * (1 / 12 : ℝ) / (1 - (1 / 12 : ℝ)) ^ 2 ≤ 4 / 100 := by
+  norm_num
+
+private lemma l2_const_22_weier :
+    2 * (60 / 100 : ℝ) * (55 / 100 : ℝ) / ((1 - (1 / 12 : ℝ)) ^ 2 * (74 / 100 : ℝ) ^ 3) ≤ 2 := by
+  norm_num
+
+private lemma l2_const_22_bdry :
+    (2 : ℝ) / ((13 / 200 : ℝ) ^ 2 * 140 * 5796) < 1 / 200 := by norm_num
+
+private lemma l2_const_22_amgm :
+    (4 * (14400 / 11 : ℝ) ^ 2 / 140) * (3 / 8 : ℝ) ^ 21 < 1 / 200 := by norm_num
+
 /-- **Wave-10 Lock 2 — Subbranch 1a** (`88 / 100 ≤ Re(1 / z_*)`, `1 ≤ R ≤ 105 / 100`):
     Unconditionally yields `∃ j, 1 < ‖(n : ℂ) * dualSmaleQuotient n u j‖`. -/
+set_option maxHeartbeats 1600000 in
 theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀ : Fin (n - 1))
     (hu_le : ∀ k : Fin (n - 1), ‖u k‖ ≤ 1)
     (huk₀ : u k₀ = 1)
@@ -1788,6 +1853,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
   have hn_gt : (60001 : ℝ) < (n : ℝ) := by
     have h1 : 0 < 140 * R ^ 4 := by positivity
     linarith
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
   have hn_ge_60001 : 60001 ≤ n := by
     by_contra hlt
     have hlt' : n < 60001 := not_le.mp hlt
@@ -1833,7 +1899,8 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
         nlinarith
       have hdiff_gt : (1 / 18 : ℝ) < ‖u k₁ - z_star‖ ^ 2 := by nlinarith
       have hsum_ge : ‖u k₁ - z_star‖ ^ 2 ≤ ∑ k : Fin (n - 1), ‖u k - z_star‖ ^ 2 :=
-        Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ k₁)
+        Finset.single_le_sum (f := fun k => ‖u k - z_star‖ ^ 2)
+          (fun k _ => sq_nonneg ‖u k - z_star‖) (Finset.mem_univ k₁)
       unfold varAbs
       change 1 / (18 * m) < (∑ k : Fin (n - 1), ‖u k - z_star‖ ^ 2) / m
       rw [div_lt_div_iff₀ (by positivity) hm_pos]
@@ -1947,7 +2014,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
               ((77 / 100 : ℝ) - ((1 / 2 : ℝ) * Real.exp (2 / 39 : ℝ)) * varAbs (n - 1) u * (1 / 40 : ℝ) /
                 (1 - (1 / 40 : ℝ)) ^ 2) ^ 3 :=
           mul_le_mul_of_nonneg_left hβ3 (by norm_num)
-        have hdiv := l2_div_le_div (by positivity) hnum (by positivity) hden_le
+        have hdiv := l2_div_le_div (mul_nonneg (by positivity) (varAbs_nonneg _ _)) hnum (by positivity) hden_le
         have hrhs : 2 * (53 / 100 : ℝ) * varAbs (n - 1) u /
             ((1 - (1 / 40 : ℝ)) ^ 2 * (76 / 100 : ℝ) ^ 3) =
             (2 * (53 / 100 : ℝ) / ((1 - (1 / 40 : ℝ)) ^ 2 * (76 / 100 : ℝ) ^ 3)) * varAbs (n - 1) u := by
@@ -1957,8 +2024,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
         rw [div_le_div_iff₀ (sq_pos_of_pos hm_pos) (by norm_num)]
         nlinarith [hn_le_2m, hm_ge]
       have hprod := mul_le_mul hcoef hnm2 (by positivity) (by positivity)
-      have hconst : (2 * (53 / 100 : ℝ) / ((1 - (1 / 40 : ℝ)) ^ 2 * (76 / 100 : ℝ) ^ 3)) *
-          (2 / 60140 : ℝ) < 1 / 4 := by norm_num
+      have hconst := l2_const_1a_weier
       have hlt1 : (2 * (53 / 100 : ℝ) / ((1 - (1 / 40 : ℝ)) ^ 2 * (76 / 100 : ℝ) ^ 3)) *
           varAbs (n - 1) u * (2 / 60140 : ℝ) < (1 / 4 : ℝ) * varAbs (n - 1) u := by
         have h := mul_lt_mul_of_pos_right hconst hnonext
@@ -1971,10 +2037,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
       have harg : -(77 / 100 : ℝ) * (1 / 40 : ℝ) * (n : ℝ) = -x := by dsimp only [x]; ring
       rw [harg]
       have hexp := exp_neg_le_factorial_div_pow hx_pos 4
-      have hfac4 : (Nat.factorial 4 : ℝ) = 24 := by
-        rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ,
-          Nat.factorial_zero]; norm_num
-      rw [hfac4] at hexp
+      rw [l2_fac4] at hexp
       have h1 : Real.exp (-x) / ‖z_star‖ ≤ (105 / 100 : ℝ) * (24 / x ^ 4) := by
         have h := mul_le_mul hR_le hexp (le_of_lt (Real.exp_pos _)) (by norm_num)
         have hl : R * Real.exp (-x) = Real.exp (-x) / ‖z_star‖ := by dsimp only [R]; ring
@@ -1995,8 +2058,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
             linarith
           have h2 := mul_lt_mul_of_pos_left h1 (by positivity : (0 : ℝ) < (77 / 4000 : ℝ) ^ 4)
           linarith
-        have hnum : (105 / 100 : ℝ) * 24 < (1 / 144 : ℝ) * ((77 / 4000 : ℝ) ^ 4 * (60141 : ℝ) ^ 3) := by
-          norm_num
+        have hnum := l2_const_1a_bdry
         nlinarith [hm_pos]
       linarith
     -- AM-GM tail term `< (1 / 144) / m`
@@ -2008,9 +2070,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
       rw [harg, Real.exp_add]
       have hpart1 : Real.exp (-(x / 5)) ≤ 2 / (x / 5) ^ 2 := by
         have h := exp_neg_le_factorial_div_pow (by positivity : 0 < x / 5) 2
-        have hfac2 : (Nat.factorial 2 : ℝ) = 2 := by
-          rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_zero]; norm_num
-        rwa [hfac2] at h
+        rwa [l2_fac2] at h
       have hpart2 : Real.exp (-(4 * x / 5)) ≤ (3 / 8 : ℝ) ^ 30 := by
         have h30 : (30 : ℝ) ≤ 4 * x / 5 := by dsimp only [x]; linarith
         calc Real.exp (-(4 * x / 5))
@@ -2020,7 +2080,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
         have h1 : (n : ℝ) * Real.exp (-(x / 5)) ≤ (2 * m) * (2 / (x / 5) ^ 2) :=
           mul_le_mul hn_le_2m hpart1 (le_of_lt (Real.exp_pos _)) (by positivity)
         have h2 : (2 * m) * (2 / (x / 5) ^ 2) = 4 * (800 : ℝ) ^ 2 / m := by
-          dsimp only [x]; field_simp [ne_of_gt hm_pos]; ring
+          dsimp only [x]; field_simp [ne_of_gt hm_pos]; all_goals ring
         linarith
       have hprod2 : (n : ℝ) * (Real.exp (-(x / 5)) * Real.exp (-(4 * x / 5))) ≤
           (4 * (800 : ℝ) ^ 2 * (3 / 8 : ℝ) ^ 30) / m := by
@@ -2030,8 +2090,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
         have hr : 4 * (800 : ℝ) ^ 2 / m * (3 / 8 : ℝ) ^ 30 =
             (4 * (800 : ℝ) ^ 2 * (3 / 8 : ℝ) ^ 30) / m := by ring
         linarith
-      have hnum : 4 * (800 : ℝ) ^ 2 * (3 / 8 : ℝ) ^ 30 < 1 / 144 := by norm_num
-      have hlt := div_lt_div_of_pos_right hnum hm_pos
+      have hlt := div_lt_div_of_pos_right l2_const_1a_amgm hm_pos
       linarith
     have hsum_tail :
         Real.exp (-(77 / 100 : ℝ) * (1 / 40 : ℝ) * (n : ℝ)) / ‖z_star‖ +
@@ -2044,6 +2103,7 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
 
 /-- **Wave-10 Lock 2 — Subbranch 1b** (`88 / 100 ≤ Re(1 / z_*)`, `105 / 100 < R`):
     Unconditionally yields `∃ j, 1 < ‖(n : ℂ) * dualSmaleQuotient n u j‖`. -/
+set_option maxHeartbeats 1600000 in
 theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀ : Fin (n - 1))
     (hu_le : ∀ k : Fin (n - 1), ‖u k‖ ≤ 1)
     (huk₀ : u k₀ = 1)
@@ -2061,6 +2121,7 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
   have hR2_pos : 0 < R ^ 2 := sq_pos_of_pos hR_pos
   have hR4_pos : 0 < R ^ 4 := pow_pos hR_pos 4
   have hn_gt : (60001 : ℝ) < (n : ℝ) := by linarith
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
   have hn_ge_60001 : 60001 ≤ n := by
     by_contra hlt
     have hcast : (n : ℝ) < 60001 := by exact_mod_cast (not_le.mp hlt)
@@ -2083,6 +2144,7 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
     rw [h1, hz_norm_sq] at hre
     have h2 : (88 / 100 : ℝ) * (1 / R ^ 2) ≤ z_star.re :=
       (le_div_iff₀ (div_pos zero_lt_one hR2_pos)).mp hre
+    have h2' : (88 / 100 : ℝ) * (1 / R ^ 2) = (88 / 100 : ℝ) / R ^ 2 := by ring
     linarith
   have hvar_le : varAbs (n - 1) u ≤ (55 / 100 : ℝ) / R ^ 2 := by
     rw [le_div_iff₀ hR2_pos, mul_comm]; exact hvar
@@ -2104,9 +2166,7 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
       have hr : (60 / 100 : ℝ) * ((55 / 100 : ℝ) / R ^ 2) * (2 / 25 : ℝ) / (1 - (2 / 25 : ℝ)) ^ 2 =
           ((60 / 100 : ℝ) * (55 / 100 : ℝ) * (2 / 25 : ℝ) / (1 - (2 / 25 : ℝ)) ^ 2) / R ^ 2 := by ring
       linarith
-    have hnum : (60 / 100 : ℝ) * (55 / 100 : ℝ) * (2 / 25 : ℝ) / (1 - (2 / 25 : ℝ)) ^ 2 ≤ 4 / 100 := by
-      norm_num
-    have hdiv := div_le_div_of_nonneg_right hnum (le_of_lt hR2_pos)
+    have hdiv := div_le_div_of_nonneg_right l2_const_1b_beta (le_of_lt hR2_pos)
     have hsub : (84 / 100 : ℝ) / R ^ 2 - (4 / 100 : ℝ) / R ^ 2 = (80 / 100 : ℝ) / R ^ 2 := by ring
     linarith
   have hhead : ∀ t ∈ Set.Icc (0 : ℝ) (2 / 25 : ℝ),
@@ -2202,21 +2262,19 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
             ((1 / 2 : ℝ) * Real.exp (4 / 23 : ℝ)) * varAbs (n - 1) u * (2 / 25 : ℝ) /
               (1 - (2 / 25 : ℝ)) ^ 2) ^ 3 :=
       mul_le_mul_of_nonneg_left hβ3 (by norm_num)
-    have hdiv := l2_div_le_div (by positivity) hnum (by positivity) hden_le
+    have hdiv := l2_div_le_div (mul_nonneg (by positivity) (varAbs_nonneg _ _)) hnum (by positivity) hden_le
     have hsimp :
         2 * (60 / 100 : ℝ) * ((55 / 100 : ℝ) / R ^ 2) /
           ((1 - (2 / 25 : ℝ)) ^ 2 * ((80 / 100 : ℝ) / R ^ 2) ^ 3) =
         (2 * (60 / 100 : ℝ) * (55 / 100 : ℝ) / ((1 - (2 / 25 : ℝ)) ^ 2 * (80 / 100 : ℝ) ^ 3)) * R ^ 4 := by
-      field_simp [ne_of_gt hR_pos]; ring
-    have hconst : 2 * (60 / 100 : ℝ) * (55 / 100 : ℝ) / ((1 - (2 / 25 : ℝ)) ^ 2 * (80 / 100 : ℝ) ^ 3) ≤ 2 := by
-      norm_num
+      field_simp [ne_of_gt hR_pos]; all_goals ring
     have hcoef_le :
         2 * ((1 / 2 : ℝ) * Real.exp (4 / 23 : ℝ)) * varAbs (n - 1) u /
           ((1 - (2 / 25 : ℝ)) ^ 2 *
             ((84 / 100 : ℝ) / R ^ 2 -
               ((1 / 2 : ℝ) * Real.exp (4 / 23 : ℝ)) * varAbs (n - 1) u * (2 / 25 : ℝ) /
                 (1 - (2 / 25 : ℝ)) ^ 2) ^ 3) ≤ 2 * R ^ 4 := by
-      have h1 := mul_le_mul_of_nonneg_right hconst (le_of_lt hR4_pos)
+      have h1 := mul_le_mul_of_nonneg_right l2_const_1b_weier (le_of_lt hR4_pos)
       linarith
     have hmul := mul_le_mul_of_nonneg_right hcoef_le (by positivity : (0 : ℝ) ≤ (n : ℝ) / m ^ 2)
     have hvc := lock2_wave10_vcut_margins.2.2.2 R (n : ℝ) hR_ge_one (by linarith)
@@ -2231,9 +2289,7 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
     have harg : -((84 / 100 : ℝ) / R ^ 2) * (2 / 25 : ℝ) * (n : ℝ) = -x := by dsimp only [x]; ring
     rw [harg]
     have hexp := exp_neg_le_factorial_div_pow hx_pos 2
-    have hfac2 : (Nat.factorial 2 : ℝ) = 2 := by
-      rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_zero]; norm_num
-    rw [hfac2] at hexp
+    rw [l2_fac2] at hexp
     have h1 : Real.exp (-x) / ‖z_star‖ ≤ R * (2 / x ^ 2) := by
       have h := mul_le_mul_of_nonneg_left hexp (le_of_lt hR_pos)
       have hl : R * Real.exp (-x) = Real.exp (-x) / ‖z_star‖ := by dsimp only [R]; ring
@@ -2257,9 +2313,8 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
       rw [show R * (2 / x ^ 2) = 2 * R / x ^ 2 by ring,
         div_le_div_iff₀ (sq_pos_of_pos hx_pos) (by norm_num)]
       have hR_le_R2 : R ≤ R ^ 2 := by nlinarith [hR_ge_one]
-      nlinarith [hx2_ge]
-    have hnum : (2 : ℝ) / ((168 / 2500 : ℝ) ^ 2 * 140 * 5796) < 1 / 200 := by norm_num
-    linarith
+      nlinarith [hx2_ge, hR_le_R2]
+    linarith [l2_const_1b_bdry]
   -- AM-GM tail term `< 1 / 200`
   have hamgm : (n : ℝ) * Real.exp (-(((21 / 100 : ℝ) / R ^ 2) * (2 / 25 : ℝ) * m / 2)) < 1 / 200 := by
     set x : ℝ := (21 / 2500 : ℝ) * (m / R ^ 2)
@@ -2269,9 +2324,7 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
     rw [harg, Real.exp_add]
     have hpart1 : Real.exp (-(x / 4)) ≤ 2 / (x / 4) ^ 2 := by
       have h := exp_neg_le_factorial_div_pow (by positivity : 0 < x / 4) 2
-      have hfac2 : (Nat.factorial 2 : ℝ) = 2 := by
-        rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_zero]; norm_num
-      rwa [hfac2] at h
+      rwa [l2_fac2] at h
     have hpart2 : Real.exp (-(3 * x / 4)) ≤ (3 / 8 : ℝ) ^ 36 := by
       have h36 : (36 : ℝ) ≤ 3 * x / 4 := by
         dsimp only [x]
@@ -2286,7 +2339,7 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
       have h2 : (2 * m) * (2 / (x / 4) ^ 2) = 64 * (2500 / 21 : ℝ) ^ 2 * (R ^ 4 / m) := by
         dsimp only [x]
         field_simp [ne_of_gt hm_pos, ne_of_gt hR_pos]
-        ring
+        all_goals ring
       have h3 : R ^ 4 / m ≤ 1 / 140 := by
         rw [div_le_div_iff₀ hm_pos (by norm_num)]; linarith
       have h4 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ 64 * (2500 / 21 : ℝ) ^ 2)
@@ -2297,8 +2350,7 @@ theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
       have hl : (n : ℝ) * Real.exp (-(x / 4)) * Real.exp (-(3 * x / 4)) =
           (n : ℝ) * (Real.exp (-(x / 4)) * Real.exp (-(3 * x / 4))) := by ring
       linarith
-    have hnum : (64 * (2500 / 21 : ℝ) ^ 2 / 140) * (3 / 8 : ℝ) ^ 36 < 1 / 200 := by norm_num
-    linarith
+    linarith [l2_const_1b_amgm]
   refine ⟨k₀, ?_⟩
   linarith
 
@@ -2413,11 +2465,12 @@ private lemma l2_parallel_axis_finset {ι : Type*} (S : Finset ι) (hS : S.Nonem
       _ = (∑ k ∈ S, ‖w k - μ‖ ^ 2) + (S.card : ℝ) * ‖δ‖ ^ 2 := by rw [hcross]; ring
   rw [hsum]
   field_simp [hc_ne_r]
-  ring
+  all_goals ring
 
 /-- **Wave-10 Lock 2 — Subbranch 2.1** (`(1 / z_*).re < 88 / 100`, `1 ≤ M ≤ 105 / 100`):
     Given the rescaled vector `v k = w̃ k / c` centered on the `S`-modulus maximizer `j_*`
     with `M = ‖c‖ ≤ 105 / 100`, unconditionally yields `1 < ‖(n : ℂ) * dualSmaleQuotient n v j_*‖`. -/
+set_option maxHeartbeats 1600000 in
 theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (j_star : Fin (n - 1))
     {R M V : ℝ}
     (hvj : v j_star = 1)
@@ -2438,6 +2491,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
   have hn_gt : (60001 : ℝ) < (n : ℝ) := by
     have : 0 < 140 * R ^ 4 := by positivity
     linarith
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
   have hn_ge_60001 : 60001 ≤ n := by
     by_contra hlt
     have hcast : (n : ℝ) < 60001 := by exact_mod_cast (not_le.mp hlt)
@@ -2534,7 +2588,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
     rw [div_le_iff₀ (by linarith)]
     have ht_R : t * (2 * R) ≤ 1 / 6 := by
       have h := mul_le_mul_of_nonneg_right ht.2 (by positivity : (0 : ℝ) ≤ 2 * R)
-      have hr : t₀ * (2 * R) = 1 / 6 := by dsimp only [t₀]; field_simp [ne_of_gt hR_pos]; ring
+      have hr : t₀ * (2 * R) = 1 / 6 := by dsimp only [t₀]; field_simp [ne_of_gt hR_pos]; all_goals ring
       linarith
     have hprod : t * ‖v k - u‖ ≤ t * (2 * R) := mul_le_mul_of_nonneg_left hdiff ht.1
     nlinarith [hlow]
@@ -2606,9 +2660,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
           ((70 / 100 : ℝ) - ((1 / 2 : ℝ) * Real.exp (2 / 11 : ℝ)) * varAbs (n - 1) v * t₀ /
             (1 - (1 / 12 : ℝ)) ^ 2) ^ 3 :=
       mul_le_mul_of_nonneg_left hβ3 (by norm_num)
-    have hdiv := l2_div_le_div (by positivity) hnum (by positivity) hden_le
-    have hconst : 2 * (60 / 100 : ℝ) / ((1 - (1 / 12 : ℝ)) ^ 2 * (66 / 100 : ℝ) ^ 3 * (34 / 100 : ℝ)) ≤ 15 := by
-      norm_num
+    have hdiv := l2_div_le_div (mul_nonneg (by positivity) (varAbs_nonneg _ _)) hnum (by positivity) hden_le
     have hsimp :
         2 * (60 / 100 : ℝ) * (((R + 1) ^ 2 / (34 / 100 : ℝ)) * (1 - 1 / M ^ 2)) /
           ((1 - (1 / 12 : ℝ)) ^ 2 * (66 / 100 : ℝ) ^ 3) =
@@ -2620,7 +2672,8 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
             ((70 / 100 : ℝ) - ((1 / 2 : ℝ) * Real.exp (2 / 11 : ℝ)) * varAbs (n - 1) v * t₀ /
               (1 - (1 / 12 : ℝ)) ^ 2) ^ 3) ≤
         15 * (R + 1) ^ 2 * (1 - 1 / M ^ 2) := by
-      have h1 := mul_le_mul_of_nonneg_right hconst (by positivity : 0 ≤ (R + 1) ^ 2 * (1 - 1 / M ^ 2))
+      have h1 := mul_le_mul_of_nonneg_right l2_const_21_weier
+        (by positivity : 0 ≤ (R + 1) ^ 2 * (1 - 1 / M ^ 2))
       linarith
     have hR1_sq : (R + 1) ^ 2 ≤ 4 * R ^ 2 := by nlinarith [hR_ge]
     have hR2_m : R ^ 2 / m ≤ 1 / 5796 := by
@@ -2658,10 +2711,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
       have h2 : (70 / 100 : ℝ) * t₀ * m = x := by dsimp only [x, t₀]; ring
       linarith
     have hexp := exp_neg_le_factorial_div_pow hx_pos 4
-    have hfac4 : (Nat.factorial 4 : ℝ) = 24 := by
-      rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ,
-        Nat.factorial_zero]; norm_num
-    rw [hfac4] at hexp
+    rw [l2_fac4] at hexp
     have h1 : Real.exp (-(70 / 100 : ℝ) * t₀ * (n : ℝ)) * M ≤ (105 / 100 : ℝ) * (24 / x ^ 4) := by
       have h := mul_le_mul (le_trans hmono hexp) hM_le (le_of_lt hM_pos) (by positivity)
       linarith
@@ -2669,7 +2719,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
         ((105 / 100 : ℝ) * 24 * (120 / 7 : ℝ) ^ 4 * (R ^ 4 / m) * (1 / m ^ 2)) / m := by
       dsimp only [x]
       field_simp [ne_of_gt hm_pos, ne_of_gt hR_pos]
-      ring
+      all_goals ring
     have hR4_m : R ^ 4 / m ≤ 1 / 140 := by
       rw [div_le_div_iff₀ hm_pos (by norm_num)]; linarith
     have hm2_inv : 1 / m ^ 2 ≤ 1 / (60000 : ℝ) ^ 2 := by
@@ -2679,9 +2729,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
         (105 / 100 : ℝ) * 24 * (120 / 7 : ℝ) ^ 4 * (1 / 140 : ℝ) * (1 / (60000 : ℝ) ^ 2) := by
       have ha := mul_le_mul_of_nonneg_left hR4_m (by positivity : (0 : ℝ) ≤ (105 / 100 : ℝ) * 24 * (120 / 7 : ℝ) ^ 4)
       exact mul_le_mul ha hm2_inv (by positivity) (by positivity)
-    have hnum : (105 / 100 : ℝ) * 24 * (120 / 7 : ℝ) ^ 4 * (1 / 140 : ℝ) * (1 / (60000 : ℝ) ^ 2) < 1 / 464 := by
-      norm_num
-    have hlt := div_lt_div_of_pos_right (lt_of_le_of_lt h3 hnum) hm_pos
+    have hlt := div_lt_div_of_pos_right (lt_of_le_of_lt h3 l2_const_21_bdry) hm_pos
     linarith
   -- 4. AM-GM tail term `< (1 / 464) / m`
   have hamgm : (n : ℝ) * Real.exp (-((99 / 1000 : ℝ) * t₀ * m / 2)) < (1 / 464 : ℝ) / m := by
@@ -2692,10 +2740,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
     rw [harg, Real.exp_add]
     have hpart1 : Real.exp (-(x / 5)) ≤ 24 / (x / 5) ^ 4 := by
       have h := exp_neg_le_factorial_div_pow (by positivity : 0 < x / 5) 4
-      have hfac4 : (Nat.factorial 4 : ℝ) = 24 := by
-        rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ,
-          Nat.factorial_zero]; norm_num
-      rwa [hfac4] at h
+      rwa [l2_fac4] at h
     have hpart2 : Real.exp (-(4 * x / 5)) ≤ (3 / 8 : ℝ) ^ 39 := by
       have h39 : (39 : ℝ) ≤ 4 * x / 5 := by
         dsimp only [x]
@@ -2712,7 +2757,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
           (48 * (40000 / 33 : ℝ) ^ 4 * (R ^ 4 / m) * (1 / m)) / m := by
         dsimp only [x]
         field_simp [ne_of_gt hm_pos, ne_of_gt hR_pos]
-        ring
+        all_goals ring
       have hR4_m : R ^ 4 / m ≤ 1 / 140 := by
         rw [div_le_div_iff₀ hm_pos (by norm_num)]; linarith
       have hm_inv : 1 / m ≤ 1 / 60000 := by
@@ -2734,9 +2779,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
       have hr : (48 * (40000 / 33 : ℝ) ^ 4 / (140 * 60000)) / m * (3 / 8 : ℝ) ^ 39 =
           ((48 * (40000 / 33 : ℝ) ^ 4 / (140 * 60000)) * (3 / 8 : ℝ) ^ 39) / m := by ring
       linarith
-    have hnum : (48 * (40000 / 33 : ℝ) ^ 4 / (140 * 60000)) * (3 / 8 : ℝ) ^ 39 < 1 / 464 := by
-      norm_num
-    have hlt := div_lt_div_of_pos_right hnum hm_pos
+    have hlt := div_lt_div_of_pos_right l2_const_21_amgm hm_pos
     linarith
   have hsum_tail :
       Real.exp (-(70 / 100 : ℝ) * t₀ * (n : ℝ)) / (1 / M) +
@@ -2749,6 +2792,7 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
 /-- **Wave-10 Lock 2 — Subbranch 2.2** (`(1 / z_*).re < 88 / 100`, `105 / 100 < M ≤ R`):
     Given the rescaled vector `v k = w̃ k / c` centered on the `S`-modulus maximizer `j_*`
     with `105 / 100 < M = ‖c‖ ≤ R`, unconditionally yields `1 < ‖(n : ℂ) * dualSmaleQuotient n v j_*‖`. -/
+set_option maxHeartbeats 1600000 in
 theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (j_star : Fin (n - 1))
     {R M V : ℝ}
     (hvj : v j_star = 1)
@@ -2771,6 +2815,7 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
   have hn_gt : (60001 : ℝ) < (n : ℝ) := by
     have : 0 < 140 * R ^ 4 := by positivity
     linarith
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
   have hn_ge_60001 : 60001 ≤ n := by
     by_contra hlt
     have hcast : (n : ℝ) < 60001 := by exact_mod_cast (not_le.mp hlt)
@@ -2805,11 +2850,9 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
         (60 / 100 : ℝ) * ((55 / 100 : ℝ) / M ^ 2) * (1 / 12 : ℝ) :=
       mul_le_mul h1 ht₀_le12 (le_of_lt ht₀_pos) (by positivity)
     have h3 := div_le_div_of_nonneg_right h2 (by norm_num : (0 : ℝ) ≤ (1 - (1 / 12 : ℝ)) ^ 2)
-    have hnum : (60 / 100 : ℝ) * (55 / 100 : ℝ) * (1 / 12 : ℝ) / (1 - (1 / 12 : ℝ)) ^ 2 ≤ 4 / 100 := by
-      norm_num
     have h4 : (60 / 100 : ℝ) * ((55 / 100 : ℝ) / M ^ 2) * (1 / 12 : ℝ) / (1 - (1 / 12 : ℝ)) ^ 2 ≤
         (4 / 100 : ℝ) / M ^ 2 := by
-      have ha := div_le_div_of_nonneg_right hnum (le_of_lt hM2_pos)
+      have ha := div_le_div_of_nonneg_right l2_const_22_beta (le_of_lt hM2_pos)
       have hl : (60 / 100 : ℝ) * ((55 / 100 : ℝ) / M ^ 2) * (1 / 12 : ℝ) / (1 - (1 / 12 : ℝ)) ^ 2 =
           ((60 / 100 : ℝ) * (55 / 100 : ℝ) * (1 / 12 : ℝ) / (1 - (1 / 12 : ℝ)) ^ 2) / M ^ 2 := by ring
       linarith
@@ -2847,7 +2890,7 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
           have hcoef : (1 / 12 : ℝ) - 2 * (83 / 100 : ℝ) ≤ 2 * (-(78 / 100 : ℝ)) := by norm_num
           have h4 : ((1 / 12 : ℝ) - 2 * (83 / 100 : ℝ)) * (t / M ^ 2) ≤
               (2 * (-(78 / 100 : ℝ))) * (t / M ^ 2) :=
-            mul_le_mul_of_nonneg_right hcoef (by positivity)
+            mul_le_mul_of_nonneg_right hcoef (div_nonneg ht.1 (le_of_lt hM2_pos))
           have hl : 1 - 2 * t * ((83 / 100 : ℝ) / M ^ 2) + (1 / 12 : ℝ) * t * (1 / M ^ 2) =
               1 + ((1 / 12 : ℝ) - 2 * (83 / 100 : ℝ)) * (t / M ^ 2) := by ring
           have hr : 1 + 2 * (-((78 / 100 : ℝ) / M ^ 2) * t) =
@@ -2868,7 +2911,7 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
     have ht_fac : t * (2 * R / M) ≤ 1 / 6 := by
       have h := mul_le_mul_of_nonneg_right ht.2 (by positivity : (0 : ℝ) ≤ 2 * R / M)
       have hr : t₀ * (2 * R / M) = 1 / 6 := by
-        dsimp only [t₀]; field_simp [ne_of_gt hR_pos, ne_of_gt hM_pos]; ring
+        dsimp only [t₀]; field_simp [ne_of_gt hR_pos, ne_of_gt hM_pos]; all_goals ring
       linarith
     have hprod : t * ‖v k - u‖ ≤ t * (2 * R / M) := mul_le_mul_of_nonneg_left hdiff ht.1
     nlinarith [hlow]
@@ -2930,14 +2973,12 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
             ((1 / 2 : ℝ) * Real.exp (2 / 11 : ℝ)) * varAbs (n - 1) v * t₀ /
               (1 - (1 / 12 : ℝ)) ^ 2) ^ 3 :=
       mul_le_mul_of_nonneg_left hβ3 (by norm_num)
-    have hdiv := l2_div_le_div (by positivity) hnum (by positivity) hden_le
+    have hdiv := l2_div_le_div (mul_nonneg (by positivity) (varAbs_nonneg _ _)) hnum (by positivity) hden_le
     have hsimp :
         2 * (60 / 100 : ℝ) * ((55 / 100 : ℝ) / M ^ 2) /
           ((1 - (1 / 12 : ℝ)) ^ 2 * ((74 / 100 : ℝ) / M ^ 2) ^ 3) =
         (2 * (60 / 100 : ℝ) * (55 / 100 : ℝ) / ((1 - (1 / 12 : ℝ)) ^ 2 * (74 / 100 : ℝ) ^ 3)) * M ^ 4 := by
-      field_simp [ne_of_gt hM_pos]; ring
-    have hconst : 2 * (60 / 100 : ℝ) * (55 / 100 : ℝ) / ((1 - (1 / 12 : ℝ)) ^ 2 * (74 / 100 : ℝ) ^ 3) ≤ 2 := by
-      norm_num
+      field_simp [ne_of_gt hM_pos]; all_goals ring
     have hM4_le_R4 : M ^ 4 ≤ R ^ 4 := pow_le_pow_left₀ (le_of_lt hM_pos) hM_le_R 4
     have hcoef_le :
         2 * ((1 / 2 : ℝ) * Real.exp (2 / 11 : ℝ)) * varAbs (n - 1) v /
@@ -2945,7 +2986,7 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
             ((78 / 100 : ℝ) / M ^ 2 -
               ((1 / 2 : ℝ) * Real.exp (2 / 11 : ℝ)) * varAbs (n - 1) v * t₀ /
                 (1 - (1 / 12 : ℝ)) ^ 2) ^ 3) ≤ 2 * R ^ 4 := by
-      have h1 := mul_le_mul_of_nonneg_right hconst (le_of_lt hM4_pos)
+      have h1 := mul_le_mul_of_nonneg_right l2_const_22_weier (le_of_lt hM4_pos)
       linarith
     have hmul := mul_le_mul_of_nonneg_right hcoef_le (by positivity : (0 : ℝ) ≤ (n : ℝ) / m ^ 2)
     have hvc := lock2_wave10_vcut_margins.2.2.2 R (n : ℝ) hR_ge_one (by linarith)
@@ -2962,12 +3003,10 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
     set x : ℝ := (13 / 200 : ℝ) * ((n : ℝ) / (M * R))
     have hx_pos : 0 < x := by dsimp only [x]; positivity
     have harg : -((78 / 100 : ℝ) / M ^ 2) * t₀ * (n : ℝ) = -x := by
-      dsimp only [x, t₀]; field_simp [ne_of_gt hM_pos, ne_of_gt hR_pos]; ring
+      dsimp only [x, t₀]; field_simp [ne_of_gt hM_pos, ne_of_gt hR_pos]; all_goals ring
     rw [harg]
     have hexp := exp_neg_le_factorial_div_pow hx_pos 2
-    have hfac2 : (Nat.factorial 2 : ℝ) = 2 := by
-      rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_zero]; norm_num
-    rw [hfac2] at hexp
+    rw [l2_fac2] at hexp
     have hMR_le : M * R ≤ R ^ 2 := by nlinarith [hM_le_R, hR_pos]
     have hn_div_MR_1 : 140 * M ^ 2 ≤ (n : ℝ) / (M * R) := by
       rw [le_div_iff₀ hMR_pos]
@@ -2997,24 +3036,21 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
     have h2 : 2 * M / x ^ 2 ≤ 2 / ((13 / 200 : ℝ) ^ 2 * 140 * 5796) := by
       rw [div_le_div_iff₀ (sq_pos_of_pos hx_pos) (by norm_num)]
       have hM_le_M2 : M ≤ M ^ 2 := by nlinarith [hM_ge_one]
-      nlinarith [hx2_ge]
-    have hnum : (2 : ℝ) / ((13 / 200 : ℝ) ^ 2 * 140 * 5796) < 1 / 200 := by norm_num
-    linarith
+      nlinarith [hx2_ge, hM_le_M2]
+    linarith [l2_const_22_bdry]
   -- 4. AM-GM tail term `< 1 / 200`
   have hamgm : (n : ℝ) * Real.exp (-(((11 / 100 : ℝ) / M ^ 2) * t₀ * m / 2)) < 1 / 200 := by
     set x : ℝ := (11 / 2400 : ℝ) * (m / (M * R))
     have hx_pos : 0 < x := by dsimp only [x]; positivity
     have harg : -(((11 / 100 : ℝ) / M ^ 2) * t₀ * m / 2) = -(x / 6) + -(5 * x / 6) := by
-      dsimp only [x, t₀]; field_simp [ne_of_gt hM_pos, ne_of_gt hR_pos]; ring
+      dsimp only [x, t₀]; field_simp [ne_of_gt hM_pos, ne_of_gt hR_pos]; all_goals ring
     rw [harg, Real.exp_add]
     have hMR_le : M * R ≤ R ^ 2 := by nlinarith [hM_le_R, hR_pos]
     have hm_div_MR : m / R ^ 2 ≤ m / (M * R) :=
       div_le_div_of_nonneg_left (le_of_lt hm_pos) hMR_pos hMR_le
     have hpart1 : Real.exp (-(x / 6)) ≤ 2 / (x / 6) ^ 2 := by
       have h := exp_neg_le_factorial_div_pow (by positivity : 0 < x / 6) 2
-      have hfac2 : (Nat.factorial 2 : ℝ) = 2 := by
-        rw [Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_zero]; norm_num
-      rwa [hfac2] at h
+      rwa [l2_fac2] at h
     have hpart2 : Real.exp (-(5 * x / 6)) ≤ (3 / 8 : ℝ) ^ 21 := by
       have h21 : (21 : ℝ) ≤ 5 * x / 6 := by
         dsimp only [x]
@@ -3030,7 +3066,7 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
       have h2 : (2 * m) * (2 / (x / 6) ^ 2) = 4 * (14400 / 11 : ℝ) ^ 2 * ((M * R) ^ 2 / m) := by
         dsimp only [x]
         field_simp [ne_of_gt hm_pos, ne_of_gt hMR_pos]
-        ring
+        all_goals ring
       have h3 : (M * R) ^ 2 / m ≤ 1 / 140 := by
         rw [div_le_div_iff₀ hm_pos (by norm_num)]
         have hsq : (M * R) ^ 2 ≤ R ^ 4 := by
@@ -3045,8 +3081,7 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
       have hl : (n : ℝ) * Real.exp (-(x / 6)) * Real.exp (-(5 * x / 6)) =
           (n : ℝ) * (Real.exp (-(x / 6)) * Real.exp (-(5 * x / 6))) := by ring
       linarith
-    have hnum : (4 * (14400 / 11 : ℝ) ^ 2 / 140) * (3 / 8 : ℝ) ^ 21 < 1 / 200 := by norm_num
-    linarith
+    linarith [l2_const_22_amgm]
   linarith
 
 /-! ### Part 5: Unconditional Wave-10 Lock 2 & Zero-Lock-2-Hypothesis Main Theorem 1 -/
@@ -3056,6 +3091,7 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
     attaining norm `1`, with non-zero mean `z_* := meanW (n - 1) w`, `R := 1 / ‖z_*‖`,
     `R ^ 2 * varAbs (n - 1) w ≤ 55 / 100`, and `140 * R ^ 4 + 60001 ≤ n`,
       `∃ j : Fin (n - 1), 1 < ‖(n : ℂ) * dualSmaleQuotient n w j‖`. -/
+set_option maxHeartbeats 1600000 in
 theorem lock2_wave10_unconditional_w {n : ℕ} (w : Fin (n - 1) → ℂ)
     (hw_le : ∀ k : Fin (n - 1), ‖w k‖ ≤ 1)
     (hw_att : ∃ k₀ : Fin (n - 1), ‖w k₀‖ = 1)
@@ -3194,6 +3230,8 @@ theorem lock2_wave10_unconditional_w {n : ℕ} (w : Fin (n - 1) → ℂ)
               exact le_of_lt (not_le.mp (Finset.mem_filter.mp hk).2)
           _ = (Sc.card : ℝ) * (83 / 100 : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul]
       have hdiv := div_le_div_of_nonneg_right hsum_le (le_of_lt hm_pos)
+      have hr : (Sc.card : ℝ) * (83 / 100 : ℝ) / m = (83 / 100 : ℝ) * ((Sc.card : ℝ) / m) := by ring
+      dsimp only [m] at hdiv hr
       linarith
     set μ_S : ℂ := (∑ k ∈ S, wt k) / (S.card : ℂ)
     set V_S : ℝ := (∑ k ∈ S, ‖wt k - μ_S‖ ^ 2) / (S.card : ℝ)
@@ -3244,7 +3282,7 @@ theorem lock2_wave10_unconditional_w {n : ℕ} (w : Fin (n - 1) → ℂ)
                 exact pow_le_pow_left₀ (norm_nonneg _) ht 2
             _ = (Sc.card : ℝ) * (R + 1) ^ 2 := by rw [Finset.sum_const, nsmul_eq_mul]
         have hdiv := div_le_div_of_nonneg_right h1 (le_of_lt hm_pos)
-        dsimp only [q]
+        have hr : (Sc.card : ℝ) * (R + 1) ^ 2 / m = q * (R + 1) ^ 2 := by dsimp only [q]; ring
         linarith
       have hS_sum : (∑ k ∈ S, ‖wt k - 1‖ ^ 2) / m = p * V_S + p * ‖μ_S - 1‖ ^ 2 := by
         have hpa := l2_parallel_axis_finset S hS_ne wt 1
@@ -3274,7 +3312,8 @@ theorem lock2_wave10_unconditional_w {n : ℕ} (w : Fin (n - 1) → ℂ)
                   _ ≤ R + 1 := by rw [norm_one]; linarith [hwt_le k]
             _ = (Sc.card : ℝ) * (R + 1) := by rw [Finset.sum_const, nsmul_eq_mul]
         have hdiv := div_le_div_of_nonneg_right h1 (le_of_lt hm_pos)
-        dsimp only [q, m] at hdiv ⊢
+        have hr : (Sc.card : ℝ) * (R + 1) / m = q * (R + 1) := by dsimp only [q]; ring
+        dsimp only [q, m] at hdiv hr ⊢
         linarith
       have hp_μ_sq : p * ‖μ_S - 1‖ ^ 2 ≤ (q ^ 2 / p) * (R + 1) ^ 2 := by
         have hsq := pow_le_pow_left₀ (norm_nonneg _) hp_μ_norm 2
@@ -3287,7 +3326,8 @@ theorem lock2_wave10_unconditional_w {n : ℕ} (w : Fin (n - 1) → ℂ)
         linarith
       have hV_comb : V ≤ p * V_S + (q / p) * (R + 1) ^ 2 := by
         have hqp : (q ^ 2 / p) * (R + 1) ^ 2 + q * (R + 1) ^ 2 = (q / p) * (R + 1) ^ 2 := by
-          have h1 : q ^ 2 / p + q = (q / p) * (p + q) := by field_simp [ne_of_gt hp_pos]; ring
+          have h1 : q ^ 2 / p + q = (q / p) * (p + q) := by
+            field_simp [ne_of_gt hp_pos]; all_goals ring
           rw [hpq, mul_one] at h1
           linear_combination (R + 1) ^ 2 * h1
         linarith
@@ -3350,7 +3390,8 @@ theorem lock2_wave10_unconditional_w {n : ℕ} (w : Fin (n - 1) → ℂ)
             unfold varAbs
             rw [hwt_mean]
             have hsum_ge : ‖wt k₀ - 1‖ ^ 2 ≤ ∑ k : Fin (n - 1), ‖wt k - 1‖ ^ 2 :=
-              Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ k₀)
+              Finset.single_le_sum (f := fun k => ‖wt k - 1‖ ^ 2)
+                (fun k _ => sq_nonneg ‖wt k - 1‖) (Finset.mem_univ k₀)
             exact div_le_div_of_nonneg_right (le_trans (le_of_lt hdiff_gt) hsum_ge) (le_of_lt hm_pos)
           have hR1_sq : (R + 1) ^ 2 ≤ (205 / 100 : ℝ) ^ 2 := by nlinarith [hR_ge, hR_le105]
           have h1 : (24 / 100 : ℝ) / m ≤ ((205 / 100 : ℝ) ^ 2 / (34 / 100 : ℝ)) * (M ^ 2 - 1) := by
