@@ -1897,12 +1897,20 @@ outward-rounded interval arithmetic:
     (Lemma~\ref{lem:harmonic-m2}), Disjoint-Max Case~B identities and
     Subcase~B1 bound (Lemma~\ref{lem:caseB}), Maria-split
     $-\log(1 - (1+\Delta)/(1.538 R)) \le 1/R$, and the $0.98$-allocation margin.
-  \item \emph{Unified threshold assembly and unconditional Lock~2
+  \item \emph{Unified threshold assembly and unconditional Lock~2 \& Lock~3
     (\texttt{MainTheoremAndLock3.lean}, Module~26;
-    \texttt{UnconditionalLock2.lean}, Module~28):} Proves the FTC
+    \texttt{PrincipalUnivalenceLock3.lean}, Module~27;
+    \texttt{UnconditionalLock2.lean}, Module~28;
+    \texttt{UnconditionalLock3.lean}, Module~30):} Proves the FTC
     polynomial-to-integral bridge, certifies $N_0(0.50, 0.50) < 7.85\times 10^{10}$
-    (\texttt{effective\_N0\_half\_half\_le\_7\_85e10}), and proves Lock~2
-    unconditionally for $V \le 0.55$ and $n \ge 140 R_0^4 + 60001$.
+    (\texttt{effective\_N0\_half\_half\_le\_7\_85e10}), proves Lock~2
+    unconditionally for $V \le 0.55$ and $n \ge 140 R_0^4 + 60001$, and proves
+    Lock~3 (Main Theorem~4, including super-critical sublevel connectedness and
+    lemniscate capacity via radial projection and Chebyshev minimax)
+    unconditionally in Lean~4 (\texttt{main\_theorem\_1\_unconditional\_lock2\_lock3\_poly},
+    $596$ audited declarations across $30$ modules), leaving
+    \texttt{Lock1PotentialAndTailInput} as the sole remaining analytic input in
+    Main Theorem~1.
   \item \emph{High-precision Python audit (\texttt{scripts/verify\_wave10\_n0.py}):}
     Independently cross-checks all eight analytic suites in pure NumPy and
     50-digit \texttt{mpmath} (15-tier USGC grid and Frank--Wolfe checks,
