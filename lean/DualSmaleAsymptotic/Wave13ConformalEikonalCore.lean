@@ -1713,7 +1713,8 @@ theorem deg2_blaschke_dirichlet_norm_identity {β : ℝ} (hβ0 : 0 ≤ β) (hβ1
       simpa using h1
     have hlo : Tendsto (fun N : ℕ => -Real.log (1 - x) - x * x ^ N / (1 - x))
         atTop (nhds (-Real.log (1 - x))) := by
-      have h1 := tendsto_const_nhds.sub herr0
+      have h1 : Tendsto (fun N : ℕ => -Real.log (1 - x) - x * x ^ N / (1 - x))
+          atTop (nhds (-Real.log (1 - x) - 0)) := tendsto_const_nhds.sub herr0
       simpa using h1
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlo tendsto_const_nhds
       (fun N => (hrem_bounds N).1) (fun N => (hrem_bounds N).2)
