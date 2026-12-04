@@ -20,3 +20,4 @@ import DualSmaleAsymptotic.RealAndKStarCore
 import DualSmaleAsymptotic.LocalACFAndZeroMeanCore
 import DualSmaleAsymptotic.DeepCase2Core
 import DualSmaleAsymptotic.Wave12GWSAndUnivalenceCore
+import DualSmaleAsymptotic.Wave13ConformalEikonalCore
