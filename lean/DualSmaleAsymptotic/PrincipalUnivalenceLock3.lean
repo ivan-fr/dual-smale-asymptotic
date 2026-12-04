@@ -484,8 +484,9 @@ theorem deriv_sub_one_lt_two_fifths_on_disk {P : Polynomial ℂ} {n : ℕ}
       have hmu_ne : ‖meanW (n - 1) (invCrit ζ)‖ ≠ 0 := ne_of_gt hmu_pos
       have hscale_le : principalUnivalenceScale n (invCrit ζ) ≤ ‖meanW (n - 1) (invCrit ζ)‖⁻¹ := by
         unfold principalUnivalenceScale
-        rw [if_neg hm0]
-        exact min_le_left _ _
+        split_ifs with h
+        · exact absurd h hm0
+        · exact min_le_left _ _
       have hz_le_inv : ‖z‖ ≤ ‖meanW (n - 1) (invCrit ζ)‖⁻¹ / (6 * m) :=
         le_trans hz (div_le_div_of_nonneg_right hscale_le (by positivity))
       calc m * ‖meanW (n - 1) (invCrit ζ)‖ * ‖z‖
@@ -707,18 +708,18 @@ private lemma pu_hasDerivAt_seg_pow_re_im (z₁ d : ℂ) (t : ℝ) :
     constructor
     · rw [hre_fun]
       refine ((ih.1.mul hγ_re).sub (ih.2.mul hγ_im)).congr_deriv ?_
-      have hre_key : (q * z + z ^ k * d).re = (((k + 1 : ℕ) : ℂ) * z ^ k * d).re :=
-        congrArg Complex.re hkey
-      rw [Complex.add_re, Complex.mul_re, Complex.mul_re] at hre_key
+      have hre_key : (q * z).re + (z ^ k * d).re = (((k + 1 : ℕ) : ℂ) * z ^ k * d).re := by
+        rw [← Complex.add_re, hkey]
+      rw [Complex.mul_re q z, Complex.mul_re (z ^ k) d] at hre_key
       rw [Nat.add_sub_cancel]
       change q.re * z.re + (z ^ k).re * d.re - (q.im * z.im + (z ^ k).im * d.im) =
         (((k + 1 : ℕ) : ℂ) * z ^ k * d).re
       linarith
     · rw [him_fun]
       refine ((ih.1.mul hγ_im).add (ih.2.mul hγ_re)).congr_deriv ?_
-      have him_key : (q * z + z ^ k * d).im = (((k + 1 : ℕ) : ℂ) * z ^ k * d).im :=
-        congrArg Complex.im hkey
-      rw [Complex.add_im, Complex.mul_im, Complex.mul_im] at him_key
+      have him_key : (q * z).im + (z ^ k * d).im = (((k + 1 : ℕ) : ℂ) * z ^ k * d).im := by
+        rw [← Complex.add_im, hkey]
+      rw [Complex.mul_im q z, Complex.mul_im (z ^ k) d] at him_key
       rw [Nat.add_sub_cancel]
       change q.re * z.im + (z ^ k).re * d.im + (q.im * z.re + (z ^ k).im * d.re) =
         (((k + 1 : ℕ) : ℂ) * z ^ k * d).im
@@ -759,7 +760,7 @@ private lemma pu_hasDerivAt_poly_eval_seg_re_im (P : Polynomial ℂ) (z₁ d : �
       refine ((hpow.1.const_mul c.re).sub (hpow.2.const_mul c.im)).congr_deriv ?_
       change c.re * q.re - c.im * q.im =
         ((Polynomial.derivative (Polynomial.monomial k c)).eval z * d).re
-      rw [hmon, Complex.mul_re]
+      rw [hmon, Complex.mul_re c q]
     · have h : (fun s : ℝ => ((Polynomial.monomial k c).eval (z₁ + (s : ℂ) * d)).im) =
           fun s : ℝ => c.re * ((z₁ + (s : ℂ) * d) ^ k).im +
             c.im * ((z₁ + (s : ℂ) * d) ^ k).re := by
@@ -768,7 +769,7 @@ private lemma pu_hasDerivAt_poly_eval_seg_re_im (P : Polynomial ℂ) (z₁ d : �
       refine ((hpow.2.const_mul c.re).add (hpow.1.const_mul c.im)).congr_deriv ?_
       change c.re * q.im + c.im * q.re =
         ((Polynomial.derivative (Polynomial.monomial k c)).eval z * d).im
-      rw [hmon, Complex.mul_im]
+      rw [hmon, Complex.mul_im c q]
 
 private lemma pu_poly_eval_sub_id_norm_le (P : Polynomial ℂ) (z₁ z₂ : ℂ) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ t ∈ Set.Icc (0 : ℝ) 1,
@@ -806,7 +807,9 @@ private lemma pu_poly_eval_sub_id_norm_le (P : Polynomial ℂ) (z₁ z₂ : ℂ)
       rw [hfun]
       refine (hP_d.sub hγ_d).congr_deriv ?_
       dsimp only [u']
-      rw [sub_mul, one_mul, Complex.sub_re]
+      have h1 := Complex.sub_re ((Polynomial.derivative P).eval (z₁ + (t : ℂ) * d) * d) d
+      rw [sub_mul, one_mul]
+      exact h1.symm
     have hv : ∀ t : ℝ, HasDerivAt v (v' t) t := by
       intro t
       have hP_d := (pu_hasDerivAt_poly_eval_seg_re_im P z₁ d t).2
@@ -820,7 +823,9 @@ private lemma pu_poly_eval_sub_id_norm_le (P : Polynomial ℂ) (z₁ z₂ : ℂ)
       rw [hfun]
       refine (hP_d.sub hγ_d).congr_deriv ?_
       dsimp only [v']
-      rw [sub_mul, one_mul, Complex.sub_im]
+      have h1 := Complex.sub_im ((Polynomial.derivative P).eval (z₁ + (t : ℂ) * d) * d) d
+      rw [sub_mul, one_mul]
+      exact h1.symm
     let ψ : ℝ → ℝ := fun s => (M * ‖d‖) * s - (a * u s + b * v s)
     let ψ' : ℝ → ℝ := fun t => M * ‖d‖ - (a * u' t + b * v' t)
     have hψ : ∀ t : ℝ, HasDerivAt ψ (ψ' t) t := by
@@ -955,8 +960,8 @@ theorem poly_crit_norm_gt_principalDiskRadius {P : Polynomial ℂ} {n : ℕ}
     (k : Fin (n - 1)) :
     principalDiskRadius n ζ < ‖ζ k‖ := by
   by_contra hle
-  push_neg at hle
-  have hlt := (deriv_sub_one_lt_two_fifths_on_disk hP hle).1
+  have hle' : ‖ζ k‖ ≤ principalDiskRadius n ζ := not_lt.mp hle
+  have hlt := (deriv_sub_one_lt_two_fifths_on_disk hP hle').1
   rw [isNormalizedDualSmalePoly_deriv_eval_crit hP k, zero_sub, norm_neg, norm_one] at hlt
   linarith
 
@@ -1003,6 +1008,7 @@ theorem poly_covers_three_fifths_disk {P : Polynomial ℂ} {n : ℕ}
         dsimp only [T]
         rw [hP.eval_zero]
         ring
+      change ‖x 1 - x 0‖ ≤ (2 / 5 : ℝ) ^ 0 * R
       rw [h10, pow_zero, one_mul]
       linarith
     | succ k ih =>
@@ -1073,7 +1079,7 @@ theorem poly_covers_three_fifths_disk {P : Polynomial ℂ} {n : ℕ}
   obtain ⟨z, hz⟩ := cauchySeq_tendsto_of_complete hx_cauchy
   have hz_ball : ‖z‖ ≤ R := by
     by_contra hgt
-    push_neg at hgt
+    have hgt' : R < ‖z‖ := not_le.mp hgt
     obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hz (‖z‖ - R) (by linarith)
     have hd := hN N le_rfl
     rw [dist_eq_norm] at hd
@@ -1169,9 +1175,9 @@ theorem principal_univalence_maxCritVal_ge {P : Polynomial ℂ} {n : ℕ}
       ((n - 1 : ℕ) : ℝ) * maxCritVal P n hP.hn ζ := by
   have hge : (3 / 5 : ℝ) * principalDiskRadius n ζ ≤ maxCritVal P n hP.hn ζ := by
     by_contra hlt
-    push_neg at hlt
-    exact sublevel_not_isPreconnected_of_maxCritVal_lt hP hlt
-      (hconn ((3 / 5 : ℝ) * principalDiskRadius n ζ) hlt)
+    have hlt' : maxCritVal P n hP.hn ζ < (3 / 5 : ℝ) * principalDiskRadius n ζ := not_le.mp hlt
+    exact sublevel_not_isPreconnected_of_maxCritVal_lt hP hlt'
+      (hconn ((3 / 5 : ℝ) * principalDiskRadius n ζ) hlt')
   refine ⟨hge, ?_⟩
   have hm_nn : (0 : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := Nat.cast_nonneg _
   have hmul := mul_le_mul_of_nonneg_left hge hm_nn

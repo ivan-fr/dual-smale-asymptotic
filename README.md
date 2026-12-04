@@ -4,8 +4,9 @@
 [![CI](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/dual-smale-asymptotic/actions/workflows/ci.yml)
 
 **Author:** Ivan Besevic (ESIEE-IT, France; ORCID: `0009-0004-4124-1465`)  
-**Preprint (`v2.5`, December 4, 2026):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)  
-**Lean 4.36.0 Auxiliary Formalization (`521` audited lemmas and polynomial-level assembly theorems across `26` modules, CI green):** [`lean/`](lean/)  
+**Short Core Paper (`16` pages, self-contained proof of Main Theorems 1–4):** [`paper/short_core.pdf`](paper/short_core.pdf) | [`paper/short_core.tex`](paper/short_core.tex)  
+**Extended Preprint (`v2.6`, effective $N_0$, $\mu = \delta_0$ partial closures & all-$n$ tests):** [`paper/main.pdf`](paper/main.pdf) | [`paper/main.tex`](paper/main.tex)  
+**Lean 4.36.0 Formalization (`548` audited lemmas and polynomial-level theorems across `27` modules, CI green):** [`lean/`](lean/)  
 **Version History:** [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
@@ -33,7 +34,10 @@ with equality if and only if $P(z) = \frac{1 - (1 - cz)^n}{nc}$.
 
 ## Scope of the Lean 4 Formalization and Python Scripts
 
-**Lean 4.36.0 (`lean/`):** Main Theorems 1–4 are proved on paper in [`paper/main.pdf`](paper/main.pdf). The companion `lean/` directory formalizes **521 machine-checked auxiliary lemmas and polynomial-level assembly theorems across 26 modules**, verified on CI with zero `sorry`, zero `admit`, zero `native_decide`, and an automated `#print axioms` audit (`CheckAxioms.lean`) restricting every declaration to `[propext, Classical.choice, Quot.sound]`. In particular, [`MainTheoremAndLock3.lean`](lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean) states Main Theorem 1 and proves Lock 3 (Main Theorem 4) for an actual Mathlib polynomial `P : Polynomial ℂ` (via the exact FTC bridge `eval_div_eq_dualSmaleQ_poly`), explicitly naming the remaining complex-analytic lock inputs (`Lock3CapacityAnalyticInput`, `Lock2EffectiveAnalyticHyp`, `Lock1EffectiveAnalyticHyp`), and verifies `effective_N0_half_half_le_7_85e10` ($N_0(0.5, 0.5) < 7.85 \times 10^{10}$).
+**Lean 4.36.0 (`lean/`):** Main Theorems 1–4 are proved on paper in [`paper/short_core.pdf`](paper/short_core.pdf) (16-page core extract) and [`paper/main.pdf`](paper/main.pdf) (extended monograph). The companion `lean/` directory formalizes **548 machine-checked auxiliary lemmas and polynomial-level theorems across 27 modules**, verified on CI with zero `sorry`, zero `admit`, zero `native_decide`, and an automated `#print axioms` audit (`CheckAxioms.lean`) restricting every declaration to `[propext, Classical.choice, Quot.sound]`. Specifically:
+- [`MainTheoremAndLock3.lean`](lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean) states Main Theorem 1 for an actual Mathlib polynomial `P : Polynomial ℂ` (via the exact FTC bridge `eval_div_eq_dualSmaleQ_poly`) and certifies `effective_N0_half_half_le_7_85e10` ($N_0(0.5, 0.5) < 7.85 \times 10^{10}$).
+- [`PrincipalUnivalenceLock3.lean`](lean/DualSmaleAsymptotic/PrincipalUnivalenceLock3.lean) **proves unconditionally** for every `P : Polynomial ℂ` the principal univalence radius lower bound of Lemma `lem:univalence` (uniform derivative bound $\|P'(z) - 1\| < 2/5$, Noshiro–Warschawski injectivity, Picard covering of $B(0, \frac{3}{5}R)$, critical-point exclusion, and clopen sublevel separation), **reducing Main Theorem 4 (Lock 3)** (`lock3_main_theorem4_from_lemniscate_poly`, `lock3_strict_gt_one_from_lemniscate_poly`) to the single classical potential-theoretic hypothesis `LemniscateConnectedAndCapacity` (connectedness of $\{|P| < r\}$ and the Fekete–Szegő/Koebe-$1/4$ capacity bound of Lemma `lem:no-escape`).
+- Locks 1 and 2 remain declared transparently as named analytic hypotheses (`Lock1EffectiveAnalyticHyp`, `Lock2EffectiveAnalyticHyp`) whose complex-analytic proofs (2D ACF, balayage/P1, contour descent, $W_2$/$W_1$ stability) are on paper while their algebraic/real-analytic sub-lemmas are checked in Modules 2, 5, 8–10, 12–13, 15, and 17.
 
 **Python verification scripts (`scripts/`):** The 26 standalone scripts (`mpmath`, `sympy`, `numpy`) fall into two distinct categories:
 1. *Numerical consistency checks* (`verify_multiconn.py`, `verify_lock2.py`, `verify_lock3.py`, `verify_steepest_descent.py`, `verify_effective_lock1.py`, `verify_wave15_delta0_splus.py`, etc.): high-precision checks of intermediate inequalities and adversarial test families, serving as sanity checks rather than proofs of Main Theorems 1–4.
@@ -48,7 +52,7 @@ In GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), t
 ```text
 dual-smale-asymptotic/
 ├── .github/workflows/ci.yml           # Lean 4.36.0 build + axiom gate + Python verification CI
-├── lean/                              # 521 audited auxiliary lemmas & assembly theorems (26 modules)
+├── lean/                              # 548 audited auxiliary lemmas & polynomial theorems (27 modules)
 │   ├── DualSmaleAsymptotic/
 │   │   ├── Basic.lean                 # Dual Smale quotient, scale invariance, parallel-axis identity
 │   │   ├── WeierstrassAndStability.lean # Weierstrass canonical factor, AM-GM tail, lens overlap
@@ -76,13 +80,16 @@ dual-smale-asymptotic/
 │   │   ├── Wave14FejerAndWallACore.lean # 3-line Fejer-GWS 60-deg cone, Prefix Dichotomy, Hessians & Parabolic
 │   │   ├── Wave15Delta0AndWallACore.lean # Two-tier signed prefix [0.928,1], Cesaro-(C,2), trapping & trichotomy
 │   │   ├── MainTheoremAndLock3.lean   # Real P : Polynomial ℂ Main Thm 1, Lock 3 & N0(1/2,1/2) < 7.85e10
-│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (521 items)
+│   │   ├── PrincipalUnivalenceLock3.lean # Unconditional Lemma lem:univalence & single-input Lock 3
+│   │   └── CheckAxioms.lean           # Strict [propext, Classical.choice, Quot.sound] audit (548 items)
 │   ├── lakefile.toml
 │   ├── lake-manifest.json
 │   └── lean-toolchain
 ├── paper/
-│   ├── main.tex                       # Full LaTeX preprint (v2.5)
-│   └── main.pdf                       # Compiled PDF (tectonic, 0 Overfull \hbox, 0 Undefined)
+│   ├── short_core.tex                 # Standalone 16-page core article (Main Theorems 1-4)
+│   ├── short_core.pdf                 # Compiled core article (16 pages, 0 Overfull \hbox, 0 Undefined)
+│   ├── main.tex                       # Full extended preprint (v2.6)
+│   └── main.pdf                       # Compiled extended preprint (tectonic, 0 Overfull \hbox, 0 Undefined)
 ├── scripts/                           # 26 standalone Python/mpmath/SymPy verification scripts
 ├── CHANGELOG.md                       # Complete version history (v1 to v2.5)
 ├── LICENSE                            # MIT License
