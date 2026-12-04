@@ -283,15 +283,33 @@ def test_7_erfc_no_rhp_zeros_check():
     print("TEST 7: Sanity Check for Regime 4 (k=2): min |int_0^inf e^{-a s - s^2/2} ds|")
     print("        on Re(a) >= 0 (checking erfc has no RHP zeros)")
     print("=" * 78)
-    from scipy.special import wofz
-    xs = np.linspace(0.0, 5.0, 100)
-    ys = np.linspace(-5.0, 5.0, 200)
-    X, Y = np.meshgrid(xs, ys)
-    A = X + 1j * Y
-    vals = np.sqrt(np.pi / 2.0) * wofz(1j * A / np.sqrt(2.0))
-    print(f"min |F(a)| on [0,5] x [-5,5] = {np.min(np.abs(vals)):.6f} > 0 (never 0!)")
-    vals_imag = np.sqrt(np.pi / 2.0) * wofz(1j * (1j * ys) / np.sqrt(2.0))
-    print(f"min Re(F(iy)) on [-5,5] = {np.min(vals_imag.real):.6e} > 0 (exact={np.sqrt(np.pi/2)*np.exp(-12.5):.6e})")
+    with mp.workdps(30):
+        c_pref = mp.sqrt(mp.pi / 2)
+        inv_sqrt2 = 1 / mp.sqrt(2)
+        xs = np.linspace(0.0, 5.0, 51)
+        ys = np.linspace(-5.0, 5.0, 101)
+        min_abs = float("inf")
+        for x in xs:
+            for y in ys:
+                a = mp.mpc(float(x), float(y))
+                val = c_pref * mp.exp(a * a / 2) * mp.erfc(a * inv_sqrt2)
+                av = float(abs(val))
+                if av < min_abs:
+                    min_abs = av
+        assert min_abs > 0.0, "F(a) vanished in Re(a) >= 0"
+        print(f"min |F(a)| on [0,5] x [-5,5] = {min_abs:.6f} > 0 (never 0!)")
+
+        ys_imag = np.linspace(-5.0, 5.0, 200)
+        min_re = float("inf")
+        for y in ys_imag:
+            a = mp.mpc(0.0, float(y))
+            val = c_pref * mp.exp(a * a / 2) * mp.erfc(a * inv_sqrt2)
+            rv = float(val.real)
+            if rv < min_re:
+                min_re = rv
+        exact_min = float(c_pref * mp.exp(mp.mpf("-12.5")))
+        assert min_re > 0.0, "Re(F(iy)) not strictly positive"
+        print(f"min Re(F(iy)) on [-5,5] = {min_re:.6e} > 0 (exact={exact_min:.6e})")
 
 
 if __name__ == "__main__":
