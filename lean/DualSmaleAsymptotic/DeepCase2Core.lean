@@ -447,15 +447,19 @@ theorem weighted_moment_coupling_S2 {m : ℕ} (w : Fin m → ℂ)
     intro k
     dsimp only [u]
     by_cases hk : w k = 0
-    · rw [if_pos hk, norm_one]
-    · rw [if_neg hk, norm_div, Complex.norm_real, Real.norm_eq_abs,
+    · simp [hk]
+    · have hite : (if w k = 0 then (1 : ℂ) else w k / ((‖w k‖ : ℝ) : ℂ)) =
+          w k / ((‖w k‖ : ℝ) : ℂ) := by simp [hk]
+      rw [hite, norm_div, Complex.norm_real, Real.norm_eq_abs,
         abs_of_nonneg (norm_nonneg _), div_self (ne_of_gt (norm_pos_iff.mpr hk))]
   have hwu : ∀ k : Fin m, ((r k : ℝ) : ℂ) * u k = w k := by
     intro k
     dsimp only [r, u]
     by_cases hk : w k = 0
     · rw [hk, norm_zero, Complex.ofReal_zero, zero_mul]
-    · rw [if_neg hk, mul_comm,
+    · have hite : (if w k = 0 then (1 : ℂ) else w k / ((‖w k‖ : ℝ) : ℂ)) =
+          w k / ((‖w k‖ : ℝ) : ℂ) := by simp [hk]
+      rw [hite, mul_comm,
         div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr (ne_of_gt (norm_pos_iff.mpr hk)))]
   have hct := caratheodory_toeplitz_unit_circle r u hr hu hσ
   dsimp only at hct
@@ -588,7 +592,9 @@ theorem multicomponent_bootstrap_sigma_ceiling {n : ℕ} (hn : 3 ≤ n) {c A θ 
   have hmul : 1 - ε ≤ θ * ((n - 2 : ℕ) : ℝ) := (div_le_iff₀ hm_pos).mp hboot
   rw [div_le_iff₀ hθ]
   have hcross : (1 - θ) * (1 - ε) ≤ (((n - 3 : ℕ) : ℝ) + ε) * θ := by
-    have hmul' : 1 - ε ≤ θ * (((n - 3 : ℕ) : ℝ) + 1) := by rwa [← hm_eq]
+    have hmul' : 1 - ε ≤ θ * (((n - 3 : ℕ) : ℝ) + 1) := by
+      rw [hm_eq]
+      exact hmul
     have h1 : (1 - θ) * (1 - ε) = (1 - ε) - θ + θ * ε := by ring
     have h2 : (((n - 3 : ℕ) : ℝ) + ε) * θ = θ * (((n - 3 : ℕ) : ℝ) + 1) - θ + θ * ε := by ring
     linarith
@@ -737,7 +743,9 @@ theorem exp_limit_I1_no_rhp_root {z : ℂ} (hre : 0 ≤ z.re) (hz : z ≠ 0) :
       zero_sub, Real.sin_neg, mul_neg] at him_eq
     have hy_eq : z.im = Real.exp (-z.re) * Real.sin z.im := by linarith
     have habs_eq : |z.im| = Real.exp (-z.re) * |Real.sin z.im| := by
-      rw [hy_eq, abs_mul, abs_of_pos (Real.exp_pos _)]
+      calc |z.im| = |Real.exp (-z.re) * Real.sin z.im| := congrArg abs hy_eq
+        _ = |Real.exp (-z.re)| * |Real.sin z.im| := abs_mul _ _
+        _ = Real.exp (-z.re) * |Real.sin z.im| := by rw [abs_of_pos (Real.exp_pos _)]
     have hexp_le1 : Real.exp (-z.re) ≤ 1 := by
       have h := Real.exp_le_exp.mpr (by linarith : -z.re ≤ 0)
       rwa [Real.exp_zero] at h
