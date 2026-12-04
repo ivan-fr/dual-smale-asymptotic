@@ -42,7 +42,7 @@
 \email{ivan.besevic@edu.esiee-it.fr}
 \thanks{ORCID: \texttt{0009-0004-4124-1465}. Accompanying reproducible
 high-precision verification scripts and pure-kernel Lean~4.36.0 formalization
-($455$ audited theorems across $23$ modules, CI green) are hosted at
+($481$ audited theorems across $24$ modules, CI green) are hosted at
 \url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
 
 \date{December 4, 2026}
@@ -1514,6 +1514,103 @@ followed by integration by parts and Parseval/Cauchy--Schwarz yields the
 Dirichlet-area identity; inverting $P(z) = z - \frac{1}{2}c_1 z^2 + \frac{1}{6}(c_1^2 - s_2)z^3 + \dots$
 yields $b_2^2 - b_3 = -\frac{1}{6}(\frac{1}{2}c_1^2 + s_2)r_n^2$, bounded by~$1$
 via Gronwall's Area Theorem.
+\end{proof}
+
+\begin{theorem}[Wave-14 Unconditional Degree $n = 10$ Beat-Goel, 3-Line Fej\'er--GWS $60^\circ$-Cone, All-$n$ High-$\lambda$ Wall-A Closure on ${[0.962, 1]}$, Full Confluent Hessians, \& Parabolic Wall-B Compression]
+\label{thm:w14-walla-n10-wallb}
+Let $P \in \cP_n$ ($n \ge 2$) with $S_1 = \sum_{k=0}^{n-2} |w_k|$,
+$S_2 = \sum_{k=0}^{n-2} |w_k|^2$, $c_1 = \sum_{k=0}^{n-2} w_k$,
+$\lambda = |c_1|/S_1$, and $Q_k := P(\zeta_k)/\zeta_k$.
+\begin{enumerate}
+  \item \textbf{(Unconditional Degree $n = 10$ Beat-Goel via Multi-Point Linear-Combination GWS \& 1D Affine-Reduction Rouch\'e)}
+    For any $p \in \{1, 2, 3\}$ held-fixed inner inverse critical points
+    $w_0, \dots, w_{p-1}$ and complex weights $\sum_{k=0}^{p-1} |a_k| \le 1$,
+    perturbing by $\varepsilon \prod z_j$ ($\varepsilon \to 0^+$) extends
+    Grace--Walsh--Szeg\H{o} to a single simultaneous $(u, v)$ representative
+    for $\sum_{k=0}^{p-1} a_k \cdot 10 Q_k = L(u, v)$; when $M = 1$,
+    $L(u, v) = A(u) - v B(u)$ reduces the entire bidisk to a 1D Rouch\'e check
+    $|A(u)| - \rho|B(u)| \ge \tau > 0$ on $|u| = r_{\mathrm{cut}}$.
+    Combined with Theorem~\ref{thm:w13-conformal-eikonal}(1) ($A_{10} \ge 0.890532$)
+    and 3-tier adaptive certification (\texttt{verify\_wave14\_walla\_n10.py}),
+    $K = 1..6$ yields $M_{10} \ge 0.75018$, Slice~A ($K = 7, M = 2$, all $\lambda$)
+    yields $M_{10} \ge 0.40500$, and Slice~B ($K = 8, M = 1$, all $\lambda$)
+    yields $M_{10} \ge 0.40200$. Consequently, \emph{every degree $n \le 10$
+    satisfies $M_n(P) > \frac{2}{5}$ unconditionally}.
+  \item \textbf{(3-Line Fej\'er--GWS Disk \& $60^\circ$-Cone Theorem, All $n \ge 2$)}
+    For every $n \ge 2$ and $z \in \C$,
+    $n G_n(1 - z) = \frac{1}{n-1}\sum_{m=0}^{n-2}(n-1-m)z^m$, so on
+    $|z| = 1$, $2\re(n G_n(1 - e^{i\theta})) - 1 = K_{n-2}(\theta) \ge 0$
+    (the Fej\'er kernel), giving $\re(n G_n(w)) \ge \frac{1}{2}$ on
+    $\overline{D(1, 1)}$. Hence whenever all critical points of $P$ lie in
+    \emph{any} closed $60^\circ$ sector (arbitrary positive moduli),
+    $M_n(P) \ge \re(n Q_0) \ge \frac{1}{2} > \frac{2}{5}$ for every $n \ge 2$.
+  \item \textbf{(Continuous Forbidden RHP Cone on $[0.50, 1]$ \& First-Ever Unconditional All-$n$ High-$\lambda$ Wall-A Closure on $[0.962, 1]$)}
+    Continuous-$(\lambda, \phi_0)$ outward-rounded LP weak-duality
+    Cauchy-path certification forbids $|\arg(w_0/c_1)| \le \gamma_0(\lambda)$
+    across all $\lambda \in [0.50, 1]$ ($\gamma_0$ rising from $5.5^\circ$ on
+    $[0.50, 0.60]$ to $40.0^\circ$ on $[0.95, 1.00]$). Coupling a
+    non-increasing step-function threshold $\gamma(W_k)$ with $I(u_R) > 1 - \lambda_a$
+    yields a continuous 4-variable $(\lambda, u, \alpha, \phi_k)$ prefix
+    dichotomy certifying \emph{$M_n(P) > \frac{2}{5}$ unconditionally for every
+    $n \ge 2$ and every $\lambda \in [0.962, 1.00]$} (zero $\alpha_{\mathrm{in}}$
+    or multiplicity assumption).
+  \item \textbf{(Full $2(n-2)$-DOF Confluent Hessians, Shifted Operator $H_\gamma$, \& Outer-Weight Bridges)}
+    At confluent $(1 - z)^{n-1}$ along scale-orthogonal tangents,
+    $L(0, 2)^2$, $L(1, 2)^2$, and $\Psi_1 = L(1, 1)$ have exact diagonal
+    Hessians with coefficients $\frac{n-4}{(n-1)(n-2)}$ ($> 0$ for $n \ge 5$),
+    $\frac{3n-8}{(n-1)(n-2)}$ ($> 0$ for $n \ge 3$), and
+    $\frac{n-3}{(n-1)(n-2)}$ ($> 0$ for $n \ge 4$), proving strict local
+    minimality; exact degree-$3$ laws give $\Psi_1 \ge 1$, $L(1, 2) \ge 1$,
+    $L(0, 2) \ge \sqrt{7/8}$ (sharp at $\varphi^2$). The shifted operator
+    $H_\gamma(z) = z P'(z) - \gamma P(z)$ ($G_\gamma = H_\gamma/z$) satisfies
+    $\sum \frac{P(\xi)}{\xi^2 G_\gamma'(\xi)} = -\frac{n-1}{(1-\gamma)(n-\gamma)}$
+    with strictly simple confluent zeros for all $n \ge 3$,
+    $\gamma \in (0, 1) \cup [2, n)$. Outer-weight bridges give
+    $L(0, 2) \ge \sqrt{\frac{n-1}{M}} A S_{\mathrm{out}}$,
+    $L(1, 2) \ge \frac{n-1}{M} A S_{\mathrm{out}}^{3/2}$, and
+    $\Psi_1 \ge \frac{n-1}{M} A S_{\mathrm{out}}^2$.
+  \item \textbf{(Non-Asymptotic Zero-Mean $\sqrt{S_2}$-Scaling, Parabolic Wall-B Closure $S_2 \le 3.030\lambda^2$, Rebalanced Radial-Lift Dominance, \& Upgraded Banded GWS)}
+    At $\lambda = 0$, $\sigma$-free B\&B certifies $S_2/\theta^2 > 4.70$
+    ($n \ge 10$), while monotonicity of
+    $J(\eta) = \sqrt{\eta}\int_0^{t_0(\eta)}((1-t)e^t)^\eta\,dt$ proves
+    $n r_n/H \ge \frac{n}{n-1}\frac{e-2}{\sqrt{S_2}}$ for all $n \ge 2$ and
+    $\ge \frac{n}{n-1}\frac{0.948703}{\sqrt{S_2}}$ for $n \ge 10, M_n \le 0.40$
+    (plus 2-line Bieberbach $|w_k + \frac{1}{2} c_1| r_n \le 2$).
+    A 6-step monotone staircase closes \emph{100\% of $S_2 \le 3.030\lambda^2$}
+    for all $n \ge 10, \lambda \in (0, 1], \alpha_{\mathrm{in}} \le 0$
+    (base $S_2 \le 1.872\lambda^2$ for all $n \ge 2$ with $L(0, 2) > 0.40$,
+    closing $82.2\%$ of $S_2$ at $\lambda = 0.24$). Rebalancing
+    $\widetilde{P}_{\mathrm{in}}'(z) = e^{-c_{1,\mathrm{out}} z}\prod_{K_{\mathrm{in}}}(1 - w_k z)$
+    yields $P(\zeta_*)/\widetilde{P}_{\mathrm{in}}(\zeta_*) = \int_0^1 B_{\mathrm{out}}(\widetilde{\gamma}(s))\,ds$
+    (forcing $\max|\widetilde{\gamma}| > 1.35\,\widetilde{A}_{\mathrm{Eik}} H/\sqrt{M}$
+    and uniform $|B_{\mathrm{out}} - 1| \le 0.1139$ on $|z| \le 1/\theta$ at
+    $\lambda = 0$). Finally, banded GWS upgrades all-$n$ $|K_{\mathrm{in}}| = 5$
+    to $\lambda \le 0.64$ ($M_n \ge 0.6003$) and $|K_{\mathrm{in}}| = 6$ past
+    Wall~B to $\lambda \le 0.256$ ($M_n \ge 0.4535$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(1)~Compactness of $\overline{D(0, r_{\mathrm{cut}})}$ under
+$\Phi_\varepsilon = \Phi + \varepsilon\prod z_j$ yields Lemma~1.1; Rouch\'e's
+Theorem + Minimum Modulus Principle on $A(u) - v B(u)$ yields the 1D affine
+reduction for $M = 1$; exact 12-point Gauss--Legendre + 16-panel telescoping
+certifies all tiers.
+(2)~Expanding $(1-z)^2\sum_{m=0}^{n-2}(n-1-m)z^m = (n-1) - nz + z^n$ gives the
+Fej\'er kernel on $S^1$; Harmonic Minimum Principle extends to $\overline{D(1,1)}$,
+and $|1 - r e^{i\Delta\phi}|^2 \le 1 - r + r^2 \le 1$ for $|\Delta\phi| \le 60^\circ$.
+(3)~If $|\phi_k| > \gamma(W_k)$ for all $W_k < u_R$, monotonicity of $\gamma$
+forces $1 - \lambda > I(u_R) > 1 - \lambda_a$, a contradiction; minimal $k_*$
+gives prefix exclusion $|\phi_j| > \gamma_r$ ($j < k_*$), $n|w_{k_*}| > 1 - u_r$,
+and LP weak duality along $[0, x_0] \cup \{x_0 e^{-i\vartheta}\} \cup [x_0 e^{-i\phi_{k_*}}, \zeta_{k_*}]$.
+(4)~Second-order expansion of $n Q_k$ cancels $-\delta_k^2 + \delta_k^2 \equiv 0$;
+Bernoulli's inequality gives $\gamma < (\frac{n-1}{n-\gamma})^{n-1}$ for
+confluent simplicity of $G_\gamma$; Cauchy--Schwarz on $K_{\mathrm{out}}$ yields
+the outer-weight bridges.
+(5)~Scaling $t = s/\sqrt{\eta}$ makes $J'(\eta) > 0$ analytically; coupling
+$\Lambda(\kappa, \eta)$ with $\sigma$-free B\&B closes the 6-step staircase;
+pulling back $P' = \widetilde{P}_{\mathrm{in}}' B_{\mathrm{out}}$ along the
+radial lift $\widetilde{\gamma}$ proves the rebalanced identity.
 \end{proof}
 \label{sec:lock2}
 % ============================================================================
@@ -4100,7 +4197,7 @@ Script & Target & Scope \& Precision & Result \\
 
 \begin{table}[ht]
 \centering
-\caption{Reproducible verification suites (\texttt{scripts/}): Part~III (Waves~11--13 Endgame, GWS, \& Conformal-Eikonal Univalence).}
+\caption{Reproducible verification suites (\texttt{scripts/}): Part~III (Waves~11--14 Endgame, GWS, Conformal-Eikonal, \& Unconditional $n = 10$).}
 \label{tab:verification3}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l l X c@{}}
@@ -4133,6 +4230,18 @@ Script & Target & Scope \& Precision & Result \\
   ($1/4.85$), LHP $\lambda \ge 0.248$, all-$n$ $|K_{\mathrm{in}}| \in \{4,5,6\}$
   \& $n = 10$ compression, Vieta--Blaschke--Dirichlet ($7.1\times 10^{-16}$),
   \& Gronwall--Fekete--Szeg\H{o} ($\le 6$). & \textbf{PASS} \\
+\texttt{verify\_wave14\_universal\_wallb.py} & Thm.~\ref{thm:w14-walla-n10-wallb}(4)--(5) &
+  \texttt{mpmath.iv} + $\sigma$-free B\&B + banded Shilov ($19\,\mathrm{s}$):
+  exact full $2(n-2)$-DOF confluent Hessians ($5.8\times 10^{-21}$), $H_\gamma$
+  simplicity, $S_2/\theta^2 > 4.70$, zero-mean $J(4.70) \ge 0.9487$, 6-step
+  parabolic Wall-B $S_2 \le 3.030\lambda^2$, rebalanced radial-lift
+  ($1.2\times 10^{-17}$), \& $|K_{\mathrm{in}}| \in \{5, 6\}$ upgrades. & \textbf{PASS} \\
+\texttt{verify\_wave14\_walla\_n10.py} & Thm.~\ref{thm:w14-walla-n10-wallb}(1)--(3) &
+  \texttt{mpmath.iv} + multi-point GWS + 1D affine Rouch\'e + LP weak duality
+  ($164\,\mathrm{s}$): unconditional $n = 10$ ($M_{10} \ge 0.402$, Slice~A
+  $12\,\mathrm{s}$, Slice~B $112\,\mathrm{s}$), 3-line Fej\'er--GWS $60^\circ$
+  cone ($n = 2..50$, $9.5\times 10^{-14}$), RHP cone $[0.50, 1]$, \& all-$n$
+  Wall-A closure on $\lambda \in [0.962, 1]$. & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -4172,7 +4281,7 @@ non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 
 \paragraph{Pure-kernel Lean~4.36.0 formalization.}
 The companion directory \texttt{lean/} formalizes and machine-verifies
-$455$ core theorems across twenty-three Lean~4.36.0 / Mathlib4 modules
+$481$ core theorems across twenty-four Lean~4.36.0 / Mathlib4 modules
 (\texttt{Basic}, \texttt{WeierstrassAndStability}, \texttt{OriginCornerAlgebra},
 \texttt{CapacityTruncation}, \texttt{ACFAlgebra}, \texttt{GoldenAndBernoulli},
 \texttt{CesaroFejerHalfDisk}, \texttt{CenteredLocalBallCore},
@@ -4182,8 +4291,8 @@ $455$ core theorems across twenty-three Lean~4.36.0 / Mathlib4 modules
 \texttt{SuperCrusherCore}, \texttt{FinalClosuresCore},
 \texttt{ValleyBridgeCore}, \texttt{Case2AndMasterMeasureCore},
 \texttt{RealAndKStarCore}, \texttt{LocalACFAndZeroMeanCore},
-\texttt{DeepCase2Core}, \texttt{Wave12GWSAndUnivalenceCore}, and
-\texttt{Wave13ConformalEikonalCore}),
+\texttt{DeepCase2Core}, \texttt{Wave12GWSAndUnivalenceCore},
+\texttt{Wave13ConformalEikonalCore}, and \texttt{Wave14FejerAndWallACore}),
 verified 100\% green on GitHub Actions CI with zero \texttt{sorry}, zero
 \texttt{admit}, zero \texttt{native\_decide}, and an automated
 \texttt{\#print axioms} gate (\texttt{CheckAxioms.lean}) enforcing strictly
