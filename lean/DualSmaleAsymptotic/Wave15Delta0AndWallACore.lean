@@ -150,8 +150,9 @@ private lemma w15_hasDerivAt_ofReal {u : ℝ → ℝ} {u' t : ℝ} (hu : HasDeri
 private lemma w15_hasDerivAt_pow_succ {f : ℝ → ℝ} {f' t : ℝ} (hf : HasDerivAt f f' t) :
     ∀ k : ℕ, HasDerivAt (fun s : ℝ => (f s) ^ (k + 1)) (((k + 1 : ℕ) : ℝ) * (f t) ^ k * f') t
   | 0 => by
-    simp_rw [pow_one, pow_zero]
-    exact hf.congr_deriv (by push_cast; ring)
+    have h1 : (fun s : ℝ => (f s) ^ (0 + 1)) = f := by ext s; simp
+    rw [h1]
+    exact hf.congr_deriv (by simp)
   | k + 1 => by
     have ih := w15_hasDerivAt_pow_succ hf k
     simp_rw [pow_succ _ (k + 1)]
@@ -1510,11 +1511,14 @@ theorem ratio_identity_geometric_series_bound :
       have h1 : (a + b) ^ (m + 2) = (a + b) ^ (m + 1) * (a + b) := pow_succ _ _
       rw [h1]
       have hmul := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ a + b)
-      have hrem : 0 ≤ ((m + 1 : ℕ) : ℝ) * b ^ 2 * a ^ m := by positivity
+      have hrem : 0 ≤ ((m : ℝ) + 1) * b ^ 2 * a ^ m := by positivity
       rw [pow_succ a (m + 1), pow_succ a m]
       rw [pow_succ a m] at hmul
       push_cast at hmul ⊢
-      nlinarith
+      have hid : (a ^ m * a + ((m : ℝ) + 1) * b * a ^ m) * (a + b) =
+          a ^ m * a * a + ((m : ℝ) + 1 + 1) * b * (a ^ m * a) + ((m : ℝ) + 1) * b ^ 2 * a ^ m := by
+        ring
+      linarith
   have hmult : ∀ (K : ℕ) (d : Fin K → ℂ) (m : ℕ),
       (Nat.factorial m : ℝ) * ‖elemSym K d m‖ ≤ (∑ k : Fin K, ‖d k‖) ^ m := by
     intro K
