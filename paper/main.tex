@@ -42,7 +42,7 @@
 \email{ivan.besevic@edu.esiee-it.fr}
 \thanks{ORCID: \texttt{0009-0004-4124-1465}. Accompanying reproducible
 high-precision verification scripts and pure-kernel Lean~4.36.0 formalization
-($431$ audited theorems across $22$ modules, CI green) are hosted at
+($455$ audited theorems across $23$ modules, CI green) are hosted at
 \url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
 
 \date{December 4, 2026}
@@ -1403,6 +1403,117 @@ $(-f'(1))G(1) + \int_0^1 f''(t) G(t)\,dt \ge 0$, which is strictly positive
 whenever $K \ge 2$ or $x > 0$ (since $f'' > 0$ on $(0, 1)$), while at
 $K = 1, x = 0$ one gets $\re I_1(iy) = G(1) \ge 0$ and
 $\im I_1(2k\pi i) = -\frac{1}{2k\pi} \neq 0$.
+\end{proof}
+
+\begin{theorem}[Wave-13 5-Line Conformal-Eikonal Convex Univalence, Banded All-$n$ $|K_{\mathrm{in}}| \in \{4, 5, 6\}$ Closures, $\lambda \ge 0.248$ LHP Closure, \& Exact Vieta--Blaschke--Dirichlet Area Identity]
+\label{thm:w13-conformal-eikonal}
+Rescale $P \in \cP_n$ ($n \ge 2$) so $S_1 = \sum_{k=0}^{n-2} |w_k| = 1$
+($H = n - 1$, $|w_k| \le \theta$, $S_2 := \sum_{k=0}^{n-2} |w_k|^2 \le \theta$)
+and rotate so $c_1 = \sum_{k=0}^{n-2} w_k = \lambda \in [0, 1]$, with
+$g(t)$ and $c_+(t)$ as in Theorem~\ref{thm:w12-gws-univalence}(2).
+\begin{enumerate}
+  \item \textbf{(5-Line Conformal-Eikonal Convex Univalence \& $S_2$-Coupled Envelope)}
+    The domain
+    $\Omega(\theta, \lambda) := \{z = x + iy \in \C : |z| < 1/\theta,\;
+    \lambda|y| + g(\theta|z|)/\theta < \frac{\pi}{2}\}$ is convex and $P$ is
+    univalent on $\Omega(\theta, \lambda)$. For $\lambda \in (0, 1]$, setting
+    $u_{\min}(\theta, \lambda) := \min_{z \in \partial\Omega} |(1 - e^{-\lambda z})/\lambda|$
+    and $x_{\min}(\theta, \lambda) := -\frac{1}{\lambda}\log(1 - \lambda u_{\min}) < 1/\theta$
+    (with $x_{\min}(\theta, 0) := R_0(\theta)$ solving $g(\theta R_0)/\theta = \frac{\pi}{2}$),
+    every $P \in \cP_n$ obeys the closed-form 1D floor
+    \[
+      n\,\frac{r_n}{H} \;\ge\; \frac{n}{n-1}\,F_{\mathrm{Eik}}(\theta, \lambda)
+      \;:=\; \frac{n}{n-1}\int_0^{x_{\min}(\theta, \lambda)}
+      (1 - \theta x)^{\frac{1+\lambda}{2\theta}}
+      (1 + \theta x)^{\frac{1-\lambda}{2\theta}}\,dx.
+    \]
+    Certified \texttt{mpmath.iv} evaluation gives
+    $F_{\mathrm{Eik}}(\frac{1}{4.31}, 1) \ge 0.801479$ ($98.74\%$ of the sharp
+    extremal limit $\frac{431}{531} \approx 0.81168$; expanding Case~1b past
+    $2H$ to $2.0037 H$, pushing global $S_{\mathrm{in}} > 0.5009 S_1 > \frac{1}{2} S_1$,
+    Near-Boundary Case~2 to $M_n > 0.5129$, and $|P(\zeta_k)| < 0.4991 r_n$ on
+    $|\zeta_k| \le H$),
+    $F_{\mathrm{Eik}}(\frac{1}{4.31}, 0.60) \ge 1.097009$,
+    $F_{\mathrm{Eik}}(\frac{1}{4.31}, 0.50) \ge 1.202059$,
+    $F_{\mathrm{Eik}}(\frac{1}{4.31}, 0.35) \ge 1.395336$,
+    $F_{\mathrm{Eik}}(\frac{1}{4.71}, 0.248) \ge 1.618533$, and
+    $F_{\mathrm{Eik}}(\frac{1}{4.85}, 0) \ge 2.268893$.
+    Moreover, $|\arg P'(z) + \lambda y| \le \frac{S_2}{\theta^2} g(\theta r)$ and
+    $\log|P'(z)| \ge -\lambda x - \frac{S_2}{\theta^2}(-\log(1 - \theta r) - \theta r)$
+    for all $|z| = r < 1/\theta$, yielding $\Omega(1/\sqrt{S_2})$ zero-mean
+    univalence scaling with exact asymptotic constant
+    $\sqrt{\frac{\pi}{2}}\operatorname{erf}(\sqrt{\frac{\pi}{2}}) = 1.157662\dots$
+  \item \textbf{(2-Zone $\lambda$-Restricted $E_2$ Exclusion \& Shrunk Wall-B Cutoff $\lambda < 0.248$)}
+    Outward-rounded 2-zone 200-panel 4D branch-and-bound certifies
+    $\Phi_{M_2}(3.71;\, \lambda \le 0.27) \ge 0.04100$ ($\theta < \frac{1}{4.71}$
+    on $\lambda \le 0.27$) and $\Phi_{M_2}(3.85;\, \lambda = 0) \ge 0.04100$
+    ($\theta < \frac{1}{4.85}$ at $\lambda = 0$). A monotone 20-subinterval
+    \texttt{mpmath.iv} cover certifies
+    $\min_{\lambda \in [0.248, 1]} \lambda F_{\mathrm{Eik}} \ge 0.400230 > \frac{2}{5}$
+    ($\ge 0.484401$ on $[0.35, 1]$, $\ge 0.584230$ on $[0.50, 1]$,
+    $\ge 0.681642$ on $[0.75, 1]$), closing \emph{100\% of $\alpha_{\mathrm{in}} \le 0$
+    Deep Case~2 for all $\lambda \ge 0.248, n \ge 2$} and raising Wall-A
+    $\alpha_{\mathrm{in}}$ headroom to $0.1742$ ($[0.35, 1]$), $0.3153$
+    ($[0.50, 1]$), and $0.4132$ ($[0.75, 1]$).
+  \item \textbf{(Banded Two-Cluster GWS: All-$n$ $|K_{\mathrm{in}}| \in \{4, 5, 6\}$ Closures \& $n = 10$ Compression)}
+    Partitioning $[M_{\min}, \infty)$ into monotone integer bands $[M_a, M_b]$
+    with \texttt{mpmath.iv} $u = 1$ winding~$0$, Rouch\'e tail domination, and
+    2-level adaptive Lipschitz Shilov-torus covers proves for \emph{all}
+    $n \ge 10$:
+    (a)~$|K_{\mathrm{in}}| = 4$ is closed \emph{globally} to full Dual Smale
+    ($M_n(P) \ge 1.2017 > 1$, forcing $|K_{\mathrm{in}}| \ge 5$ globally);
+    (b)~$|K_{\mathrm{in}}| = 5$ is closed on $\lambda \le 0.60$ to full Dual
+    Smale ($M_n(P) \ge 1.1009 > 1$, forcing $|K_{\mathrm{in}}| \ge 6$ on
+    $\lambda \le 0.60$);
+    (c)~$|K_{\mathrm{in}}| = 6$ is closed across 100\% of Wall~B
+    ($\lambda \le 0.248$, $M_n(P) \ge 0.6502 > \frac{2}{5}$, forcing
+    $|K_{\mathrm{in}}| \ge 7$ across Wall~B); and
+    (d)~for $n = 10$, $k \le 6$ is closed globally ($M_{10} \ge 0.7734$) and
+    $k = 7$ is closed on $\lambda \le 0.60$ ($M_{10} \ge 0.4101 > \frac{2}{5}$).
+  \item \textbf{(Exact Vieta--Blaschke--Dirichlet Area Identity \& Gronwall--Fekete--Szeg\H{o} Cumulant Ceiling)}
+    On every secondary component $V_j$ of $\{|P| < r_n\}$ ($d_j \ge 2$, Riemann
+    map $\psi_j : \D \to V_j$, $h_j := 1/\psi_j$, Blaschke product
+    $B_j := P \circ \psi_j / r_n$, and
+    $L_j(e^{i\theta}) := \log\frac{e^{i\theta} B_j'(e^{i\theta})}{d_j B_j(e^{i\theta})}$),
+    \[
+      \sum_{\zeta_k \in V_j} w_k - \sum_{r_m \in V_j} \frac{1}{r_m}
+      + \frac{1}{\psi_j(0)}
+      \;=\; -\frac{1}{2\pi i}\oint_{\partial\D} h_j'(u)\,L_j(u)\,du,
+    \]
+    bounded in modulus by $\sqrt{\mathrm{Area}(1/V_j)/\pi}\,\|L_j\|_{\dot H^{1/2}}$
+    with $\sum_j \mathrm{Area}(1/V_j) \le \pi/\rho_{\mathrm{NW}}^2$; for every
+    $d_j = 2$ component ($|P(\zeta_k)| = \beta_j r_n$),
+    $\|L_j\|_{\dot H^{1/2}}^2 \equiv 2\log\frac{1}{1-\beta_j^2}$ identically.
+    Finally, for every $n \ge 3$ and $P \in \cP_n$, Gronwall's Area Theorem on
+    $P_0^{-1}(r_n u)/r_n \in \mathcal{S}$ gives
+    $|\frac{1}{2} c_1^2 + s_2|\,r_n^2 \le 6$ ($|s_2| r_n^2 \le 6$ at $\lambda = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(1)~Strict convexity of $g$ makes $\Omega(\theta, \lambda)$ convex with
+$\re P' > 0$, hence univalent by Noshiro--Warschawski. On every level curve
+$|w(z)| = u \le u_{\min} < 1/\lambda$ of $w(z) = (1 - e^{-\lambda z})/\lambda$
+($|\lambda y| \le \frac{\pi}{2} < 2\pi$), writing
+$e^{-\lambda z} = 1 - \lambda u e^{i\psi}$ simultaneously bounds
+$|z| \le r_{\max}(u) := -\frac{1}{\lambda}\log(1 - \lambda u)$ and
+$x \le r_{\max}(u)$, so
+$m(x, y)/e^{-\lambda x} \ge m(r_{\max}(u), 0)/e^{-\lambda r_{\max}(u)} =: \psi(u)$
+for both $x \ge 0$ and $x < 0$; lifting a shortest radial segment to
+$\partial P(\Omega)$ against the Eikonal subsolution
+$U(z) = \int_0^{|w(z)|}\psi(u)\,du$ cancels $du/dx = e^{-\lambda x}$ to give
+$F_{\mathrm{Eik}}$. Monotonicity of $g(t)/t^2$ and $(-\log(1-s)-s)/s^2$ give
+the $S_2$-coupled inequalities.
+(2)~2-zone panel refinement ($40 + 160$ panels) tightens the $E_2$ remainder
+near $t \in [0.6, 1]$ and feeds into Theorem~\ref{thm:w13-conformal-eikonal}(1).
+(3)~Strict monotonicity of $M\rho_{\mathrm{out}}(K, M, A_n)$ in $M$ and
+antitonicity of $\delta_M(t)$ cover every band $[M_a, M_b]$ by a single
+Shilov-torus check and Rouch\'e winding~$0$.
+(4)~Cauchy's residue theorem on $h_j(u)(B_j''/B_j' - B_j'/B_j) = h_j(u)(-1/u + L_j')$
+followed by integration by parts and Parseval/Cauchy--Schwarz yields the
+Dirichlet-area identity; inverting $P(z) = z - \frac{1}{2}c_1 z^2 + \frac{1}{6}(c_1^2 - s_2)z^3 + \dots$
+yields $b_2^2 - b_3 = -\frac{1}{6}(\frac{1}{2}c_1^2 + s_2)r_n^2$, bounded by~$1$
+via Gronwall's Area Theorem.
 \end{proof}
 \label{sec:lock2}
 % ============================================================================
@@ -3936,7 +4047,7 @@ Script & Target & Scope \& Precision & Result \\
 
 \begin{table}[ht]
 \centering
-\caption{Reproducible verification suites (\texttt{scripts/}): Part~II (Effective Thresholds, All-$n$ Case-2, \& Wave-11 Endgame).}
+\caption{Reproducible verification suites (\texttt{scripts/}): Part~II (Effective Thresholds \& Waves~6--10).}
 \label{tab:verification2}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l l X c@{}}
@@ -3983,6 +4094,19 @@ Script & Target & Scope \& Precision & Result \\
   $\theta \ge 1/3.60$), 3-way harmonic-mean envelope ($n r_n/H > 0.72005$,
   Near-Boundary Case~2 $> 0.4608$), Master Measure Identity ($10^{-15}$), and
   Wedge-Lune $C_{5121} \ge 4.7181$ refuting $C_n = O(\log n)$. & \textbf{PASS} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Reproducible verification suites (\texttt{scripts/}): Part~III (Waves~11--13 Endgame, GWS, \& Conformal-Eikonal Univalence).}
+\label{tab:verification3}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l X c@{}}
+\toprule
+Script & Target & Scope \& Precision & Result \\
+\midrule
 \texttt{verify\_wave11\_delta0\_v2.py} & Thms.~\ref{thm:w11-zero-mean}, \ref{thm:w11-local-acf}--\ref{thm:w11-real-kstar-vshape} &
   50--80-digit \texttt{mpmath}, 8 suites: All-$n$ real/cross-cloud/$k$-star/V-shape
   closures, degree-independent Local 2D ACF ($C_{\mathrm{loc}} \approx 29.67$,
@@ -4002,6 +4126,13 @@ Script & Target & Scope \& Precision & Result \\
   $\lambda$-stratified $|K_{\mathrm{in}}| \in \{4, 5\}$, Telescoped-$E_1$ Rouch\'e
   ($0.7638$), sharp $F_{\mathrm{sharp}}$ ($2.1085$), LHP $\lambda \ge 0.27$,
   \& P\'olya all-$K$. & \textbf{PASS} \\
+\texttt{verify\_wave13\_wall\_breaker.py} & Thm.~\ref{thm:w13-conformal-eikonal} &
+  \texttt{mpmath.iv} + 2-zone 4D B\&B + banded Shilov ($17\,\mathrm{s}$):
+  Conformal-Eikonal $F_{\mathrm{Eik}} \ge 0.8015$ ($98.74\%$ sharp, Case~1b
+  $> 2H$, $S_{\mathrm{in}} > 50\%$, $S_2$ scaling), $\theta < 1/4.71$
+  ($1/4.85$), LHP $\lambda \ge 0.248$, all-$n$ $|K_{\mathrm{in}}| \in \{4,5,6\}$
+  \& $n = 10$ compression, Vieta--Blaschke--Dirichlet ($7.1\times 10^{-16}$),
+  \& Gronwall--Fekete--Szeg\H{o} ($\le 6$). & \textbf{PASS} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -4041,7 +4172,7 @@ non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 
 \paragraph{Pure-kernel Lean~4.36.0 formalization.}
 The companion directory \texttt{lean/} formalizes and machine-verifies
-$431$ core theorems across twenty-two Lean~4.36.0 / Mathlib4 modules
+$455$ core theorems across twenty-three Lean~4.36.0 / Mathlib4 modules
 (\texttt{Basic}, \texttt{WeierstrassAndStability}, \texttt{OriginCornerAlgebra},
 \texttt{CapacityTruncation}, \texttt{ACFAlgebra}, \texttt{GoldenAndBernoulli},
 \texttt{CesaroFejerHalfDisk}, \texttt{CenteredLocalBallCore},
@@ -4051,7 +4182,8 @@ $431$ core theorems across twenty-two Lean~4.36.0 / Mathlib4 modules
 \texttt{SuperCrusherCore}, \texttt{FinalClosuresCore},
 \texttt{ValleyBridgeCore}, \texttt{Case2AndMasterMeasureCore},
 \texttt{RealAndKStarCore}, \texttt{LocalACFAndZeroMeanCore},
-\texttt{DeepCase2Core}, and \texttt{Wave12GWSAndUnivalenceCore}),
+\texttt{DeepCase2Core}, \texttt{Wave12GWSAndUnivalenceCore}, and
+\texttt{Wave13ConformalEikonalCore}),
 verified 100\% green on GitHub Actions CI with zero \texttt{sorry}, zero
 \texttt{admit}, zero \texttt{native\_decide}, and an automated
 \texttt{\#print axioms} gate (\texttt{CheckAxioms.lean}) enforcing strictly
