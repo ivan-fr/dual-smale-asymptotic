@@ -21,3 +21,4 @@ import DualSmaleAsymptotic.LocalACFAndZeroMeanCore
 import DualSmaleAsymptotic.DeepCase2Core
 import DualSmaleAsymptotic.Wave12GWSAndUnivalenceCore
 import DualSmaleAsymptotic.Wave13ConformalEikonalCore
+import DualSmaleAsymptotic.Wave14FejerAndWallACore
