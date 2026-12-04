@@ -455,3 +455,27 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.bieberbach_centroid_ceiling
 #print axioms DualSmaleAsymptotic.gronwall_L2_energy_ceiling
 #print axioms DualSmaleAsymptotic.deg2_secondary_curvature_lb
+
+-- Module 22: Wave12GWSAndUnivalenceCore.lean (22 theorems)
+#print axioms DualSmaleAsymptotic.gws_G_eval_one
+#print axioms DualSmaleAsymptotic.gws_qn_second_deriv_at_zero_pos
+#print axioms DualSmaleAsymptotic.gws_n7_sixth_root_norm_eq_one
+#print axioms DualSmaleAsymptotic.gws_n7_sixth_root_stationary_and_convex
+#print axioms DualSmaleAsymptotic.gws_n8_beats_goel_cert
+#print axioms DualSmaleAsymptotic.two_cluster_tail_delta_antitone
+#print axioms DualSmaleAsymptotic.weierstrass_E1_norm_le_exp_half_sq
+#print axioms DualSmaleAsymptotic.kappa1_ratio_deriv_pos
+#print axioms DualSmaleAsymptotic.sharp_modulus_chord_ineq
+#print axioms DualSmaleAsymptotic.sharp_modulus_lambda_product_lb
+#print axioms DualSmaleAsymptotic.sharp_arg_cplus_quadratic
+#print axioms DualSmaleAsymptotic.sharp_arg_g_deriv_pos
+#print axioms DualSmaleAsymptotic.wave12_rouche_case1b_and_split_certs
+#print axioms DualSmaleAsymptotic.n9_unconditional_closure_cert
+#print axioms DualSmaleAsymptotic.all_n_kin3_beats_one_cert
+#print axioms DualSmaleAsymptotic.all_n_kin4_low_lambda_beats_one_cert
+#print axioms DualSmaleAsymptotic.all_n_kin5_low_lambda_beats_goel_cert
+#print axioms DualSmaleAsymptotic.kin_bootstrap_lb_wave12
+#print axioms DualSmaleAsymptotic.lhp_cutoff_027_beats_goel_cert
+#print axioms DualSmaleAsymptotic.low_lambda_theta_exclusion_certs
+#print axioms DualSmaleAsymptotic.polya_kernel_convex_decreasing
+#print axioms DualSmaleAsymptotic.polya_all_K_rhp_pos_integral
