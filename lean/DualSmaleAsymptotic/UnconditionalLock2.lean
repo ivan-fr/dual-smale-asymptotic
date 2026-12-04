@@ -622,10 +622,10 @@ private lemma l2_hasDerivAt_one_sub_pow (u : ℂ) (t : ℝ) :
     simp only [Nat.cast_add, Nat.cast_one, pow_succ]
     ring
 
+set_option maxHeartbeats 400000 in
 /-- **Exact Main-Term FTC Integral**:
     For `n ≥ 2`, `u ≠ 0`, and any `t₀ : ℝ`,
       `(n : ℂ) * ∫ t in (0 : ℝ)..t₀, (1 - (t : ℂ) * u) ^ (n - 1) = (1 - (1 - (t₀ : ℂ) * u) ^ n) / u`. -/
-set_option maxHeartbeats 400000 in
 theorem integral_one_sub_pow_main {n : ℕ} (hn : 2 ≤ n) {u : ℂ} (hu : u ≠ 0) (t₀ : ℝ) :
     (n : ℂ) * ∫ t in (0 : ℝ)..t₀, (1 - (t : ℂ) * u) ^ (n - 1) =
       (1 - (1 - (t₀ : ℂ) * u) ^ n) / u := by
@@ -900,12 +900,12 @@ private lemma l2_hasDerivAt_sq_exp_antideriv {α : ℝ} (hα : 0 < α) (u : ℝ)
     rw [show α ^ 3 = α ^ 2 * α by ring, ← mul_assoc, div_mul_cancel₀ _ hα2_ne]
   linear_combination α * Real.exp (-α * u) * (h1 + h2 + h3) - Real.exp (-α * u) * (h4 + h5)
 
+set_option maxHeartbeats 400000 in
 /-- **Master Split Integral Lower Bound (`norm_nQ_ge_of_split`)**:
     Splits `n * Q_j(v) = n * ∫_0^1 ∏ (1 - t v_k) dt` at `t₀ ∈ (0, 1]` into:
       - Main term + boundary decay on `[0, t₀]`,
       - Centered Weierstrass perturbation error on `[0, t₀]` (via Module 2 & gamma integral),
       - AM–GM exponential tail on `[t₀, 1]` (via Module 2's `amgm_tail_decay_avg`). -/
-set_option maxHeartbeats 400000 in
 theorem norm_nQ_ge_of_split {n : ℕ} (hn : 2 ≤ n) (v : Fin (n - 1) → ℂ) (j : Fin (n - 1))
     (hvj : v j = 1) (hu_ne : meanW (n - 1) v ≠ 0)
     {t₀ ρ a B c_amgm : ℝ}
@@ -1427,11 +1427,11 @@ private lemma l2_prod_le_prod {ι : Type*} (s : Finset ι) (f g : ι → ℝ)
       (fun i hi => hfg i (Finset.mem_insert_of_mem hi))
     exact mul_le_mul hag hih hs0 (le_trans ha0 hag)
 
+set_option maxHeartbeats 400000 in
 /-- **Unconditional Centered Local Ball Theorem (`n ≥ 15`, `ρ = 1 / 4`)**:
     If `15 ≤ n`, `meanW (n - 1) w ≠ 0`, `0 < varAbs (n - 1) w`, and every centered displacement
     satisfies `‖w k / meanW (n - 1) w - 1‖ ≤ 1 / 4`, then
       `∃ j : Fin (n - 1), 1 < ‖(n : ℂ) * dualSmaleQuotient n w j‖`. -/
-set_option maxHeartbeats 400000 in
 theorem centered_local_ball_strict_gt_one_w {n : ℕ} (hn : 15 ≤ n)
     (w : Fin (n - 1) → ℂ)
     (hmean : meanW (n - 1) w ≠ 0)
@@ -1833,9 +1833,9 @@ private lemma l2_const_22_bdry :
 private lemma l2_const_22_amgm :
     (4 * (14400 / 11 : ℝ) ^ 2 / 140) * (3 / 8 : ℝ) ^ 21 < 1 / 200 := by norm_num
 
+set_option maxHeartbeats 1600000 in
 /-- **Wave-10 Lock 2 — Subbranch 1a** (`88 / 100 ≤ Re(1 / z_*)`, `1 ≤ R ≤ 105 / 100`):
     Unconditionally yields `∃ j, 1 < ‖(n : ℂ) * dualSmaleQuotient n u j‖`. -/
-set_option maxHeartbeats 1600000 in
 theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀ : Fin (n - 1))
     (hu_le : ∀ k : Fin (n - 1), ‖u k‖ ≤ 1)
     (huk₀ : u k₀ = 1)
@@ -2103,9 +2103,9 @@ theorem lock2_branch1a_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀
     refine ⟨k₀, ?_⟩
     linarith
 
+set_option maxHeartbeats 1600000 in
 /-- **Wave-10 Lock 2 — Subbranch 1b** (`88 / 100 ≤ Re(1 / z_*)`, `105 / 100 < R`):
     Unconditionally yields `∃ j, 1 < ‖(n : ℂ) * dualSmaleQuotient n u j‖`. -/
-set_option maxHeartbeats 1600000 in
 theorem lock2_branch1b_unconditional_w {n : ℕ} (u : Fin (n - 1) → ℂ) (k₀ : Fin (n - 1))
     (hu_le : ∀ k : Fin (n - 1), ‖u k‖ ≤ 1)
     (huk₀ : u k₀ = 1)
@@ -2469,10 +2469,10 @@ private lemma l2_parallel_axis_finset {ι : Type*} (S : Finset ι) (hS : S.Nonem
   field_simp [hc_ne_r]
   all_goals ring
 
+set_option maxHeartbeats 1600000 in
 /-- **Wave-10 Lock 2 — Subbranch 2.1** (`(1 / z_*).re < 88 / 100`, `1 ≤ M ≤ 105 / 100`):
     Given the rescaled vector `v k = w̃ k / c` centered on the `S`-modulus maximizer `j_*`
     with `M = ‖c‖ ≤ 105 / 100`, unconditionally yields `1 < ‖(n : ℂ) * dualSmaleQuotient n v j_*‖`. -/
-set_option maxHeartbeats 1600000 in
 theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (j_star : Fin (n - 1))
     {R M V : ℝ}
     (hvj : v j_star = 1)
@@ -2792,10 +2792,10 @@ theorem lock2_branch2_sub1_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
     linarith
   linarith
 
+set_option maxHeartbeats 1600000 in
 /-- **Wave-10 Lock 2 — Subbranch 2.2** (`(1 / z_*).re < 88 / 100`, `105 / 100 < M ≤ R`):
     Given the rescaled vector `v k = w̃ k / c` centered on the `S`-modulus maximizer `j_*`
     with `105 / 100 < M = ‖c‖ ≤ R`, unconditionally yields `1 < ‖(n : ℂ) * dualSmaleQuotient n v j_*‖`. -/
-set_option maxHeartbeats 1600000 in
 theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (j_star : Fin (n - 1))
     {R M V : ℝ}
     (hvj : v j_star = 1)
@@ -3090,12 +3090,12 @@ theorem lock2_branch2_sub2_unconditional_w {n : ℕ} (v : Fin (n - 1) → ℂ) (
 
 /-! ### Part 5: Unconditional Wave-10 Lock 2 & Zero-Lock-2-Hypothesis Main Theorem 1 -/
 
+set_option maxHeartbeats 1600000 in
 /-- **Unconditional Wave-10 Lock 2 (Vector Form)** (`V_cut = 55 / 100`, `N_L2 = 140 * R ^ 4 + 60001`):
     For any non-extremal unit-disk inverse-critical-point vector `w : Fin (n - 1) → ℂ`
     attaining norm `1`, with non-zero mean `z_* := meanW (n - 1) w`, `R := 1 / ‖z_*‖`,
     `R ^ 2 * varAbs (n - 1) w ≤ 55 / 100`, and `140 * R ^ 4 + 60001 ≤ n`,
       `∃ j : Fin (n - 1), 1 < ‖(n : ℂ) * dualSmaleQuotient n w j‖`. -/
-set_option maxHeartbeats 1600000 in
 theorem lock2_wave10_unconditional_w {n : ℕ} (w : Fin (n - 1) → ℂ)
     (hw_le : ∀ k : Fin (n - 1), ‖w k‖ ≤ 1)
     (hw_att : ∃ k₀ : Fin (n - 1), ‖w k₀‖ = 1)

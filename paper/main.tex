@@ -42,8 +42,8 @@
 \email{ivan.besevic@edu.esiee-it.fr}
 \thanks{ORCID: \texttt{0009-0004-4124-1465}. A standalone $16$-page core
 journal extract (\texttt{paper/short\_core.pdf}), reproducible verification
-scripts, and pure-kernel Lean~4.36.0 auxiliary formalization ($548$ audited
-lemmas and polynomial-level theorems across $27$ modules, CI green) are hosted
+scripts, and pure-kernel Lean~4.36.0 formalization ($568$ audited auxiliary
+lemmas and polynomial-level theorems across $28$ modules, CI green) are hosted
 at \url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
 
 \date{December 4, 2026}
@@ -142,7 +142,7 @@ conjecture with constant $1$ was recently disproved in high
 degree~\cite{AdamczewskiColbrook2026,JatarNg2026b}, its dual counterpart—the
 \emph{Dual Smale Mean Value Conjecture}, formulated by Dubinin and
 Sugawa~\cite{DubininSugawa2009} (see also Tischler~\cite{Tischler1989} and
-Ng~\cite{Ng2007})—remains open for general degree $n$:
+Ng~\cite{Ng2003})—remains open for general degree $n$:
 
 \begin{conjecture}[Dual Smale Mean Value Conjecture]\label{conj:dual-smale}
 For every $n \ge 2$ and every $P \in \cP_n$,
@@ -4568,10 +4568,10 @@ non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 \paragraph{Pure-kernel Lean~4.36.0 formalization (scope and boundary).}
 Main Theorems~1--4 are proved on paper in Sections~\ref{sec:contour}--\ref{sec:assembly}
 (and extracted in standalone $16$-page journal form in \texttt{paper/short\_core.pdf}).
-To machine-check the algebraic, real-analytic, univalence, and threshold-assembly
-backbone, the companion directory \texttt{lean/} formalizes $548$ auxiliary lemmas
-and polynomial-level theorems across twenty-seven Lean~4.36.0 / Mathlib4
-modules (\texttt{Basic}, \texttt{WeierstrassAndStability},
+To machine-check the algebraic, real-analytic, univalence, stability, and
+threshold-assembly backbone, the companion directory \texttt{lean/} formalizes
+$568$ auxiliary lemmas and polynomial-level theorems across twenty-eight
+Lean~4.36.0 / Mathlib4 modules (\texttt{Basic}, \texttt{WeierstrassAndStability},
 \texttt{OriginCornerAlgebra}, \texttt{CapacityTruncation}, \texttt{ACFAlgebra},
 \texttt{GoldenAndBernoulli}, \texttt{CesaroFejerHalfDisk},
 \texttt{CenteredLocalBallCore}, \texttt{EffectiveLockCore},
@@ -4583,24 +4583,27 @@ modules (\texttt{Basic}, \texttt{WeierstrassAndStability},
 \texttt{LocalACFAndZeroMeanCore}, \texttt{DeepCase2Core},
 \texttt{Wave12GWSAndUnivalenceCore}, \texttt{Wave13ConformalEikonalCore},
 \texttt{Wave14FejerAndWallACore}, \texttt{Wave15Delta0AndWallACore},
-\texttt{MainTheoremAndLock3}, and \texttt{PrincipalUnivalenceLock3}).
-In particular, \texttt{MainTheoremAndLock3.lean} and
-\texttt{PrincipalUnivalenceLock3.lean} formulate Main Theorem~1 for an actual
-Mathlib polynomial $P \in \C[X]$ (via the exact FTC bridge
-\texttt{eval\_div\_eq\_dualSmaleQ\_poly}), \emph{prove unconditionally} the
-principal univalence radius lower bound of Lemma~\ref{lem:univalence}
-(uniform derivative bound $\|P'(z) - 1\| < 2/5$, Noshiro--Warschawski
-injectivity, Picard covering of $B(0, \frac{3}{5}R)$, critical-point exclusion,
-and clopen sublevel separation), \emph{reduce Main Theorem~4 (Lock~3)} to the
-single classical potential-theoretic hypothesis
-\texttt{LemniscateConnectedAndCapacity} (connectedness of $\{|P| < r\}$ and the
-Fekete--Szeg\H{o}/Koebe-$1/4$ capacity inequality of Lemma~\ref{lem:no-escape}),
-certify the unified threshold bound
+\texttt{MainTheoremAndLock3}, \texttt{PrincipalUnivalenceLock3}, and
+\texttt{UnconditionalLock2}).
+In particular, for an actual Mathlib polynomial $P \in \C[X]$ (via the exact
+FTC bridge \texttt{eval\_div\_eq\_dualSmaleQ\_poly}):
+(i)~\texttt{UnconditionalLock2.lean} \emph{proves Lock~2 unconditionally}
+(\texttt{lock2\_wave10\_unconditional\_poly}) for every non-extremal $P$
+($\Var(\mu_n) > 0$) with $1/R_0 < |m_1^{(n)}|$, $R^2 \Var(\mu_n) \le 0.55$,
+and $n \ge 140 R_0^4 + 60001$, completely eliminating
+\texttt{Lock2EffectiveAnalyticHyp} from the Main Theorem~1 assembly
+(\texttt{main\_theorem\_1\_from\_lemniscate\_and\_unconditional\_lock2\_poly});
+(ii)~\texttt{PrincipalUnivalenceLock3.lean} \emph{proves unconditionally} the
+principal univalence radius lower bound of Lemma~\ref{lem:univalence} and
+\emph{reduces Main Theorem~4 (Lock~3)} to the single classical
+potential-theoretic hypothesis \texttt{LemniscateConnectedAndCapacity}
+(Lemma~\ref{lem:no-escape});
+(iii)~\texttt{MainTheoremAndLock3.lean} certifies the unified threshold bound
 \texttt{effective\_N0\_half\_half\_le\_7\_85e10}
-($N_0'''(\frac{1}{2}, \frac{1}{2}) < 7.85\times 10^{10}$), and declare Locks~1
-and~2 transparently as named analytic hypotheses
-(\texttt{Lock1EffectiveAnalyticHyp}, \texttt{Lock2EffectiveAnalyticHyp}) whose
-proofs remain on paper.
+($N_0'''(\frac{1}{2}, \frac{1}{2}) < 7.85\times 10^{10}$); and
+(iv)~Lock~1 remains declared transparently as the named analytic hypothesis
+\texttt{Lock1EffectiveAnalyticHyp} whose proof (2D ACF, balayage/P1, contour
+descent) is on paper.
 The full Lean build and \texttt{\#print axioms} gate (\texttt{CheckAxioms.lean})
 pass 100\% green on GitHub Actions CI with zero \texttt{sorry}, zero
 \texttt{admit}, zero \texttt{native\_decide}, and strictly standard axioms
@@ -4697,7 +4700,7 @@ I.~R.~Kayumov and D.~M.~Khammatova,
 \emph{On an inequality related to Dual Smale's mean value conjecture},
 J.\ Math.\ Anal.\ Appl.\ \textbf{556} (2026), Part~2, 130108.
 
-\bibitem{Ng2007}
+\bibitem{Ng2003}
 T.~W.~Ng,
 \emph{Smale's mean value conjecture for odd polynomials},
 J.\ Aust.\ Math.\ Soc.\ \textbf{75} (2003), no.~3, 409--411.

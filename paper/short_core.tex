@@ -135,7 +135,7 @@ conjecture with constant $1$ was recently disproved in high
 degree~\cite{AdamczewskiColbrook2026,JatarNg2026b}, its dual counterpart---the
 \emph{Dual Smale Mean Value Conjecture}, formulated by Dubinin and
 Sugawa~\cite{DubininSugawa2009} (see also Tischler~\cite{Tischler1989} and
-Ng~\cite{Ng2007})---remains open for general degree $n$:
+Ng~\cite{Ng2003})---remains open for general degree $n$:
 
 \begin{conjecture}[Dual Smale Mean Value Conjecture]\label{conj:dual-smale}
 For every $n \ge 2$ and every $P \in \cP_n$,
@@ -1390,16 +1390,18 @@ compactness.
 Main Theorems~1--4 are proved on paper in Sections~\ref{sec:contour}--\ref{sec:assembly}.
 To provide machine-checked support for the algebraic, real-analytic, and
 polynomial-level infrastructure, the companion Lean~4.36.0 / Mathlib4
-repository (\texttt{lean/}, $548$ audited declarations across $27$ modules)
-formalizes the auxiliary lemmas, the polynomial-level assembly
-(\texttt{MainTheorem\allowbreak AndLock3.lean}, with exact Fundamental Theorem
-of Calculus bridge for $P \in \C[X]$ and unified threshold bound
-$N_0(0.5, 0.5) < 7.85\times 10^{10}$), and an unconditional proof of the
-principal univalence radius lower bound of Lemma~\ref{lem:univalence}
-(\texttt{Principal\allowbreak Univalence\allowbreak Lock3.lean}) reducing
-Main Theorem~\ref{thm:main4} to the single classical lemniscate connectedness
-and capacity hypothesis \texttt{Lemniscate\allowbreak Connected\allowbreak And\allowbreak Capacity}
-(while Locks~1 and~2 remain named analytic hypotheses in Lean and proved on
+repository (\texttt{lean/}, $568$ audited declarations across $28$ modules)
+formalizes the auxiliary lemmas, the exact Fundamental Theorem of Calculus
+bridge and threshold bound $N_0(0.5, 0.5) < 7.85\times 10^{10}$
+(\texttt{MainTheorem\allowbreak AndLock3.lean}), an unconditional proof of
+Lock~2 for every non-extremal $P \in \C[X]$ with $R^2 \Var(\mu_n) \le 0.55$
+and $n \ge 140 R_0^4 + 60001$ (\texttt{Unconditional\allowbreak Lock2.lean}),
+and an unconditional proof of the principal univalence radius lower bound of
+Lemma~\ref{lem:univalence} (\texttt{Principal\allowbreak Univalence\allowbreak Lock3.lean})
+reducing Main Theorem~\ref{thm:main4} to the single classical lemniscate
+connectedness and capacity hypothesis
+\texttt{Lemniscate\allowbreak Connected\allowbreak And\allowbreak Capacity}
+(so that only Lock~1 remains a named analytic hypothesis in Lean, proved on
 paper). The build passes continuous integration with zero \texttt{sorry}, zero
 \texttt{admit}, zero \texttt{native\_\allowbreak decide}, and strictly standard
 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
@@ -1502,7 +1504,7 @@ I.~R.~Kayumov and D.~M.~Khammatova,
 \emph{On an inequality related to Dual Smale's mean value conjecture},
 J.\ Math.\ Anal.\ Appl.\ \textbf{556} (2026), Part~2, 130108.
 
-\bibitem{Ng2007}
+\bibitem{Ng2003}
 T.~W.~Ng,
 \emph{Smale's mean value conjecture for odd polynomials},
 J.\ Aust.\ Math.\ Soc.\ \textbf{75} (2003), no.~3, 409--411.
