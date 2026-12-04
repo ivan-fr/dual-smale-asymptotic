@@ -648,3 +648,15 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.lock1EffectiveAnalyticHyp_of_potential_and_tail_half_half
 #print axioms DualSmaleAsymptotic.main_theorem_1_noncircular_half_half_poly
 #print axioms DualSmaleAsymptotic.main_theorem_1_noncircular_lemniscate_poly
+
+-- Module 30: UnconditionalLock3.lean (10 theorems)
+#print axioms DualSmaleAsymptotic.sublevel_preconnected_unconditional
+#print axioms DualSmaleAsymptotic.chebyshev_T_eval_cos
+#print axioms DualSmaleAsymptotic.chebyshev_minimax_Icc
+#print axioms DualSmaleAsymptotic.norm_leadingCoeff_eq_inv_n_mul_prod_invCrit
+#print axioms DualSmaleAsymptotic.capacity_le_unconditional
+#print axioms DualSmaleAsymptotic.lemniscateConnectedAndCapacity_unconditional
+#print axioms DualSmaleAsymptotic.lock3_main_theorem4_unconditional_poly_sharp
+#print axioms DualSmaleAsymptotic.lock3_main_theorem4_unconditional_poly
+#print axioms DualSmaleAsymptotic.lock3_strict_gt_one_unconditional_poly
+#print axioms DualSmaleAsymptotic.main_theorem_1_unconditional_lock2_lock3_poly

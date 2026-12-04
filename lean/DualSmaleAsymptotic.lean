@@ -27,3 +27,4 @@ import DualSmaleAsymptotic.MainTheoremAndLock3
 import DualSmaleAsymptotic.PrincipalUnivalenceLock3
 import DualSmaleAsymptotic.UnconditionalLock2
 import DualSmaleAsymptotic.EffectiveLock1Reduction
+import DualSmaleAsymptotic.UnconditionalLock3
