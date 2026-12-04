@@ -1,0 +1,1195 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,microtype,hyperref}
+\usepackage[margin=1in]{geometry}
+\allowdisplaybreaks
+\sloppy
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cW}{\mathcal{W}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\capc}{cap}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\Var}{Var}
+
+\title[Effective Lock 1 for the Asymptotic Dual Smale Conjecture]{%
+  Effective Lock~1 and Explicit Degree Thresholds\\
+  for the Asymptotic Dual Smale Mean Value Conjecture}
+
+\author{Ivan Besevic}
+\address{ESIEE-IT, France}
+\email{ivan.besevic@edu.esiee-it.fr}
+\thanks{ORCID: \texttt{0009-0004-4124-1465}. Companion core article
+(\texttt{paper/short\_core.pdf}), extended preprint (\texttt{paper/main.pdf}),
+verification scripts, and pure-kernel Lean~4.36.0 formalization are hosted at
+\url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
+
+\date{December 4, 2026}
+
+\subjclass[2020]{Primary 30C10, 30C15; Secondary 31A15, 31A05, 35B05}
+\keywords{Dual Smale mean value conjecture, effective degree threshold,
+logarithmic potential theory, Alt--Caffarelli--Friedman monotonicity formula,
+weighted logarithmic equilibrium, Cauchy--Crofton formula}
+
+\begin{document}
+
+\begin{abstract}
+Let $\cP_n$ be the class of complex polynomials
+$P(z) = z + a_2 z^2 + \dots + a_n z^n$ ($a_n \neq 0$, $n \ge 3$) with
+normalized inverse critical points
+$w_k := 1/\zeta_k \in \overline{\D} \setminus \{0\}$ ($\max_k |w_k| = 1$) and
+empirical measure $\mu_n := \frac{1}{n-1}\sum_{k=0}^{n-2}\delta_{w_k}$.
+The Dual Smale Mean Value Conjecture asserts that
+$M_n(P) := \max_{0 \le j \le n-2} |n\,P(\zeta_j)/\zeta_j| \ge 1$.
+In the companion core paper (\texttt{paper/short\_core.pdf}), the asymptotic
+conjecture outside the origin-collapsing corner $\mu = \delta_0$ is proved via
+weak-$\ast$ compactness across three regimes: Lock~1 (generic non-Dirac),
+Lock~2 (punctured-disk Dirac), and Lock~3 (zero-mean).
+
+This self-contained note presents a direct, compactness-free proof of
+\emph{Effective Lock~1}: whenever $|m_1^{(n)}| > 1/R_0$ and
+$V := R^2\Var(\mu_n) > 0.55$ ($R := 1/|m_1^{(n)}| < R_0$), we prove
+$M_n(P) > 1$ strictly for every $n \ge N_{\mathrm{Lock\,1}}(R_0) = O(R_0^5\log R_0)$
+with explicit constants. The argument proceeds linearly through four
+quantitative stages: (i)~a scale-invariant zero-log Parseval 2D
+Alt--Caffarelli--Friedman (ACF) bound and 15-tier Cantelli--Parseval
+quantitative USGC; (ii)~harmonic-$m_2$ coupling, 2-tier AM--GM linear exterior
+containment, and a Disjoint-Max strip estimate yielding the quantitative
+Conjecture~(P1) modulus margin
+$|w_*|/|m_1^{(n)}| - 1 \ge M_{2+}\,\widetilde\Delta_*(R)$
+($\widetilde\Delta_*(R) = \Omega(R^{-5}(\log R)^{-1})$); (iii)~a 4-band
+$(m_2, m_3)$ Valley Bridge establishing escape depth $c_*(R) = \Omega(R^{-4})$;
+and (iv)~a second-order Laplace estimate via the cubic Weierstrass canonical
+factor paired with a Sard and Cauchy--Crofton outer contour length bound
+$L(\gamma) < 6.5 R n$. Combined with explicit Lock~2
+($n \ge 140 R_0^4 + 60001$) and Lock~3 ($R_0 = 1.001\cdot 4^{1/\eta}/\delta$),
+this yields the concrete threshold $N_0(0.50, 0.50) < 7.85\times 10^{10}$,
+with every rational and real-analytic inequality cross-referenced to its
+Lean~4 module and high-precision Python audit.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Statement of Effective Lock~1 and Constant Traceability}
+\label{sec:intro}
+% ============================================================================
+
+For $P(z) = z + a_2 z^2 + \dots + a_n z^n \in \cP_n$ ($n \ge 3$, $a_n \neq 0$)
+with critical points $\zeta_0, \dots, \zeta_{n-2} \in \C \setminus \{0\}$
+(counted with multiplicity), set $w_k := 1/\zeta_k$. Scaling and rotating $z$
+so that $\max_{0 \le k \le n-2} |w_k| = 1$ leaves the Dual Smale quotients
+$n\,Q_j(w) := n\,P(\zeta_j)/\zeta_j = n\,w_j \int_0^{\zeta_j} P'(u)\,du$
+($P'(u) = \prod_{k=0}^{n-2}(1 - w_k u)$) invariant and places the empirical
+measure $\mu_n := \frac{1}{n-1}\sum_{k=0}^{n-2}\delta_{w_k}$ in
+$\cP(\overline{\D})$. Whenever $m_1^{(n)} \neq 0$, denote
+\begin{align*}
+  m_1^{(n)} &:= \int_{\overline{\D}} w\,d\mu_n(w), &
+  m_2^{(n)} &:= \int_{\overline{\D}} w^2\,d\mu_n(w),\\
+  R &:= \frac{1}{|m_1^{(n)}|} \ge 1, &
+  V &:= R^2\Var(\mu_n) = R^2\int_{\overline{\D}} |w - m_1^{(n)}|^2\,d\mu_n(w).
+\end{align*}
+Since $|w_k| \le 1$, we have $V \le R^2 - 1$, so $V > 0.55$ automatically forces
+\begin{equation}\label{eq:rmin}
+  R > \sqrt{1 + 0.55} = \sqrt{1.55} > 1.2449 > 1.24.
+\end{equation}
+The Dual Smale Mean Value Conjecture~\cite{Tischler1989,Ng2003,DubininSugawa2009}
+asserts $M_n(P) := \max_{0 \le j \le n-2} |n Q_j(w)| \ge 1$, with equality
+only for $P(z) = (1 - (1 - cz)^n)/(nc)$ (recently established ineffectively for
+$n \ge d_0$ by Goel~\cite{Goel2026}; see also~\cite{Smale1981,Tao2022}).
+
+To replace the weak-$\ast$ compactness assembly of Main Theorem~1 in
+\texttt{paper/short\_core.pdf} by an explicit threshold $N_0(\delta, \eta)$ for
+polynomials with $\#\{k : |w_k| \ge \delta\} \ge \eta(n-1)$, every non-extremal
+normalized $P \in \cP_n$ is partitioned relative to $R_0 \ge 1.24$ and
+$V_{\mathrm{cut}} := 0.55$ into three exhaustive finite-$n$ regimes:
+(1)~\emph{Lock~3 ($|m_1^{(n)}| \le 1/R_0$)}, closed for
+$R_0(\delta, \eta) := 1.001\cdot 4^{1/\eta}/\delta$ and
+$n \ge N_{\mathrm{Lock\,3}}(\delta, \eta) :=
+\max\bigl(\lceil 75000 R_0^2\rceil + 1000,\;
+\lceil \frac{\log 4}{\eta\log(1.0000991)}\rceil + 2,\; 20\bigr)$;
+(2)~\emph{Lock~2 ($|m_1^{(n)}| > 1/R_0$ and $V \le 0.55$)}, closed for all
+$n \ge N_{\mathrm{Lock\,2}}(R_0) := \lceil 140 R_0^4\rceil + 60000$
+(proved unconditionally in Lean~4 for $n \ge 140 R_0^4 + 60001$ in
+\texttt{UnconditionalLock2.lean}); and
+(3)~\emph{Lock~1 ($|m_1^{(n)}| > 1/R_0$ and $V > 0.55$)}, closed by
+Theorem~\ref{thm:effective-lock1} proved in
+Sections~\ref{sec:usgc}--\ref{sec:step1}.
+
+\begin{theorem}[Effective Lock~1]\label{thm:effective-lock1}
+Let $R_0 \ge 1.24$, and let $\widetilde\Delta_*(R)$ and $c_*(R)$ be the
+explicit, strictly decreasing positive functions on $[1.24, \infty)$ defined in
+\eqref{eq:delta-tilde-def} and~\eqref{eq:cstar-def}, satisfying
+$\widetilde\Delta_*(R) = \Omega\bigl(R^{-5}(\log R)^{-1}\bigr)$ and
+$c_*(R) = \Omega(R^{-4})$. Let $P \in \cP_n$ ($n \ge 3$) be normalized with
+$|m_1^{(n)}| > 1/R_0$ and $V = R^2\Var(\mu_n) > 0.55$
+($R \in (1.24, R_0)$). If $n$ satisfies
+\begin{align}
+  \frac{1}{n - 1} &\le 0.98\,\widetilde\Delta_*(R_0),
+  &\frac{3.08 R_0^4 + 2.07 R_0^3}{(n - 1)^2} &\le 0.008\,\widetilde\Delta_*(R_0),
+  \label{eq:lock1-alg}\\
+  3.05\,\exp\!\left(-\frac{n - 1}{200 R_0^2}\right) &\le 0.004\,\widetilde\Delta_*(R_0),
+  &6.5 R_0 n^2 \exp\!\big(-0.999\,c_*(R_0)(n - 1)\big) &\le 0.004\,\widetilde\Delta_*(R_0),
+  \label{eq:lock1-exp}
+\end{align}
+then $M_n(P) > 1$ strictly. Setting
+$N_{\mathrm{Lock\,1}}^{\mathrm{alg}}(R_0) :=
+\max\bigl(\lceil(0.98\,\widetilde\Delta_*(R_0))^{-1}\rceil + 2,\;
+\lceil\sqrt{(3.08 R_0^4 + 2.07 R_0^3)/(0.008\,\widetilde\Delta_*(R_0))}\rceil + 2\bigr)
+= O(R_0^5\log R_0)$ and
+$N_{\mathrm{Lock\,1}}^{\mathrm{exp}}(R_0) :=
+\inf\{N \ge 3 : \text{\eqref{eq:lock1-exp} holds for all } n \ge N\} = O(R_0^4\log R_0)$,
+we have $M_n(P) > 1$ for every
+$n \ge N_{\mathrm{Lock\,1}}(R_0) := \max(N_{\mathrm{Lock\,1}}^{\mathrm{alg}}(R_0),\,
+N_{\mathrm{Lock\,1}}^{\mathrm{exp}}(R_0))$.
+\end{theorem}
+
+\begin{corollary}[Explicit Threshold $N_0(\delta, \eta)$]\label{cor:n0-explicit}
+For every $\delta, \eta \in (0, 1]$ with $R_0 := 1.001\cdot 4^{1/\eta}/\delta$,
+combining Theorem~\ref{thm:effective-lock1} with Lock~2 and Lock~3 yields
+$M_n(P) > 1$ for every non-extremal $P \in \cP_n$ satisfying
+$\#\{k : |w_k| \ge \delta\} \ge \eta(n-1)$ and
+$n \ge N_0(\delta, \eta) := \max(N_{\mathrm{Lock\,3}},\, N_{\mathrm{Lock\,2}},\,
+N_{\mathrm{Lock\,1}}^{\mathrm{alg}},\, N_{\mathrm{Lock\,1}}^{\mathrm{exp}})
+= O(R_0^5\log R_0)$. At $(\delta, \eta) = (0.50, 0.50)$, $R_0 = 32.032$ and
+$N_0(0.50, 0.50) < 7.85\times 10^{10}$.
+\end{corollary}
+
+Table~\ref{tab:traceability} traces every constant at $(0.50, 0.50)$ across
+this note and Lean~4 Modules~17, 26, 28, and~29; Table~\ref{tab:multi-delta-eta}
+records evaluations across five benchmark $(\delta, \eta)$ pairs.
+
+\begin{table}[ht]
+\centering
+\caption{Line-by-line constant traceability for $(\delta, \eta) = (0.50, 0.50)$
+($N_0(0.50, 0.50) < 7.85\times 10^{10}$), cross-referencing
+Sections~\ref{sec:usgc}--\ref{sec:step1} and Lean~4 Modules~17
+(\texttt{ValleyBridgeCore.lean}), 26 (\texttt{MainTheoremAndLock3.lean}), 28
+(\texttt{UnconditionalLock2.lean}), and 29 (\texttt{EffectiveLock1Reduction.lean}).}
+\label{tab:traceability}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+Quantity & Explicit Formula & Value at $(0.50, 0.50)$ & Provenance \& Lean~4 Reference \\
+\midrule
+$R_0$ & $1.001\cdot 4^{1/\eta}/\delta$ & $32.032$ & Lock~3 radius; Modules~15, 26 \\
+$N_{\mathrm{Lock\,3}}$ & $\lceil 75000 R_0^2\rceil + 1000$ & $7.70\times 10^7$ & Lock~3 closure ($|m_1^{(n)}| \le 1/R_0$); Module~26 \\
+$V_{\mathrm{cut}}, R_{\min}$ & $0.55,\; \sqrt{1.55}$ & $0.55,\; 1.245$ & Variance split; \eqref{eq:rmin}, Module~17 \\
+$N_{\mathrm{Lock\,2}}$ & $\lceil 140 R_0^4\rceil + 60000$ & $1.47\times 10^8$ & Unconditional Lock~2 ($V \le 0.55$); Module~28 \\
+$R_{1,\mathrm{t1}}, R_{1,\mathrm{t2}}$ & $\max(2.5 R_0, 80.5),\; 4.5 R_0 + 24$ & $80.5,\; 168.144$ & 2-tier linear containment; Lemma~\ref{lem:2tier-containment}, Mod.~17 \\
+$\gamma_0(R_0)$ & $(26 R_0^2 + 115 R_0 + 620)^{-1}$ & $3.228\times 10^{-5}$ & Disjoint-Max Case~B; Lemma~\ref{lem:caseB}, Mod.~17 \\
+$m_{f,\mathrm{sc}}$ & $15$-tier Cantelli--Parseval USGC & $\ge 0.05944$ & Theorem~\ref{thm:15tier-usgc}; \texttt{verify\_wave10\_n0.py} \\
+$C_4(R_0)$ & $4$-band $(m_2, m_3)$ Valley Bridge & $\ge 0.013566$ & Theorem~\ref{thm:valley-bridge}; Module~17 \\
+$c_*(R_0)$ & $\dfrac{(C_4/R_0^4)\,m_{f,\mathrm{sc}}}{\log 2 + 0.37/R_{1,\mathrm{t1}}^2 + 1/R_0}$ & $\ge 1.057\times 10^{-9}$ & Equation~\eqref{eq:cstar-def}; Modules~17, 26 \\
+$\Delta_{\mathrm{lo}}$ & $\widetilde\Delta_*(R_0)$ (Eq.~\eqref{eq:delta-tilde-def}) & $\ge 3.268\times 10^{-10}$ & Theorem~\ref{thm:qp1-margin}; Modules~17, 26 \\
+$N_{\mathrm{Lock\,1}}^{\mathrm{alg}}$ & $\lceil (0.98\,\Delta_{\mathrm{lo}})^{-1}\rceil + 2$ & $3.12\times 10^9$ & Step~1 algebraic bound; Modules~17, 26, 29 \\
+$N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$ & Eq.~\eqref{eq:lock1-exp} fixed point & $< 7.85\times 10^{10}$ & Exact $7.846\times 10^{10}$; Modules~26, 29 \\
+\midrule
+$N_0(0.50, 0.50)$ & $\max(N_{\mathrm{L3}}, N_{\mathrm{L2}}, N_{\mathrm{L1}}^{\mathrm{alg}}, N_{\mathrm{L1}}^{\mathrm{exp}})$ & $\mathbf{< 7.85\times 10^{10}}$ & \texttt{effective\_N0\_half\_half\_le\_7\_85e10} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Evaluated effective thresholds across benchmark $(\delta, \eta)$ pairs
+(certified at 50 decimal digits by \texttt{scripts/verify\_wave10\_n0.py}).}
+\label{tab:multi-delta-eta}
+\small
+\begin{tabular}{@{}c r r r r r r c@{}}
+\toprule
+$(\delta, \eta)$ & $R_0$ & $C_4(R_0)$ & $c_*(R_0)$ & $\widetilde\Delta_*(R_0)$ &
+  $N_{\mathrm{Lock\,1}}^{\mathrm{alg}}$ & $N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$ & $N_0(\delta, \eta)$ \\
+\midrule
+$(0.50, 0.50)$ & $32.03$ & $0.01357$ & $1.057\times 10^{-9}$ & $3.268\times 10^{-10}$ &
+  $3.12\times 10^9$ & $7.85\times 10^{10}$ & $7.85\times 10^{10}$ \\
+$(0.25, 0.50)$ & $64.06$ & $0.01251$ & $6.397\times 10^{-11}$ & $1.172\times 10^{-11}$ &
+  $8.71\times 10^{10}$ & $1.45\times 10^{12}$ & $1.45\times 10^{12}$ \\
+$(0.10, 0.50)$ & $160.16$ & $0.00867$ & $1.153\times 10^{-12}$ & $1.051\times 10^{-13}$ &
+  $9.71\times 10^{12}$ & $9.26\times 10^{13}$ & $9.26\times 10^{13}$ \\
+$(0.50, 0.25)$ & $512.51$ & $0.00533$ & $6.966\times 10^{-15}$ & $2.630\times 10^{-16}$ &
+  $3.88\times 10^{15}$ & $1.79\times 10^{16}$ & $1.79\times 10^{16}$ \\
+$(0.10, 0.25)$ & $2562.56$ & $0.00277$ & $5.814\times 10^{-18}$ & $6.777\times 10^{-20}$ &
+  $1.51\times 10^{19}$ & $2.56\times 10^{19}$ & $2.56\times 10^{19}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Scale-Invariant Zero-Log Parseval 2D ACF and 15-Tier USGC}
+\label{sec:usgc}
+% ============================================================================
+
+Let $R_1 \ge 2.35$, $S \subset \{w \in \C : 1 \le |w| \le R_1\}$ compact,
+$\lambda \in \cP(S)$ with $\supp(\lambda) = S$ and logarithmic potential
+$V_\lambda(u) := \int_S \log|u - w|\,d\lambda(w)$, and $b > 0$ satisfying
+\begin{equation}\label{eq:usgc-hyp}
+  f(u) := V_\lambda(u) - V_\lambda(0) + b\big(\re(u) - 1\big) \ge 0
+  \qquad \text{for every } u \in S.
+\end{equation}
+Condition~\eqref{eq:usgc-hyp} implies $V_\lambda > -\infty$ on $S$, so $\lambda$
+has no atoms, vanishes on polar sets, and obeys Maria-split lower
+semicontinuity $\liminf_{u \to u_0} f(u) \ge 0$ at every $u_0 \in S$
+(\texttt{paper/short\_core.pdf}, Lemma~3.2).
+
+\begin{proposition}[Universal Lower Bound on $b$]\label{prop:b-lb}
+Under~\eqref{eq:usgc-hyp} (for any $R_1 \ge 1$), strictly $b > \frac{1}{2 R_1}$.
+\end{proposition}
+
+\begin{proof}
+If $0 < b \le \frac{1}{2 R_1}$, the probability measure
+$d\sigma(R_1 e^{i\theta}) := (1 + 2 b R_1\cos\theta)\frac{d\theta}{2\pi}$ on
+$\partial D(0, R_1)$ has potential $V_\sigma(u) = \log R_1 - b\re(u)$ on
+$\overline{D(0, R_1)}$ (all Fourier modes $k \ge 2$ vanish). Thus
+$v(z) := V_\sigma(z) - V_\lambda(z)$ is subharmonic on $\widehat{\C}\setminus S$,
+harmonic at $\infty$ with $v(\infty) = 0$, and satisfies
+$\limsup_{z \to u_0} v(z) \le \log R_1 - V_\lambda(0) - b$ for every $u_0 \in S$
+by Maria-split lower semicontinuity. The Maximum Principle yields
+$v(0) = \log R_1 - V_\lambda(0) \le \log R_1 - V_\lambda(0) - b$, contradicting
+$b > 0$.
+\end{proof}
+
+Set $t := 1/b \in (0, 2 R_1)$, $\tau := t/R_1 \in (0, 2)$,
+$g(u) := f(u)/b = t(V_\lambda(u) - V_\lambda(0)) + \re(u) - 1$,
+$h(u) := g(u) + 1 = \re(u) + t(V_\lambda(u) - V_\lambda(0))$, and
+$h_0 := 2\partial_z g(0) = 1 - t\int_S w^{-1}\,d\lambda(w)$
+($|\nabla g(0)| = |h_0|$). By qualitative USGC
+(\texttt{paper/short\_core.pdf}, Main Theorem~2(1)), $|2\partial_z g| < 1$ on
+$\D$. Fix $\delta_0 \in (0, 1/2)$ and choose $r_0 > 0$ so that
+$h \ge 1 - \delta_0$ on $S_{2r_0}$. For a radial mollifier
+$\rho_\varepsilon \in C_c^\infty(D(0, \varepsilon))$ with
+$0 < \varepsilon < \min(r_0, \frac{1}{4})$, $h_\varepsilon := h * \rho_\varepsilon \in C^\infty(\C)$
+agrees identically with $h$ on $D(0, \varepsilon) \cup \{|z| > R_1 + \varepsilon\}$
+by the harmonic Mean Value Property, with
+$\Delta h_\varepsilon = 2\pi t(\lambda * \rho_\varepsilon) \ge 0$ on $\C$ and
+$\Delta h_\varepsilon \equiv 0$ on $\{h_\varepsilon < 0\}$. Define the
+two-phase Dirichlet energies and ACF functional~\cite{ACF1984}
+\[
+  I_1(r) := \iint_{D(0, r) \cap \{h_\varepsilon < 0\}} |\nabla h_\varepsilon|^2\,dA, \quad
+  I_2(r) := \iint_{D(0, r) \cap \{h_\varepsilon > 0\}} |\nabla h_\varepsilon|^2\,dA, \quad
+  \Phi_\varepsilon(r) := \frac{I_1(r)\,I_2(r)}{r^4}.
+\]
+When $|h_0| > 0$, $\Phi_\varepsilon$ is non-decreasing on $(0, \infty)$ with
+$\Phi_\varepsilon(0^+) = \frac{\pi^2}{4}|h_0|^4$ and
+$\Phi_\varepsilon(+\infty) = \frac{\pi^2}{4}$
+(\texttt{paper/short\_core.pdf}, Lemma~3.3).
+
+\begin{lemma}[Zero-Log Parseval 2D ACF Energy Identity and Minimum Principle Bound]
+\label{lem:parseval-acf}
+Set $m_k := \int_S w^k\,d\lambda(w)$ ($k \ge 1$), $\sigma_1 := |m_1|/R_1 \in [0, 1]$,
+$c_0(r) := t(\log r - V_\lambda(0))$, and
+$c_{0,1} := c_0(R_1)/R_1 = \tau(\log R_1 - V_\lambda(0))$. For every
+$r > R_1 + \varepsilon$:
+\begin{align}
+  I_1(r) + I_2(r) + 2\pi t(1 - \delta_0)
+  &\le \pi r^2 - \pi\frac{t^2 |m_1|^2}{r^2} + 2\pi t\,c_0(r)
+  \le \pi r^2 + 2\pi t^2\big(\log r - V_\lambda(0)\big),
+  \label{eq:parseval-energy}\\
+  0 \le c_{0,1} &< 1 + \tau + \tau\log\frac{1}{\tau} =: c_{\mathrm{mp}}(\tau) \le 2,
+  \qquad c_0(s R_1) = R_1(c_{0,1} + \tau\log s).
+  \label{eq:min-principle}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For $r > R_1 + \varepsilon$, applying the Divergence Theorem to
+$\Omega_{2,\eta} := D(0, r) \cap \{h_\varepsilon > \eta\}$ for regular values
+$\eta \downarrow 0$ while retaining the Riesz-mass integral
+$\iint_{\Omega_{2,\eta}}(h_\varepsilon - \eta)\Delta h_\varepsilon\,dA \ge
+2\pi t(1 - \delta_0 - \eta)$ yields
+$I_2(r) + 2\pi t(1 - \delta_0) \le \int_{E_2(r)} h(re^{i\theta})\,\partial_r h(re^{i\theta})\,r\,d\theta$,
+while the harmonic phase gives
+$I_1(r) = \int_{E_1(r)} h(re^{i\theta})\,\partial_r h(re^{i\theta})\,r\,d\theta$,
+where $E_1(r) := \{h < 0\}$, $E_2(r) := \{h > 0\}$ on $\partial D(0, r)$.
+Summing gives $I_1(r) + I_2(r) + 2\pi t(1 - \delta_0) \le \int_0^{2\pi} h(re^{i\theta})\,r\partial_r h(re^{i\theta})\,d\theta$.
+For $r > R_1$, expanding $\log|r e^{i\theta} - w|$ in Fourier series yields
+\begin{align*}
+  h(r e^{i\theta})
+  &= c_0(r) + \re\!\left(\left(r - \frac{t\overline{m_1}}{r}\right) e^{i\theta}\right)
+     - t\sum_{k=2}^\infty \re\!\left(\frac{\overline{m_k}}{k r^k} e^{ik\theta}\right),\\
+  r\,\partial_r h(r e^{i\theta})
+  &= t + \re\!\left(\left(r + \frac{t\overline{m_1}}{r}\right) e^{i\theta}\right)
+     + t\sum_{k=2}^\infty \re\!\left(\frac{\overline{m_k}}{r^k} e^{ik\theta}\right).
+\end{align*}
+Since $\re\bigl[(r - t\overline{m_1}/r)(r + t m_1/r)\bigr] = r^2 - t^2|m_1|^2/r^2$
+(the cross term $t(m_1 - \overline{m_1})$ is purely imaginary) and every mode
+$k \ge 2$ contributes $-\pi t^2|m_k|^2/(k r^{2k}) \le 0$, Parseval's identity
+proves~\eqref{eq:parseval-energy}.
+
+For~\eqref{eq:min-principle}, $S \subset \overline{D(0, R_1)}$ gives
+$V_\lambda(0) \le \log R_1$ and $c_{0,1} \ge 0$. Set $r_0 := R_1 + t$. Since
+$h(0) = 0$, $\nabla h(0) \neq 0$, and $h$ is harmonic on
+$D(0, r_0) \cap \{h < 0\}$ (as $S \subset \{h \ge 1\}$), the Minimum Principle
+forces $h(z_*) < 0$ at some $z_* \in \partial D(0, r_0)$. Because
+$|z_* - w| \ge (R_1 + t) - R_1 = t$ for all $w \in S$, we have
+$0 > h(z_*) \ge -(R_1 + t) + t(\log t - V_\lambda(0))$, i.e.\
+$t(\log t - V_\lambda(0)) < R_1 + t$. Dividing by $R_1$ and adding
+$\tau\log(1/\tau)$ yields $c_{0,1} < c_{\mathrm{mp}}(\tau) \le c_{\mathrm{mp}}(1) = 2$
+on $(0, 2]$.
+\end{proof}
+
+\begin{lemma}[Dual Cantelli--Parseval and AM--GM Differential Inequality]
+\label{lem:dual-acf-ode}
+Assume $|h_0| > 0$. For a.e.\ $r = s R_1 > R_1 + \varepsilon$, set
+$\theta(r) := |E_2(r)|/(2\pi) \in (0, 1)$, $u(r) := (1 - \theta(r))/\theta(r)$,
+and $x(r) := 2\pi t(1 - \delta_0)/I_2(r) > 0$. Then
+\begin{equation}\label{eq:dual-acf-ode}
+  r\frac{d}{dr}\log\Phi_\varepsilon(r)
+  \ge (1 + x(r))u(r) + \frac{1}{u(r)} + x(r) - 2
+  = \frac{(1 - u(r))^2}{u(r)} + x(r)\big(1 + u(r)\big).
+\end{equation}
+Consequently, both of the following lower bounds hold simultaneously:
+\begin{enumerate}
+  \item \emph{(AM--GM elimination)} $r\frac{d}{dr}\log\Phi_\varepsilon(r) \ge
+    2\sqrt{1 + x(r)} + x(r) - 2$, which is strictly increasing in $x(r)$ and
+    satisfies $2\sqrt{1 + x} + x - 2 \ge (2 - \frac{x}{4})x$ on $[0, 8]$.
+  \item \emph{(Cantelli angular concentration)} With
+    $V_{\max}(s, \tau, \sigma_1) := \frac{1}{2}(s + \frac{\tau\sigma_1}{s})^2
+    + \frac{\tau^2}{2}\sum_{k=2}^\infty k^{-2} s^{-2k}$, whenever
+    $c_0(s R_1) > 0$ we have $u(r) \le u_{\mathrm{ub}}(s) :=
+    V_{\max}(s, \tau, \sigma_1)/(c_{0,1} + \tau\log s)^2$; if $u_{\mathrm{ub}}(s) < 1$,
+    then $r\frac{d}{dr}\log\Phi_\varepsilon(r) \ge (1 - u_{\mathrm{ub}}(s))^2/u_{\mathrm{ub}}(s)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By 1D Wirtinger and AM--GM on $E_1(r)$ and $E_2(r)$ (using
+$|E_1(r)| \le 2\pi(1 - \theta)$ and retaining $2\pi t(1 - \delta_0)$ in $I_2$),
+$I_1 \le r(1 - \theta) I_1'$ and $I_2 + 2\pi t(1 - \delta_0) \le r\theta I_2'$.
+Thus $r\frac{d}{dr}\log\Phi_\varepsilon \ge \frac{1}{1-\theta} + \frac{1+x}{\theta} - 4
+= \frac{(2\theta-1)^2}{\theta(1-\theta)} + \frac{x}{\theta}$, and substituting
+$\theta = (1 + u)^{-1}$ yields~\eqref{eq:dual-acf-ode}.
+(1)~AM--GM gives $(1+x)u + u^{-1} \ge 2\sqrt{1+x}$, and
+$4(1 + x) - (2 + x - x^2/4)^2 = \frac{1}{16}x^3(8 - x) \ge 0$ on $[0, 8]$.
+(2)~For $X(\phi) := h(s R_1 e^{i\phi})/R_1$ on $([0, 2\pi), \frac{d\phi}{2\pi})$,
+Lemma~\ref{lem:parseval-acf} gives $\mathbb{E}[X] = c_{0,1} + \tau\log s$ and
+$\Var(X) = \frac{1}{2}|s - \tau\overline{m_1}/(R_1 s)|^2 + \frac{\tau^2}{2}\sum_{k\ge 2}|m_k|^2/(k^2 R_1^{2k} s^{2k})
+\le V_{\max}(s, \tau, \sigma_1)$. When $\mathbb{E}[X] > 0$, Cantelli's
+inequality gives $1 - \theta = \mathbb{P}(X \le 0) \le \frac{\Var(X)}{\Var(X) + (\mathbb{E}X)^2}$,
+i.e.\ $u = \frac{1-\theta}{\theta} \le \frac{\Var(X)}{(\mathbb{E}X)^2} \le u_{\mathrm{ub}}(s)$;
+antitonicity of $u \mapsto (1 - u)^2/u$ on $(0, 1]$ completes the proof.
+\end{proof}
+
+Partition $\tau \in (0, 2]$ into $15$ explicit tiers
+$(\tau_{\mathrm{lo},k}, \tau_{\mathrm{hi},k}]_{k=0}^{14}$ with endpoints
+\begin{equation}\label{eq:15-tiers}
+  \begin{aligned}
+    (&0,\, 0.002,\, 0.007,\, 0.020,\, 0.050,\, 0.120,\, 0.260,\, 0.500,\\
+    &0.780,\, 1.040,\, 1.240,\, 1.420,\, 1.580,\, 1.720,\, 1.860,\, 2.000).
+  \end{aligned}
+\end{equation}
+
+\begin{theorem}[15-Tier Partitioned Cantelli--Parseval Quantitative USGC]
+\label{thm:15tier-usgc}
+Fix $R_1 \ge 2.35$ and tier $k \in \{0, \dots, 14\}$ with
+$[\tau_{\mathrm{lo}}, \tau_{\mathrm{hi}}] = [\tau_{\mathrm{lo},k}, \tau_{\mathrm{hi},k}]$
+from~\eqref{eq:15-tiers}. Partition $\sigma_1 \in [0, 1]$ into $10$ uniform
+subintervals $[\sigma_{\mathrm{lo},i}, \sigma_{\mathrm{hi},i}]$,
+$c_{0,1} \in [0, c_{\mathrm{mp}}]$ ($c_{\mathrm{mp}} := \max_{[\tau_{\mathrm{lo}}, \tau_{\mathrm{hi}}]} c_{\mathrm{mp}}(\tau)$)
+into $18$ uniform subintervals $[c_{\mathrm{lo},j}, c_{\mathrm{hi},j}]$, and
+$s \in [1, 110]$ into $29$ bins $[a_\ell, b_\ell]$ with endpoints
+(1, 1.05, 1.11, 1.18, 1.26, 1.35, 1.46, 1.58, 1.72, 1.88, 2.06, 2.28, 2.54,
+2.85, 3.22, 3.68, 4.25, 4.95, 5.85, 7, 8.5, 10.5, 13, 16.5, 21.5, 28.5, 38,
+52, 75, 110). For any $J_{\mathrm{sc}} > 0$, set
+$H_{\mathrm{lb}} := \exp(-(\tau_{\mathrm{hi}}/R_1) J_{\mathrm{sc}})$ and
+\begin{align*}
+  q_{i,j,\ell} &:= 1 - \frac{\tau_{\mathrm{lo}}^2 \sigma_{\mathrm{lo},i}^2}{b_\ell^4}
+    + \frac{2\tau_{\mathrm{hi}}(c_{\mathrm{hi},j} + \tau_{\mathrm{hi}}\log b_\ell)}{a_\ell^2},
+  & M_{i,j,\ell} &:= \frac{1}{2}\!\left(q_{i,j,\ell} + \sqrt{\max(0, q_{i,j,\ell}^2 - H_{\mathrm{lb}})}\right),\\
+  \mathrm{LB}^{(1)}_{i,j,\ell} &:= \frac{2 - \frac{1}{4}\min(8, x_{i,j,\ell})}{M_{i,j,\ell}}
+    \left(\frac{1}{a_\ell^2} - \frac{1}{b_\ell^2}\right),
+  & x_{i,j,\ell} &:= \frac{2\tau_{\mathrm{hi}}/R_1}{M_{i,j,\ell}\,a_\ell^2},\\
+  \mathrm{LB}^{(2)}_{i,j,\ell} &:= \mathbf{1}_{\{u_{i,j,\ell} < 1\}}
+    \frac{(1 - u_{i,j,\ell})^2}{u_{i,j,\ell}}\,\frac{R_1}{\tau_{\mathrm{hi}}}\log\frac{b_\ell}{a_\ell},
+  & u_{i,j,\ell} &:= \frac{V_{\max}^{\mathrm{ub}}(a_\ell, b_\ell, \tau_{\mathrm{hi}}, \sigma_{\mathrm{hi},i})}{(c_{\mathrm{lo},j} + \tau_{\mathrm{lo}}\log a_\ell)^2},
+\end{align*}
+where $V_{\max}^{\mathrm{ub}} := \frac{1}{2}\max(a_\ell + \tau_{\mathrm{hi}}\sigma_{\mathrm{hi},i}/a_\ell,
+b_\ell + \tau_{\mathrm{hi}}\sigma_{\mathrm{hi},i}/b_\ell)^2 + \frac{1}{2}\tau_{\mathrm{hi}}^2\sum_{m\ge 2} m^{-2} a_\ell^{-2m}$,
+with tail $T_{\mathrm{tail}} := \frac{2 - \frac{1}{4}\min(8, x_{\mathrm{tail}})}{M_{\mathrm{tail}}\cdot 110^2}$
+($M_{\mathrm{tail}} := \frac{1}{2}(1.0038 + \sqrt{1.0038^2 - H_{\mathrm{lb}}})$,
+$x_{\mathrm{tail}} := \frac{2\tau_{\mathrm{hi}}/R_1}{M_{\mathrm{tail}}\cdot 110^2}$).
+Let $J_{\mathrm{sc},k}(R_1)$ be the maximal solution of
+$J_{\mathrm{sc}} \le \min_{(i,j)\text{ valid}}
+\bigl(\sum_{\ell=1}^{29} \max(\mathrm{LB}^{(1)}_{i,j,\ell}, \mathrm{LB}^{(2)}_{i,j,\ell}) + T_{\mathrm{tail}}\bigr)$,
+where cell $(i,j)$ is valid if
+$1 - \tau_{\mathrm{lo}}^2\sigma_{\mathrm{lo},i}^2 + 2\tau_{\mathrm{hi}} c_{\mathrm{hi},j} \ge \sqrt{H_{\mathrm{lb}}}$
+and $\min_\ell q_{i,j,\ell} \ge \sqrt{H_{\mathrm{lb}}}$. Set
+$J_k(R_1) := J_{\mathrm{sc},k}(R_1)/R_1^2$,
+$y_{\mathrm{ub},k}(R_1) := \frac{1}{4}\tau_{\mathrm{hi}} R_1 J_k(R_1)$, and
+$C_{\mathrm{SP}} := 2\log 2 - 1$. Then for every $\lambda \in \cP(S)$ and
+$b > \frac{1}{2 R_1}$ obeying~\eqref{eq:usgc-hyp} with
+$\tau = (b R_1)^{-1} \in (\tau_{\mathrm{lo},k}, \tau_{\mathrm{hi},k}]$,
+\begin{equation}\label{eq:mf-tier-bound}
+  \min_{u \in \partial\D} \big(-f(u)\big)
+  \ge m_{f,k}(R_1) := C_{\mathrm{SP}}\!\left(1 - \frac{y_{\mathrm{ub},k}(R_1)}{2}\right)\frac{J_k(R_1)}{4}.
+\end{equation}
+For each $k$, $J_{\mathrm{sc},k}(R_1)$ is non-decreasing and $m_{f,k}(R_1)$ is
+strictly decreasing in $R_1 \ge 2.35$, with $R_1^2 m_{f,0}(R_1) \ge 0.3657$ and
+$R_1^2 m_{f,14}(R_1) \ge 0.0630$ for all $R_1 \ge 80.5$.
+\end{theorem}
+
+\begin{proof}
+If $|h_0| = 0$, Schwarz--Pick below gives $\min_{\partial\D}(-f) \ge C_{\mathrm{SP}} b > m_{f,k}(R_1)$.
+Assume $|h_0| > 0$ and suppose for contradiction
+$\log(1/|h_0|^4) < \frac{t}{R_1^2} J_{\mathrm{sc}} \le \frac{\tau_{\mathrm{hi}}}{R_1} J_{\mathrm{sc}}$.
+Then $|h_0|^4 > H_{\mathrm{lb}}$, so ACF monotonicity gives
+$I_1(r) I_2(r) \ge \frac{\pi^2}{4} H_{\mathrm{lb}} r^4$ for all $r > R_1 + \varepsilon$.
+In the cell $(i, j)$ containing $(\sigma_1, c_{0,1})$,
+Lemma~\ref{lem:parseval-acf} gives $(I_1(r) + I_2(r))/(\pi r^2) \le q_{i,j,\ell}$
+on $s = r/R_1 \in [a_\ell, b_\ell]$. By AM--GM, $q_{i,j,\ell} \ge \sqrt{H_{\mathrm{lb}}}$
+(so $(i, j)$ is valid), and solving the quadratic gives
+$I_2(r) \le \pi M_{i,j,\ell} r^2$, hence
+$x(r) \ge 2(1-\delta_0)\tau/(R_1 M_{i,j,\ell} s^2)$. Applying
+Lemma~\ref{lem:dual-acf-ode}(1)--(2) on $[a_\ell, b_\ell]$ (using
+$\int_{a_\ell}^{b_\ell} 2 s^{-3}\,ds = a_\ell^{-2} - b_\ell^{-2}$) and on the
+tail $s \ge 110$ (where $4(2 + 2\log 110)/110^2 < 0.0038$), summing, and
+letting $\varepsilon, \delta_0 \downarrow 0$ yields
+$\log(1/|h_0|^4) \ge \frac{t}{R_1^2} J_{\mathrm{sc}}$, contradiction.
+Thus $|h_0| \le e^{-y}$ with $y := \frac{t}{4} J_k(R_1) \le y_{\mathrm{ub},k}(R_1)$.
+
+Applying Schwarz--Pick to $\phi := 2\partial_z g : \D \to \D$ gives
+$|\nabla g(r e^{i\theta})| \le \frac{|h_0| + r}{1 + |h_0| r}
+= 1 - \frac{(1 - |h_0|)(1 - r)}{1 + |h_0| r} \le 1 - (1 - |h_0|)\frac{1 - r}{1 + r}$.
+Since $g(0) = -1$, integrating radially over $r \in [0, 1]$ yields
+$-g(e^{i\theta}) \ge (1 - |h_0|)\int_0^1 \frac{1 - r}{1 + r}\,dr = C_{\mathrm{SP}}(1 - |h_0|)$.
+Multiplying by $b = 1/t$ and using $1 - e^{-y} \ge (1 - \frac{y}{2})y$ cancels
+$t$ and gives~\eqref{eq:mf-tier-bound}. Monotonicity in $R_1$ follows directly
+from the monotonicity of $H_{\mathrm{lb}}$, $M_{i,j,\ell}$, $x_{i,j,\ell}$,
+and $R_1/\tau_{\mathrm{hi}}$.
+\end{proof}
+
+% ============================================================================
+\section{2-Tier Linear Containment, Disjoint-Max Case~B, and Quantitative P1 Margin}
+\label{sec:qp1}
+% ============================================================================
+
+Let $\mu_{\mathrm{orig}} \in \cP(\overline{\D})$ have $m_1 > 0$ (after
+rotation), $R := 1/m_1 > 1.24$, and $V := R^2\Var(\mu_{\mathrm{orig}}) > 0.55$.
+Rescale $w \mapsto w/m_1$ to $\mu \in \cP(\overline{D(0, R)})$ with
+$\int w\,d\mu = 1$, $\int |w - 1|^2\,d\mu = V > 0.55$, and
+$M_{2+} := \max(1, R^2\re m_2(\mu_{\mathrm{orig}})) = \max(1, \re m_2(\mu)) \in [1, R^2]$.
+Write $U_\mu(z) := \int \log|1 - wz|\,d\mu(w)$ and
+$h_\mu(w) := U_\mu(1/w) = V_\mu(w) - \log|w|$. For $c > 0$ and $z_0 = 1/w_0$
+with $U_\mu(z_0) < -c$, let $\cW_{-c}(\mu)$ be the connected component of
+$\{w \in \C \setminus \{0\} : h_\mu(w) < -c\}$ containing $w_0$.
+
+Fix candidate $c \in (0, 0.002)$ and $\Delta := M_{2+}\,\widetilde\Delta \in (0, 0.002)$,
+set $r := 1 + \Delta$, and assume for contradiction that
+\begin{equation}\label{eq:qp1-contra}
+  \cW_{-c}(\mu) \cap \supp(\mu) \cap \{|w| > r\} = \emptyset.
+\end{equation}
+Apply three-step $(r, c)$-balayage: (i)~Poisson-balayaging $\mu|_{\{|w| < r\}}$
+onto $\partial D(0, r)$ gives $\hat\mu \in \cP(\{r \le |w| \le R\})$ with
+$\int w\,d\hat\mu = 1$, $\re m_2(\hat\mu) = \re m_2(\mu)$,
+$\int |w - 1|^2\,d\hat\mu \ge V > 0.55$, $\cW_{-c}(\hat\mu) \subset \cW_{-c}(\mu)$,
+and $\Gamma_0 := \int (\re w - 1)_+\,d\hat\mu = \int (1 - \re w)_+\,d\hat\mu$;
+(ii)~replacing $h_{\hat\mu}$ by $\max(h_{\hat\mu}, -c)$ outside
+$\cW_{-c}(\hat\mu)$, taking its u.s.c.\ regularization $\tilde h$, and
+Poisson-balayaging onto $\partial D(0, r)$ gives
+$\nu = \nu_{\mathrm{circ}} + \nu_{\mathrm{out}}$ ($\alpha := \nu_{\mathrm{circ}}(\C)$)
+with $K := \overline{\supp(\nu_{\mathrm{out}})} \subset \{|w| \ge r\}$,
+$\int w\,d\nu = 1$, $h_\nu = h_{\hat\mu}$ on $\cW_{-c}(\hat\mu) \cap \{|w| \ge r\}$,
+and $h_\nu \ge -c$ on $K$; (iii)~testing Green's identity for
+$q := \tilde h - h_{\hat\mu} \ge 0$ against the smooth convex subharmonic
+approximations $\phi_\epsilon(x+iy) = \frac{1}{2}((x-1) + \sqrt{(x-1)^2+\epsilon^2}) \downarrow (\re w - 1)_+$
+yields Subharmonic Monotonicity:
+\begin{equation}\label{eq:subharm-mono}
+  \Gamma_0 \le \Delta + \Gamma,
+  \qquad \Gamma := \int_{K \cap \{\re w > 1\}} (\re w - 1)\,d\nu_{\mathrm{out}}(w).
+\end{equation}
+
+\begin{lemma}[Harmonic-$m_2$ Coupling]\label{lem:harmonic-m2}
+Writing $w = x_w + i y_w$, $\int_{\C} x_w^2\,d\hat\mu(w) \le 1 + 2 R \Gamma_0$,
+and hence $M_{2+} \le 1 + 2 R \Gamma_0$.
+\end{lemma}
+
+\begin{proof}
+On $[-R, R]$, $x^2 - 1 \le (R + 1)(x - 1)_+ + (R - 1)(1 - x)_+$ holds
+pointwise. Integrating against $\hat\mu$ yields
+$\int x_w^2\,d\hat\mu \le 1 + 2 R \Gamma_0$, and harmonicity of $\re(w^2) = x_w^2 - y_w^2$
+gives $\re m_2(\mu) = \re m_2(\hat\mu) \le \int x_w^2\,d\hat\mu$.
+\end{proof}
+
+\begin{lemma}[2-Tier AM--GM Linear Exterior Containment]\label{lem:2tier-containment}
+Set $R_{1,\mathrm{l}}(R) := \frac{100}{89} R^2 + R$ and
+\begin{equation}\label{eq:2tier-radii}
+  R_{1,\mathrm{t1}}(R) := \min\!\big(\max(2.50 R,\, 80.5),\; R_{1,\mathrm{l}}(R)\big),
+  \qquad
+  R_{1,\mathrm{t2}}(R) := \min\!\big(4.50 R + 24,\; R_{1,\mathrm{l}}(R)\big).
+\end{equation}
+For $0 < c \le c_*(R)$ from~\eqref{eq:cstar-def}:
+(1)~unconditionally $K \subset \{r \le |w| \le R_{1,\mathrm{l}}(R)\}$;
+(2)~if $\Gamma_0 \le \min(0.03, 0.25/R)$ (Tier~1), then
+$K \subset \{r \le |w| \le R_{1,\mathrm{t1}}(R)\}$ and $M_{2+} \le 1.50$;
+(3)~if $\Gamma_0 \le 0.10$ (Tier~2), then
+$K \subset \{r \le |w| \le R_{1,\mathrm{t2}}(R)\}$ and $M_{2+} \le 1 + 0.20 R$.
+\end{lemma}
+
+\begin{proof}
+(1) Set $\rho_{\mathrm{l}} := 1/R_{1,\mathrm{l}}(R)$ and write
+$U_{\hat\mu}(z) = -\re(z) + E(z)$ on $\overline{D(0, \rho_{\mathrm{l}})}$.
+Since $R^2 \rho_{\mathrm{l}}/(1 - R\rho_{\mathrm{l}}) = 0.89 =: \kappa < 2/\sqrt{5}$,
+$|\nabla E| \le \kappa$ and $|E| \le \frac{\kappa}{2}\rho_{\mathrm{l}}$ on
+$\overline{D(0, \rho_{\mathrm{l}})}$. Every point of
+$\overline{D(0, \rho_{\mathrm{l}})} \cap \{U_{\hat\mu} < -c\}$ descends
+horizontally to the right semicircle (as $\partial_x U_{\hat\mu} \le -1 + \kappa < 0$)
+and along the boundary arc to the cap $|\arg z| \le \arcsin\kappa$ (where
+$U_{\hat\mu} \le -(\sqrt{1 - \kappa^2} - \frac{\kappa}{2})\rho_{\mathrm{l}} < -c$).
+Thus $\{|w| \ge R_{1,\mathrm{l}}\} \cap \{h_{\hat\mu} < -c\} \subset \cW_{-c}(\hat\mu)$,
+forcing $K \subset \{|w| \le R_{1,\mathrm{l}}\}$.
+
+(2)--(3) Lemma~\ref{lem:harmonic-m2} gives the $M_{2+}$ bounds. Fix
+$(C, \lambda, \Gamma_{\max}, M_{2x})$ equal to
+$(2.50, 0.285, \min(0.03, 0.25/R), 1.50)$ in Tier~1 and
+$(4.50, 0.38, 0.10, 1 + 0.20 R)$ in Tier~2. Assume $R_1 < R_{1,\mathrm{l}}(R)$
+and set $\rho := 1/R_1 \le 1/(C R)$, $\mathrm{inv}_\pm := (1 \pm 1/C)^{-2}$,
+$K_{\mathrm{split}} := 0.85(1 - 1/C)$, and $S_2 := \int |w|^2\,d\hat\mu$.
+
+\emph{Case~I ($S_2 \le K_{\mathrm{split}} R_1$).} On $\overline{D(0, \rho)}$,
+$|\nabla E| \le S_2\rho/(1 - 1/C) \le 0.85 < 2/\sqrt{5}$, so the cap-descent
+argument of~(1) applies directly.
+
+\emph{Case~II ($S_2 > K_{\mathrm{split}} R_1$).} For fixed $y \in [-\rho, \rho]$,
+set $f_y(x) := U_{\hat\mu}(x + i y)$ on $I_y := [-\sqrt{\rho^2 - y^2}, \sqrt{\rho^2 - y^2}]$.
+Since $f_y'(x) = -\int \frac{x_w - |w|^2 x}{|1 - wz|^2}\,d\hat\mu$ and
+$\int \frac{x_w}{|1 - wz|^2}\,d\hat\mu \ge \mathrm{inv}_+ - \mathrm{inv}_-\Gamma_0 > 0.15$,
+we have $f_y'(x) < 0$ on $x \le 0$; whenever $x \in (0, \rho]$ satisfies
+$f_y'(x) \ge 0$, dividing by $x \le 1/R_1$ gives
+$\int \frac{|w|^2}{|1 - wz|^2}\,d\hat\mu \ge R_1(\mathrm{inv}_+ - \mathrm{inv}_-\Gamma_0)$.
+Writing $(1 - wz)^{-2} = |1 - wz|^{-2} e^{i\theta}$ with
+$|\theta| \le \alpha := 2\arcsin(1/C)$ ($\cos\alpha = 1 - 2/C^2 > \lambda > 0$)
+and $A := \cos\theta - \cos\alpha + \lambda > 0$, the exact sum-of-squares
+identity
+\begin{align*}
+  A\!\left[(y_w^2 - x_w^2)\cos\theta + 2 x_w y_w\sin\theta
+    - (\cos\alpha - \lambda)|w|^2 + \left(2\cos\alpha - \lambda + \frac{\sin^2\alpha}{\lambda}\right)x_w^2\right] \\
+  = (A y_w + x_w\sin\theta)^2
+    + (\cos\theta - \cos\alpha)\left(2\cos\alpha - \lambda + \frac{\sin^2\alpha}{\lambda}\right)x_w^2 \ge 0
+\end{align*}
+gives $-\re(w^2/(1 - wz)^2) \ge \big[(\cos\alpha - \lambda)|w|^2 -
+(2\cos\alpha - \lambda + \frac{\sin^2\alpha}{\lambda})x_w^2\big]/|1 - wz|^2$.
+Integrating against $\hat\mu$ and applying Lemma~\ref{lem:harmonic-m2} yields
+\[
+  f_y''(x) \ge R_1(\cos\alpha - \lambda)(\mathrm{inv}_+ - \mathrm{inv}_-\Gamma_{\max})
+    - \left(2\cos\alpha - \lambda + \frac{\sin^2\alpha}{\lambda}\right)\mathrm{inv}_-\,M_{2x} > 0
+\]
+in both Tier~1 ($R_1 \ge 80.5$) and Tier~2 ($R_1 = 4.5 R + 24$, $R \ge 1.24$;
+verified in \texttt{ValleyBridgeCore.lean}). Hence $f_y$ is strictly unimodal
+on $I_y$ with continuous minimizer $x_*(y) \in I_y \cap [0, \rho]$.
+
+Finally, the cross-term-free identity
+$|1 - w(x_0 + i y)|^2 = (1 + y_w y)^2 - 2 x_w x_0 + |w|^2 x_0^2 + x_w^2 y^2$,
+combined with $\log(1 + y_w y) \le y_w y - \frac{1}{2}\mathrm{inv}_+ y_w^2 y^2$
+and $\log(1 + B/A) \le B/A$, yields
+$U_{\hat\mu}(x_0 + i y) \le -(\mathrm{inv}_+ - \mathrm{inv}_-\Gamma_0)x_0
++ \frac{1}{2}\mathrm{inv}_- S_2 x_0^2 - y_{\mathrm{net}}^2 y^2$, where
+$y_{\mathrm{net}}^2 := \frac{1}{2}\mathrm{inv}_+(S_2 - M_{2x}) - \frac{1}{2}\mathrm{inv}_- M_{2x} > 0.04 S_2 > 0$.
+Evaluating at $x_0 := \alpha_0 / S_2$ ($\alpha_0 := (\mathrm{inv}_+ - \mathrm{inv}_-\Gamma_0)/\mathrm{inv}_- < 0.85 K_{\mathrm{split}}$)
+when $x_0 \le \sqrt{\rho^2 - y^2}$, and at $x_0 = 0$ otherwise, shows
+$U_{\hat\mu}(x_*(y) + i y) < -c$ for all $y \in [-\rho, \rho]$. Every point of
+$\overline{D(0, \rho)} \cap \{U_{\hat\mu} < -c\}$ therefore connects
+horizontally to the continuous ridge $\{x_*(y) + i y\}$ and hence to
+$x_*(0) \in \cW_{-c}(\hat\mu)$.
+\end{proof}
+
+\begin{lemma}[Disjoint-Max Case~B Lower Bound on $\Gamma_0$]\label{lem:caseB}
+Under~\eqref{eq:qp1-contra} with $V > 0.55$, $R > 1.24$, and
+$\Delta \le 0.03\,\gamma_0(R)$, we must have
+\begin{equation}\label{eq:gamma0-def}
+  \Gamma_0 \ge \gamma_0(R) := \frac{1}{26 R^2 + 115 R + 620}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose $\Gamma_0 < \gamma_0(R)$. Set $S_x := \{1 - \eta_- \le \re w \le 1 + \eta_+\}$
+with $\eta_- := 0.21$, $\eta_+ := 0.62$, $y_0 := 0.25$, and
+$\Gamma_- := \int_{x < 1 - \eta_-}(1 - x)\,d\hat\mu \le \Gamma_0$,
+$\Gamma_+ := \int_{x > 1 + \eta_+}(x - 1)\,d\hat\mu \le \Gamma_0$.
+
+\emph{Subcase~B1 ($\supp(\hat\mu) \cap \{|w| > r\} \cap S_x \cap \{|y| > y_0\} = \emptyset$).}
+Using $|w - 1|^2 \le 3\Delta + 2(1 - x_w)_+$ on $\partial D(0, r)$ and
+splitting $\int |w - 1|^2\,d\hat\mu$ across $\{x < 1 - \eta_-\}$,
+$\{x > 1 + \eta_+\}$, $\partial D(0, r)$, and the box
+$S_x \cap \{|y| \le y_0, |w| > r\}$ yields
+\[
+  V \le \Gamma_0\!\left(\frac{(R+1)^2}{\eta_-} + \frac{R^2}{\eta_+}
+    + 2 + 2\max(\eta_-, \eta_+) + 0.09\right) + y_0^2 < 0.53 < 0.55,
+\]
+contradicting $V > 0.55$ (verified for all $R \ge 0$ in \texttt{ValleyBridgeCore.lean}).
+
+\emph{Subcase~B2.} Pick $w_* = x_* + i M \in \supp(\hat\mu) \cap \{|w| > r\} \cap S_x$
+maximizing $M := |y_*| > y_0 = 0.25$ (assume $y_* = M > 0$ by conjugation).
+Connect $z_0$ to $z_* = 1/w_*$ via Segment~1 (real from $z_0$ to $1/(1+M^2)$),
+Segment~2 ($z(\lambda) = \frac{1 - i\lambda M}{1+M^2}$, $\lambda \in [0, 1]$,
+$\tau_w = 1$, $B_2 = 0.55$), and Segment~3L/3R ($w(\tau) = \tau + i M$ from
+$1$ to $x_*$, with $\tau_w = 0.79, B_{3L} = 0.32$ if $x_* \le 1$ or
+$\tau_w = 1, B_{3R} = 0.67$ if $x_* > 1$). Partition
+$\supp(\hat\mu) = A_{\mathrm{ok}} \sqcup A_+ \sqcup A_{\mathrm{bad},\circ}$,
+where $A_+ := \{y > M\} \subset \{x \notin [1-\eta_-, 1+\eta_+]\}$,
+$A_{\mathrm{bad},\circ} := \partial D(0, r) \cap \{|w - 1| > 0.7 y_0\}$
+(mass $\le \Gamma_0/(0.49 y_0^2)$, active only when $M^2 < 0.39$), and
+$A_{\mathrm{ok}}$ (mass $p_{\mathrm{ok}} > 0.90$) has $y \le M$ and
+$|x - \tau| \le B_{\mathrm{abs}}$.
+
+On $A_{\mathrm{ok}}$, setting $t_0 := \max(M, 2 B_{\mathrm{abs}})$, the
+tangent-line bound
+$\frac{1}{2}\log(B^2 + t^2) \le \frac{1}{2}\log(B^2 + t_0^2) + \frac{t_0}{B^2 + t_0^2}(t - t_0)$
+gives negative main term $-p_{\mathrm{ok}}\frac{\tau_w^2 - B_{\mathrm{abs}}^2}{2(\tau_w^2 + t_0^2)}$
+plus linear errors in $\Gamma_\pm$. On $A_+$ ($0 < M < y$, $x^2 + y^2 \le R^2$),
+the 1-line distance bound $(\tau_w - x)^2 + (y - M)^2 \le R^2 - M^2 + \tau_w^2 + 2\tau_w R$,
+the exact identity ($t := M^2/R^2 \in (0, 1]$, proved via
+$\log\frac{1-t}{t} \le 2(\sqrt{(1-t)/t} - 1)$)
+\[
+  \sqrt{t} + \frac{t}{2}\max\!\left(0,\; \log\frac{1 - t}{t}\right) \le 1,
+\]
+and the Segment-2 $\lambda$-convexity bound
+$M^2\cdot\frac{1}{2}\log\bigl(1 + R^2/(1+M^2)^2\bigr) \le \frac{1}{2}R$
+(all verified in \texttt{ValleyBridgeCore.lean}) bound the $A_+$ contribution.
+Since $A_{\mathrm{ok}}$ and $A_+$ are disjoint within both $\{x < 1 - \eta_-\}$
+and $\{x > 1 + \eta_+\}$, Disjoint-Max coupling
+($c_1 a + c_2 b \le \max(c_1, c_2)(a + b)$) over $\Gamma_-$ and $\Gamma_+$
+shows that all positive terms are strictly dominated by
+$(p_{\mathrm{ok}} - 0.02)\frac{\tau_w^2 - B_{\mathrm{abs}}^2}{2(\tau_w^2 + t_0^2)}$
+for all $R \ge 1.24$ under~\eqref{eq:gamma0-def}, giving $U_{\hat\mu} < -c$
+along the entire 3-segment path and contradicting $w_* \notin \cW_{-c}(\hat\mu)$.
+\end{proof}
+
+Fix the radial bootstrap fractions $\theta_{0,\mathrm{t1}} := 0.82$,
+$\theta_{0,\mathrm{t2}} := 0.80$, $\theta_{0,\mathrm{lg}} := 0.82$ (tier $k = 0$),
+and $(\theta_1, \dots, \theta_{14}) := (0.80, 0.75, 0.70, 0.60, 0.50, 0.35, 0.22,
+0.12, 0.06, 0.03, 0.02, 0.01, 0.008, 0.005)$. Writing
+$L(R_1) := 0.002 + \log(1 + R_1)$, define for $R \ge 1.24$
+\begin{align*}
+  \Delta_{\mathrm{t1}}^{\mathrm{hi}} &:= \frac{0.82\,m_{f,0}(R_{1,\mathrm{t1}})}{L(R_{1,\mathrm{t1}})(1.035/\gamma_0(R) + 2 R)}, &
+  \Delta_{\mathrm{t1}}^{\mathrm{lo}} &:= \min_{1 \le k \le 14} \frac{\theta_k\,\tau_{\mathrm{lo},k} R_{1,\mathrm{t1}} m_{f,k}(R_{1,\mathrm{t1}})}{1.50},\\
+  \Delta_{\mathrm{t2}}^{\mathrm{hi}} &:= \frac{0.80\,m_{f,0}(R_{1,\mathrm{t2}})}{L(R_{1,\mathrm{t2}})(1.035\max(\frac{1}{0.03}, 4 R) + 2 R)}, &
+  \Delta_{\mathrm{t2}}^{\mathrm{lo}} &:= \min_{1 \le k \le 14} \frac{\theta_k\,\tau_{\mathrm{lo},k} R_{1,\mathrm{t2}} m_{f,k}(R_{1,\mathrm{t2}})}{1 + 0.20 R},\\
+  \Delta_{\mathrm{lg}}^{\mathrm{hi}} &:= \frac{0.82\,m_{f,0}(R_{1,\mathrm{l}})}{L(R_{1,\mathrm{l}})(10.35 + 2 R)}, &
+  \Delta_{\mathrm{lg}}^{\mathrm{lo}} &:= \min_{1 \le k \le 14} \frac{\theta_k\,\tau_{\mathrm{lo},k} R_{1,\mathrm{l}} m_{f,k}(R_{1,\mathrm{l}})}{R^2},
+\end{align*}
+and set (with $R_{1,\min}(R) := \min(R_{1,\mathrm{t1}}(R), s_1(0, 0; R) R^{4/3})$
+from Section~\ref{sec:valley-bridge})
+\begin{align}
+  \widetilde\Delta_*(R) &:= \min\!\left(
+    \Delta_{\mathrm{t1}}^{\mathrm{hi}},\;
+    \Delta_{\mathrm{t2}}^{\mathrm{hi}},\;
+    \Delta_{\mathrm{lg}}^{\mathrm{hi}},\;
+    \Delta_{\mathrm{t1}}^{\mathrm{lo}},\;
+    \Delta_{\mathrm{t2}}^{\mathrm{lo}},\;
+    \Delta_{\mathrm{lg}}^{\mathrm{lo}},\;
+    \frac{0.03\,\gamma_0(R)}{R^2}\right),
+  \label{eq:delta-tilde-def}\\
+  m_{f,\mathrm{sc}}(R) &:= \min\!\Big(
+    0.18\,R_{1,\mathrm{t1}}^2 m_{f,0}(R_{1,\mathrm{t1}}),\;
+    0.20\,R_{1,\mathrm{t2}}^2 m_{f,0}(R_{1,\mathrm{t2}}),\nonumber\\
+  &\qquad\qquad
+    0.18\,R_{1,\min}^2 m_{f,0}(R_{1,\min}),\;
+    \min_{1 \le k \le 14}(1 - \theta_k) R_{1,\min}^2 m_{f,k}(R_{1,\min})\Big).
+  \label{eq:mf-sc-def}
+\end{align}
+
+\begin{theorem}[Quantitative Conjecture~(P1) Radial Margin and Fubini Coupling]
+\label{thm:qp1-margin}
+Under~\eqref{eq:qp1-contra} with $\widetilde\Delta := \widetilde\Delta_*(R)$,
+$\Delta := M_{2+}\,\widetilde\Delta \le 0.03\,\gamma_0(R) < 0.002$, and
+$c \in (0, 0.002)$, suppose $K \subset \{r \le |w| \le R_1\}$ for an admissible
+radius $R_1 \ge R_{1,\min}(R)$. If $0 \in \Omega_K$ and $\alpha > 0$, then
+\begin{equation}\label{eq:fubini-c-lb}
+  c \ge \alpha\,\frac{m_{f,\mathrm{sc}}(R)}{R_1^2}.
+\end{equation}
+Moreover, $\widetilde\Delta_*(R) = \Omega(R^{-5}(\log R)^{-1})$ is strictly
+decreasing on $[1.24, \infty)$ with
+$\widetilde\Delta_*(32.032) \ge 3.268\times 10^{-10}$ and
+$m_{f,\mathrm{sc}}(32.032) \ge 0.05944$.
+\end{theorem}
+
+\begin{proof}
+If $\nu_{\mathrm{out}} = 0$,~\eqref{eq:subharm-mono} gives $\Gamma_0 \le \Delta$,
+contradicting Lemma~\ref{lem:caseB}. Hence $K \neq \emptyset$ and
+$\Gamma \ge \Gamma_0 - \Delta \ge 0.97\,\Gamma_0 > 0$. Assume $0 \in \Omega_K$
+and $\alpha > 0$. By weighted logarithmic equilibrium theory for external field
+$Q_b(u) = -b\re(u)$ (Saff--Totik~\cite[Ch.~I, Theorem~1.3 and \S I.4]{SaffTotik1997}),
+there exists $b_* > 0$ with $F(b_*) - V_{\lambda_{b_*}}(0) - b_* = 0$, so
+$f(u) := V_{\lambda_{b_*}}(u) - V_{\lambda_{b_*}}(0) + b_*(\re u - 1)$ satisfies
+$f \ge 0$ on $S := \supp(\lambda_{b_*}) \subset K$ and $f \le 0$ q.e.\ on $K$
+(hence $\nu_{\mathrm{out}}$-a.e.).
+
+Split $h_\nu = H_1 + H_2$ with
+$H_1(w) := \int_{\partial D(0, r)}\log|1 - u/w|\,d\nu_{\mathrm{circ}}(u)$ and
+$H_2(w) := V_{\nu_{\mathrm{out}}}(w) - (1 - \alpha)\log|w|$. On $K$,
+$H_1 \le \alpha\log 2$, so $H_2 \ge -c - \alpha\log 2$. Integrating
+$V_{\nu_{\mathrm{out}}} \ge -c - \alpha\log 2 + (1-\alpha)\log|w|$ against
+$d\lambda_{b_*}$ and applying Fubini cancels $(1 - \alpha)V_{\lambda_{b_*}}(0)$
+identically and yields $b_* \le (0.002 + \log(1 + R_1))/\Gamma$. By
+Lemma~\ref{lem:harmonic-m2},~\eqref{eq:subharm-mono}, and
+$\Delta \le 0.03\,\gamma_0(R)$ (verified in \texttt{ValleyBridgeCore.lean}),
+$M_{2+}/\Gamma \le (1 + 2 R \Delta)/(\Gamma_0 - \Delta) + 2 R \le 1.035/\Gamma_0 + 2 R$.
+
+Let $k \in \{0, \dots, 14\}$ be the tier containing $\tau_* := (b_* R_1)^{-1}$.
+By Theorem~\ref{thm:15tier-usgc}, $-f(e^{i\theta}) \ge m_{f,k}(R_1)$ on
+$\partial\D$. Since $|\nabla(f/b_*)| < 1$ on $D_- \supset \overline{\D}$,
+radial integration to $\rho e^{i\theta}$ ($\rho \in [1, r)$) gives
+$f(\rho e^{i\theta}) < -m_{f,k}(R_1) + b_* M_{2+}\,\widetilde\Delta_*(R)$.
+In each $(\Gamma_0\text{-regime}, k)$ combination,~\eqref{eq:delta-tilde-def}
+ensures $b_* M_{2+}\,\widetilde\Delta_*(R) \le \theta_k m_{f,k}(R_1)$ (with
+$\theta_{0,\mathrm{reg}}$ at $k = 0$), leaving
+$f(\rho e^{i\theta}) \le -(1 - \theta_k)m_{f,k}(R_1) \le -m_{f,\mathrm{sc}}(R)/R_1^2$.
+Since $|r e^{i\theta} - w|/|\rho e^{i\theta} - w| \le 2$ for $w \in S$ and
+$\lambda_{b_*}$ is atom-free, Reverse Fatou as $\rho \uparrow r$ gives
+$f \le -m_{f,\mathrm{sc}}(R)/R_1^2$ on $\partial D(0, r)$. Fubini's theorem
+with $\int \re u\,d\nu = 1$ then gives
+$-c \le \int_S h_\nu\,d\lambda_{b_*} = \int_{\partial D(0, r)} f\,d\nu_{\mathrm{circ}}
++ \int_K f\,d\nu_{\mathrm{out}} \le -\alpha\,m_{f,\mathrm{sc}}(R)/R_1^2$,
+proving~\eqref{eq:fubini-c-lb}. Strict monotonicity of $\widetilde\Delta_*(R)$
+follows from Theorem~\ref{thm:15tier-usgc} and~\eqref{eq:2tier-radii}.
+\end{proof}
+
+% ============================================================================
+\section{The 4-Band \texorpdfstring{$(m_2, m_3)$}{(m2, m3)} Valley Bridge:
+\texorpdfstring{$c_*(R) = \Omega(R^{-4})$}{c*(R) = Omega(R\^{}(-4))}}
+\label{sec:valley-bridge}
+% ============================================================================
+
+For any witness $w_{\mathrm{deep}} \in \cW_{-c}(\hat\mu)$ with
+$|w_{\mathrm{deep}}| \ge 1.538 R$, we have $h_\nu(w_{\mathrm{deep}}) = h_{\hat\mu}(w_{\mathrm{deep}})$,
+$H_2(w_{\mathrm{deep}}) \ge -c - \alpha\log 2$ (Minimum Principle on
+$\C \setminus K$), and
+$-H_1(w_{\mathrm{deep}}) \le -\alpha\log(1 - \frac{1+\Delta}{1.538 R}) \le \alpha/R$
+(verified for all $R \ge 1.24$ in \texttt{ValleyBridgeCore.lean}), so
+$-h_{\hat\mu}(w_{\mathrm{deep}}) \le c + \alpha(\log 2 + 1/R)$. Note that if
+$\alpha = 0$ or $0 \notin \Omega_K$, then either $\alpha = 0$ directly gives
+$-h_{\hat\mu}(w_{\mathrm{deep}}) \le c$ (contradicting $w_{\mathrm{deep}} \in \cW_{-c}(\hat\mu)$)
+or $0 \notin \Omega_K$ makes $h_\nu$ harmonic on $\Omega_K$ with
+$\int_{\partial\Omega_K} h_\nu\,d\omega_K = 0$ while $h_\nu \ge -c$ on $K$,
+which implies $h_\nu(w_{\mathrm{deep}}) \ge -c$ (again contradicting
+$w_{\mathrm{deep}} \in \cW_{-c}(\hat\mu)$). Thus $0 \in \Omega_K$ and
+$\alpha > 0$ hold, and substituting $\alpha \le c R_1^2/m_{f,\mathrm{sc}}(R)$
+from~\eqref{eq:fubini-c-lb} (with $m_{f,\mathrm{sc}} \le 0.37$) yields
+\begin{equation}\label{eq:maria-balance}
+  c \ge \frac{\big(-h_{\hat\mu}(w_{\mathrm{deep}})/R_1^2\big)\,m_{f,\mathrm{sc}}(R)}
+    {\log 2 + \frac{0.37}{R_{1,\min}(R)^2} + \frac{1}{R}}.
+\end{equation}
+
+In Tiers~1--2 ($\Gamma_0 \le 0.10$), $R_1 \le R_{1,\mathrm{t2}} = O(R)$, so
+$w_{\mathrm{deep}} = R^2$ ($-h_{\hat\mu}(R^2) \ge \frac{1}{2 R^2}$) already
+gives $-h_{\hat\mu}(R^2)/R_{1,\mathrm{t2}}^2 \ge (2 R^2 R_{1,\mathrm{t2}}^2)^{-1} = \Omega(R^{-4})$.
+In the large-$\Gamma_0$ regime, $R_1$ can approach $R^2$ only when
+$M_2 := |m_2(\hat\mu)|$ or $M_3 := |m_3(\hat\mu)|$ is large, in which case
+\begin{equation}\label{eq:taylor-u}
+  U_{\hat\mu}(z) = -\re(z) - \frac{1}{2}\re(m_2 z^2) - \frac{1}{3}\re(m_3 z^3) + E_4(z),
+  \qquad |E_4(z)| \le \frac{R^4 |z|^4}{4(1 - R|z|)} \quad (|z| < 1/R),
+\end{equation}
+carves a proportionally deeper connected valley.
+
+\begin{lemma}[$(M_2, M_3)$-Adaptive Containment Radius $R_{1,\kappa}$]
+\label{lem:r1-kappa}
+Set $u_2 := M_2 / R^{4/3} \in [0, R^{2/3}]$ and $u_3 := M_3 / R^{8/3} \in [0, R^{1/3}]$.
+Let $s_1 = s_1(u_2, u_3; R) > R^{-1/3}$ be the unique positive root of
+\begin{equation}\label{eq:s1-kappa}
+  \frac{u_2}{s_1} + \frac{u_3}{s_1^2} + \frac{1}{s_1^2(s_1 - R^{-1/3})} = \kappa := 0.89,
+\end{equation}
+and set $R_{1,\kappa} := s_1 R^{4/3} \in (R, R_{1,\mathrm{l}}(R)]$. Then
+$K \subset \{r \le |w| \le R_{1,\kappa}\}$ and
+$-h_{\hat\mu}(R_{1,\kappa})/R_{1,\kappa}^2 \ge (1 - 0.5\kappa)/(s_1^3 R^4)$.
+\end{lemma}
+
+\begin{proof}
+At $\rho := 1/R_{1,\kappa} = s_1^{-1} R^{-4/3}$,~\eqref{eq:taylor-u} gives
+$|\nabla(U_{\hat\mu}(z) + \re z)| \le \frac{u_2}{s_1} + \frac{u_3}{s_1^2} +
+\frac{1}{s_1^2(s_1 - R^{-1/3})} = \kappa = 0.89 < 2/\sqrt{5}$ and
+$|U_{\hat\mu}(z) + \re z| \le \frac{\kappa}{2}\rho$ on $\overline{D(0, \rho)}$.
+Cap-descent (Lemma~\ref{lem:2tier-containment}(1)) gives
+$K \subset \{|w| \le R_{1,\kappa}\}$, and evaluating at $z = \rho$ yields
+$-h_{\hat\mu}(R_{1,\kappa})/R_{1,\kappa}^2 \ge (1 - 0.5\kappa)\rho^3 = (1 - 0.5\kappa)/(s_1^3 R^4)$.
+\end{proof}
+
+Write $m_2 = M_2 e^{i\phi_2}$ ($\phi_2 \in [0, \pi]$ by conjugation symmetry)
+and $m_3 = M_3 e^{i\phi_3}$. The $m_2$-ray has angle
+$\theta_2 := -\phi_2/2 \in [-\pi/2, 0]$ ($\cos\theta_2 \ge 0$), and the three
+$m_3$-rays $\theta_3^{(j)} := (-\phi_3 + 2\pi j)/3$ are spaced by $120^\circ$.
+Let $\theta_3^{\mathrm{near}}$ be the $m_3$-ray nearest to $\theta_2$, so
+$\Delta := \theta_3^{\mathrm{near}} - \theta_2 \in [-60^\circ, 60^\circ]$.
+On the $m_2$-ray, the cubic term is $-\frac{1}{3} M_3 r^3\cos(3\Delta)$;
+partitioning $|\Delta| \in [0^\circ, 60^\circ]$ into four bands gives
+$b_{\mathrm{fac}} \ge \max(0, -\cos(3\Delta))$ and band parameters:
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Band & $|\Delta|$ range & $b_{\mathrm{fac}}$ & $(c_{2a}, c_{2n})$ & $\beta_{\max}$ \\
+\midrule
+Band~0 / Band~1 & $[0^\circ, 30^\circ]$ / $[30^\circ, 40^\circ]$ & $0$ / $0.5$ & $(1.14, 1.44)$ & $6.00$ \\
+Band~2 / Band~3 & $[40^\circ, 50^\circ]$ / $[50^\circ, 60^\circ]$ & $\sqrt{3}/2$ / $1$ & $(1.20, 1.52)$ / $(1.36, 1.74)$ & $5.50$ / $4.40$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Exact Turning-Arc Factorization and Unimodality Neck Bound]
+\label{lem:turning-arc}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Exact turning-arc factorization)} With $u_{\mathrm{turn}} := \frac{9}{8}$,
+    for every $c \in [\frac{1}{2}, 1]$,
+    \begin{equation}\label{eq:valley-poly}
+      P(c) := \frac{4 u_{\mathrm{turn}}}{3} c^3 - c^2 - u_{\mathrm{turn}} c + \frac{1}{2}
+      = -\frac{1}{8} + \frac{1}{8}(c - 1)(2 c - 1)(6 c + 5) \le -\frac{1}{8},
+    \end{equation}
+    with equality at $c = \frac{1}{2}, 1$. Along the circular turning arc
+    $z(\alpha) = r_{\mathrm{turn}} e^{i(\theta_2 + \alpha)}$
+    ($r_{\mathrm{turn}} := \frac{9 M_2}{8 M_3}$) from $\alpha = 0$ to
+    $\alpha = \Delta$ ($|\alpha| \le \pi/3$, $c = \cos\alpha \in [\frac{1}{2}, 1]$),
+    \begin{equation}\label{eq:turning-arc-pot}
+      -\frac{1}{2}\re\big(m_2 z(\alpha)^2\big) - \frac{1}{3}\re\big(m_3 z(\alpha)^3\big)
+      \le \frac{M_2^3}{M_3^2}\,P(\cos\alpha) \le -\frac{1}{8}\,\frac{M_2^3}{M_3^2}.
+    \end{equation}
+  \item \emph{(Connecting arc)} For all $\lambda \in (0, 1]$, $\phi_2 \in [0, \pi]$,
+    and $\psi \in [0, \phi_2/2]$, $\cos\psi + \frac{\lambda}{2}\cos(\phi_2 - 2\psi) \ge \frac{\lambda}{2}$.
+  \item \emph{(Unimodality neck bound)} Along $z(r) = r e^{i\theta_2}$
+    ($0 < r < 1/R$), the envelope
+    $D_2(r) := r\cos\theta_2 + \frac{1}{2} M_2 r^2 - \frac{b_{\mathrm{fac}}}{3} M_3 r^3 - \frac{R^4 r^4}{4(1 - Rr)}$
+    has concave ratio $D_2(r)/r$, so $D_2(r) \ge r\min(D_2(r_0)/r_0, D_2(r_*)/r_*)$
+    on $[r_0, r_*]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~Expanding~\eqref{eq:valley-poly} is an exact algebraic identity; on
+$[\frac{1}{2}, 1]$, $(c-1)(2c-1)(6c+5) \le 0$. Along $z(\alpha)$ between $0$
+and $\Delta$, $\re(m_2 e^{2i(\theta_2+\alpha)}) = M_2\cos(2\alpha)$ and
+$\re(m_3 e^{3i(\theta_2+\alpha)}) = M_3\cos(3(\alpha-\Delta)) \ge -M_3\cos(3\alpha)$;
+substituting $\cos(2\alpha) = 2c^2 - 1$ and $\cos(3\alpha) = 4c^3 - 3c$
+gives~\eqref{eq:turning-arc-pot} (verified in \texttt{ValleyBridgeCore.lean}).
+(2)~Writing $\cos(\phi_2 - 2\psi) = 2\cos^2(\frac{\phi_2}{2} - \psi) - 1$,
+$\cos\psi + \frac{\lambda}{2}\cos(\phi_2 - 2\psi)$ is minimized on
+$[0, \phi_2/2]$ at $\psi = \phi_2/2$, giving $\cos(\phi_2/2) + \frac{\lambda}{2} \ge \frac{\lambda}{2}$.
+(3)~Every nonlinear term in $D_2(r)/r = \cos\theta_2 + \frac{1}{2}M_2 r -
+\frac{b_{\mathrm{fac}}}{3} M_3 r^2 - \frac{R^4 r^3}{4(1 - Rr)}$ has
+non-positive second derivative on $(0, 1/R)$, so $D_2(r)/r$ is concave.
+\end{proof}
+
+\begin{theorem}[4-Band $(m_2, m_3)$ Valley Bridge Escape-Depth Theorem]
+\label{thm:valley-bridge}
+For every $R \ge 1.24$ and every $\hat\mu \in \cP(\{r \le |w| \le R\})$ with
+$\int w\,d\hat\mu = 1$, there exists $w_{\mathrm{deep}} \in \cW_{-c}(\hat\mu)$
+with $|w_{\mathrm{deep}}| \ge 1.538 R$ satisfying
+\begin{equation}\label{eq:valley-bridge-c4}
+  \frac{-h_{\hat\mu}(w_{\mathrm{deep}})}{R_{1,\kappa}^2}
+  \ge \frac{C_4(R)}{R^4},
+\end{equation}
+where $C_4(R) := \min(C_{4,1}(R), C_{4,2}(R), C_{4,3a}(R), C_{4,3b}(R), C_{4,4}(R)) > 0$
+satisfies $C_4(32.032) \ge 0.013566$, $\inf_{R \ge 1.24} C_4(R) > 0.0024$, and
+$C_4(R)/R^4$ is strictly decreasing on $[1.24, \infty)$. Setting
+\begin{equation}\label{eq:cstar-def}
+  c_*(R) := \frac{\min\!\bigl(\frac{1}{2 R^2 R_{1,\mathrm{t2}}(R)^2},\;\frac{C_4(R)}{R^4}\bigr)\,m_{f,\mathrm{sc}}(R)}
+    {\log 2 + \frac{0.37}{R_{1,\min}(R)^2} + \frac{1}{R}},
+\end{equation}
+$c_*(R) = \Omega(R^{-4})$ is strictly decreasing on $[1.24, \infty)$ with
+$c_*(32.032) \ge 1.057\times 10^{-9}$, and~\eqref{eq:qp1-contra} fails at
+$c = c_*(R)$ and $\widetilde\Delta = \widetilde\Delta_*(R)$.
+\end{theorem}
+
+\begin{proof}
+Set $U_2^* = U_3^* := 1.40$, and $c_2 := c_{2a}$ for $\phi_2 \le 150^\circ$ vs.\
+$c_2 := c_{2n}$ for $\phi_2 \in [150^\circ, 180^\circ]$. Every $(u_2, u_3)$
+lies in one of four exhaustive cases:
+
+\emph{Case~1 ($u_2 \le U_2^*$ and $u_3 \le U_3^*$).}
+Lemma~\ref{lem:r1-kappa} at $w_{\mathrm{deep}} = R_{1,\kappa} > 1.538 R$ gives
+$C_{4,1}(R) := (1 - 0.5\kappa)/s_1(\min(U_2^*, R^{2/3}), \min(U_3^*, R^{1/3}); R)^3$.
+
+\emph{Case~2 ($u_3 > U_3^*$ and $u_2 \le c_2\sqrt{u_3}$).}
+Along the $m_3$-ray $\theta_3^* \in [-60^\circ, 60^\circ]$ ($\cos\theta_3^* \ge \frac{1}{2}$)
+at $r = \xi u_3 R^{-4/3}$ ($\xi \in [0.02, 0.42]$, so $|w_{\mathrm{deep}}| > 2.38 R$),
+absorbing $E_4$ into $g_3(\xi) := \frac{1}{3} - \frac{\xi}{4(1 - \xi u_3/R^{1/3})}$
+gives $-U_{\hat\mu}(r e^{i\theta_3^*}) \ge \xi u_3 R^{-4/3}
+\bigl(\cos\theta_3^* - \frac{1}{2} c_2|\cos(2(\theta_3^* - \theta_2))|(\xi u_3^{3/2})
++ g_3(\xi)(\xi u_3^{3/2})^2\bigr)$. Across all angular sectors in all four
+bands, the quadratic discriminant exceeds $0.04$, keeping the ray inside
+$\cW_{-c}(\hat\mu)$ and yielding $C_{4,2}(R)$ over an $80$-bin geometric
+partition of $u_3 \in [U_3^*, R^{1/3}]$.
+
+\emph{Case~3 ($u_2 > U_2^*$ and $u_3 \le \min(\beta_{\max}\sqrt{u_2}, \max(U_3^*, u_2^2/c_2^2))$).}
+Along the $m_2$-ray $z(r) = r e^{i\theta_2}$ at $r = \xi\sqrt{u_2} R^{-4/3}$
+($R r \le 0.65$, so $|w_{\mathrm{deep}}| \ge 1.538 R$), with
+$b_{\mathrm{eff}} := b_{\mathrm{fac}} u_3/\sqrt{u_2}$ and
+$\mathrm{lin}_c := \cos 75^\circ$ (Subcase~3a, $\phi_2 \le 150^\circ$) or $0$
+(Subcase~3b, $\phi_2 > 150^\circ$),
+$\frac{R^{4/3}}{u_2^2} D_2(r) \ge \frac{\mathrm{lin}_c}{u_2^{3/2}}\xi +
+\frac{1}{2}\xi^2 - \frac{b_{\mathrm{eff}}}{3}\xi^3 - \frac{\xi^4}{4(1 - Rr)}$.
+Lemma~\ref{lem:turning-arc}(2)--(3) keeps the path in $\cW_{-c}(\hat\mu)$ and
+yields $C_{4,3a}(R), C_{4,3b}(R)$ over an $80$-bin geometric partition of
+$u_2 \in [U_2^*, R^{2/3}]$.
+
+\emph{Case~4 ($u_2 > c_2\sqrt{u_3}$ and $u_3 > \beta_{\max}\sqrt{u_2}$).}
+Here $u_3 > (\beta_{\max}^2 c_2)^{2/3} \ge 9.44$ and
+$\beta := u_3/\sqrt{u_2} > \beta_{\max} \in \{4.40, 5.50, 6.00\}$. Set
+$\xi_4 := 0.20$, $r_{\mathrm{end}} := \xi_4 u_3 R^{-4/3}$ ($|w_{\mathrm{deep}}| \ge 5 R$),
+$g_{3,\mathrm{end}} := \frac{1}{3} - \frac{\xi_4}{4(1-\xi_4)} = \frac{13}{48}$,
+$s_{\mathrm{end}} := \xi_4\beta^2 \ge 3.872$,
+$s_{\mathrm{dir}} := \frac{1}{2 g_{3,\mathrm{end}}} = \frac{24}{13}$, and
+$s_{\mathrm{br}} := 1.35$. Either (a)~the direct $m_3$-ray $\theta_3^* \in [-60^\circ, 60^\circ]$
+(with two-zone $E_4$ absorption $g_{3,d} := \frac{1}{3} - \frac{s_{\mathrm{dir}}/\beta_{\max}^2}{4(1 - s_{\mathrm{dir}}/\beta_{\max})}$
+on $r \le s_{\mathrm{dir}} M_2/M_3$ and $g_{3,\mathrm{end}}$ beyond) stays in
+$\cW_{-c}$ whenever $c_{\mathrm{eff}} := \sqrt{u_2^3/u_3^2} < c_{2,\mathrm{dir}} :=
+\sqrt{16 g_{3,d}\cos(\theta_3^*)/\cos^2(2(\theta_3^* - \theta_2))}$, or
+(b)~the 3-segment Valley Bridge (along $\theta_2$ to $r_{\mathrm{turn}} = \frac{9}{8} M_2/M_3$,
+across the turning arc of Lemma~\ref{lem:turning-arc}(1) to
+$\theta_3^{\mathrm{near}}$, and out along $\theta_3^{\mathrm{near}}$ to
+$r_{\mathrm{end}}$, with two-zone bridge margin $q_{\mathrm{br}}(\beta_{\max}) > 0.095$
+certified in \texttt{ValleyBridgeCore.lean}) stays in $\cW_{-c}$ whenever
+$c_{\mathrm{eff}} > c_{2,\mathrm{br}} := \sqrt{\max(0, -\cos\theta_3^{\mathrm{near}})/(q_{\mathrm{br}} u_{\mathrm{turn}})}$.
+Across all four $|\Delta|$-bands, $c_{2,\mathrm{dir}} > c_{2,\mathrm{br}} + 0.020$,
+so at least one path reaches $r_{\mathrm{end}}$ inside $\cW_{-c}(\hat\mu)$ with
+depth at least $(g_{3,\mathrm{end}} - \frac{1}{2 s_{\mathrm{end}}}) M_3 r_{\mathrm{end}}^3$,
+yielding $C_{4,4}(R)$.
+
+Substituting into~\eqref{eq:maria-balance} (using $w_{\mathrm{deep}} = R^2$ in
+Tiers~1--2 or~\eqref{eq:valley-bridge-c4} in Large-$\Gamma_0$) forces
+$c > c_*(R)$, contradicting $c = c_*(R)$. Hence there exists
+$w_* \in \supp(\mu_{\mathrm{orig}})$ with
+$|w_*|/m_1 - 1 \ge M_{2+}\,\widetilde\Delta_*(R)$ whose reciprocal
+$z_* = 1/w_*$ connects to $z_0 = 1/R$ inside
+$\{z \in D(0, 2 R) : U_{\mu_{\mathrm{orig}}}(z) < -c_*(R)\}$.
+\end{proof}
+
+% ============================================================================
+\section{Quantitative 2nd-Order Step~1, Outer Contour Tail, and Lean~4 Boundary}
+\label{sec:step1}
+% ============================================================================
+
+Apply Theorem~\ref{thm:valley-bridge} directly to the finite-$n$ empirical
+measure $\mu_n$ of a normalized $P \in \cP_n$ with $|m_1^{(n)}| > 1/R_0$ and
+$V > 0.55$ ($R \in (1.24, R_0)$). Rotate so $m_1 := m_1^{(n)} > 0$, set
+$m := n - 1$, $m_2 := m_2^{(n)}$, and $M_{2+} := \max(1, R^2\re m_2)$.
+By Theorem~\ref{thm:valley-bridge} and strict monotonicity of $c_*$ and
+$\widetilde\Delta_*$, there exists a critical point $\zeta_{j_*} = 1/w_{j_*}$
+satisfying
+\begin{equation}\label{eq:witness-props}
+  \frac{|w_{j_*}|}{m_1} = 1 + \Delta' \ge 1 + \Delta_0,
+  \qquad \Delta_0 := M_{2+}\,\widetilde\Delta_*(R_0) \le 0.03\,\gamma_0(R_0) < \frac{1}{500},
+\end{equation}
+such that $z_* := \zeta_{j_*}$ lies in the same connected component of
+$\{z \in D(0, 2 R) : U_{\mu_n}(z) < -c_*(R_0)\}$ as $z_0 := 1/R$.
+
+\subsection{Second-Order Step~1 via the Cubic Weierstrass Factor}
+
+Split $[0, 1/R]$ at $z_1 := \frac{1}{100 R}$, and set
+$S_1 := m m_1 z_1 = \frac{n - 1}{100 R^2}$.
+
+\begin{lemma}[Quantitative Second-Order Step~1 Estimate]\label{lem:step1}
+For every normalized $P \in \cP_n$ ($n \ge 3$) with $m_1 = 1/R > 0$ and
+$S_1 = \frac{n - 1}{100 R^2} \ge 1$,
+\begin{equation}\label{eq:step1-total}
+  \left|(n - 1) m_1 \int_0^{1/R} P'(u)\,du - \left(1 - \frac{m_2 R^2}{n - 1}\right)\right|
+  \le \frac{3.08 R^4 + 2.07 R^3}{(n - 1)^2}
+    + 3.05\,\exp\!\left(-\frac{n - 1}{200 R^2}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Subinterval $[0, z_1]$.} The cubic Weierstrass canonical factor
+$E_2(t z) := (1 - t z)\exp(t z + \frac{1}{2} t^2 z^2)$ satisfies the exact
+1-line derivative identity
+\begin{equation}\label{eq:weierstrass-cubic}
+  \frac{d}{dt}\!\left[(1 - t z)\,e^{t z + \frac{1}{2} t^2 z^2}\right]
+  = -t^2 z^3\,e^{t z + \frac{1}{2} t^2 z^2}.
+\end{equation}
+Integrating over $t \in [0, 1]$ gives
+$|E_2(z) - 1| \le \frac{|z|^3}{3} e^{|z| + \frac{1}{2}|z|^2}$. On $[0, z_1]$,
+$|w_k u| \le u \le 0.01$, so
+$|\eta_k(u)| := |E_2(w_k u) - 1| \le \frac{1}{3} e^{0.01005} u^3 < 0.337 u^3$.
+Factoring $P'(u) = e^{-m m_1 u} e^{a(u)}\prod_{k=0}^{m-1}(1 + \eta_k(u))$ with
+$a(u) := -\frac{1}{2} m m_2 u^2$, setting $s := m m_1 u \in [0, S_1]$
+($u = R s / m$) and $X_3(u) := \sum_k |\eta_k(u)| \le 0.337 m u^3$, we have
+$|a(u)| \le 0.005 s$ and $X_3(u) \le 0.0001 s$, giving
+$|e^{a(u)} - (1 + a(u))| \le \frac{1}{8} m^2 u^4 e^{0.005 s}$ and
+$|e^{a(u)}(\prod_k (1 + \eta_k(u)) - 1)| \le 0.337 m u^3 e^{0.0051 s}$.
+Integrating $m m_1 P'(u)\,du = P'(R s / m)\,ds$ over $[0, S_1]$ yields main
+term $\int_0^\infty (1 - \frac{m_2 R^2}{2 m} s^2) e^{-s}\,ds = 1 - \frac{m_2 R^2}{m}$,
+truncation remainder (for $S_1 \ge 1$)
+$\int_{S_1}^\infty (1 + \frac{R^2}{2m} s^2) e^{-s}\,ds
+= e^{-S_1}(1 + \frac{S_1}{200} + \frac{1}{100} + \frac{1}{100 S_1}) \le 1.03 e^{-0.99 S_1}$,
+and perturbation integrals bounded by
+$\frac{R^4}{8 m^2}\int_0^\infty s^4 e^{-0.995 s}\,ds = \frac{3}{0.995^5}\frac{R^4}{m^2} < \frac{3.08 R^4}{m^2}$
+and
+$\frac{0.337 R^3}{m^2}\int_0^\infty s^3 e^{-0.9949 s}\,ds = \frac{2.022}{0.9949^4}\frac{R^3}{m^2} < \frac{2.07 R^3}{m^2}$.
+
+\emph{Subinterval $[z_1, 1/R]$.} By AM--GM on $|1 - w_k u|^2$ with $|w_k| \le 1$
+and $u \le 1/R = m_1$,
+$|P'(u)|^{2/m} \le \frac{1}{m}\sum_k |1 - w_k u|^2 \le 1 - 2 m_1 u + u^2 \le 1 - m_1 u \le e^{-m_1 u}$,
+so $m m_1 \int_{z_1}^{1/R} |P'(u)|\,du \le \int_{S_1}^\infty e^{-s/2}\,ds = 2 e^{-S_1/2}$.
+Summing both subintervals and using $1.03 e^{-0.99 S_1} + 2 e^{-S_1/2} \le 3.05 e^{-S_1/2}$
+gives~\eqref{eq:step1-total}.
+\end{proof}
+
+\subsection{Outer Contour Length via Sard's Theorem and Cauchy--Crofton}
+
+\begin{lemma}[Sard and Cauchy--Crofton Outer Contour Tail]\label{lem:crofton-tail}
+Let $n \ge 10$, and let $z_0 = 1/R$ and $z_* = 1/w_{j_*}$ lie in the same
+connected component of $\{z \in D(0, 2 R) : U_{\mu_n}(z) < -c_*\}$ ($c_* := c_*(R_0)$).
+Then there exists a piecewise-$C^1$ path $\gamma$ from $z_0$ to $z_*$ of length
+$L(\gamma) < 6.5 R n$ along which $|P'(u)| \le e^{-0.999 c_*(n-1)}$, whence
+\begin{equation}\label{eq:outer-tail}
+  \left|n\,w_{j_*} \int_\gamma P'(u)\,du\right|
+  < 6.5 R n^2 \exp\!\big(-0.999\,c_*(n - 1)\big).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Sard's theorem, pick $M \in (e^{-c_*(n-1)}, e^{-0.999 c_*(n-1)})$ such that
+$M^2$ is a regular value of $F(x, y) := |P'(x + i y)|^2$, and pick
+$R' \in (2 R, 2.001 R)$ so $\partial D(0, R')$ meets $\{|P'| = M\}$ transversely.
+The connected component $U_{\mathrm{box}}$ of $\{z \in D(0, R') : |P'(z)| < M\}$
+containing $z_0$ and $z_*$ is simply connected by the Maximum Modulus Principle.
+Along every line $L(\theta, p) = \{p e^{i\theta} + i s e^{i\theta} : s \in \R\}$,
+$s \mapsto F(p e^{i\theta} + i s e^{i\theta}) - M^2$ is a non-constant real
+polynomial of degree $2(n - 1)$ and thus has at most $2(n - 1)$ real roots.
+By the Cauchy--Crofton formula,
+\begin{align*}
+  \operatorname{len}\big(\{|P'| = M\} \cap D(0, R')\big)
+  &= \frac{1}{2}\int_0^\pi \int_{-R'}^{R'} \#\big(L(\theta, p) \cap \{|P'| = M\}\big)\,dp\,d\theta\\
+  &\le \frac{1}{2}\cdot\pi\cdot 2 R'\cdot 2(n - 1) = 2\pi R'(n - 1).
+\end{align*}
+Adding $\operatorname{len}(\partial D(0, R')) = 2\pi R'$ gives
+$\operatorname{len}(\partial U_{\mathrm{box}}) \le 2\pi R' n$. Rerouting
+$[z_0, z_*]$ (length $< 2 R$) along the shorter arc of $\partial U_{\mathrm{box}}$
+whenever it exits $U_{\mathrm{box}}$ gives $\gamma \subset \overline{U_{\mathrm{box}}}$
+of length $L(\gamma) \le 2 R + \pi R' n \le (2 + 2.001\pi n) R < 6.5 R n$ for
+$n \ge 10$. Integrating $|P'(u)| \le M < e^{-0.999 c_*(n-1)}$ with $|w_{j_*}| \le 1$
+proves~\eqref{eq:outer-tail}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:effective-lock1}]
+By Cauchy's theorem,
+\begin{align*}
+  n\,Q_{j_*}(w) &= n\,w_{j_*}\int_0^{z_0} P'(u)\,du + n\,w_{j_*}\int_\gamma P'(u)\,du\\
+  &= \frac{n}{n-1}\,\frac{w_{j_*}}{m_1}\,(n-1)m_1\int_0^{z_0} P'(u)\,du
+    + n\,w_{j_*}\int_\gamma P'(u)\,du.
+\end{align*}
+From~\eqref{eq:lock1-alg}, $n \ge 10$ and $S_1 = \frac{n-1}{100 R^2} \ge 1$.
+Since $|1 - \frac{m_2 R^2}{n-1}| \ge 1 - \frac{M_{2+}}{n-1}$, set
+$e_1 := \frac{M_{2+}}{n-1}$, $e_2 := \frac{3.08 R_0^4 + 2.07 R_0^3}{(n-1)^2}$,
+$e_3 := 3.05 e^{-(n-1)/(200 R_0^2)}$, and
+$e_4 := 6.5 R_0 n^2 e^{-0.999 c_*(R_0)(n-1)}$. Using $R < R_0$, $M_{2+} \ge 1$,
+and $\Delta_0 = M_{2+}\,\widetilde\Delta_*(R_0)$, the factor $M_{2+}$ cancels
+identically in $e_1$, so~\eqref{eq:lock1-alg}--\eqref{eq:lock1-exp} yield
+$e_1 \le 0.980\,\Delta_0$, $e_2 \le 0.008\,\Delta_0$, $e_3 \le 0.004\,\Delta_0$,
+and $e_4 \le 0.004\,\Delta_0$ (total $e_1 + e_2 + e_3 \le 0.992\,\Delta_0$).
+Combining Lemmas~\ref{lem:step1} and~\ref{lem:crofton-tail} with
+$\frac{n}{n-1} > 1$ and~\eqref{eq:witness-props} ($0 < \Delta_0 \le \frac{1}{500}$),
+\begin{align*}
+  M_n(P) \ge |n\,Q_{j_*}(w)|
+  &\ge (1 + \Delta_0)(1 - 0.992\,\Delta_0) - 0.004\,\Delta_0\\
+  &= 1 + 0.002\,\Delta_0 + \Delta_0(0.002 - 0.992\,\Delta_0) > 1.
+\end{align*}
+The asymptotic scalings $N_{\mathrm{Lock\,1}}^{\mathrm{alg}}(R_0) = O(R_0^5\log R_0)$
+and $N_{\mathrm{Lock\,1}}^{\mathrm{exp}}(R_0) = O(R_0^4\log R_0)$ follow from
+$\widetilde\Delta_*(R_0) = \Omega(R_0^{-5}(\log R_0)^{-1})$ and
+$c_*(R_0) = \Omega(R_0^{-4})$.
+\end{proof}
+
+\subsection{Lean~4 Formalization Boundary and Python Verification Scope}
+
+Every component of Sections~\ref{sec:intro}--\ref{sec:step1} is cross-checked
+against the companion pure-kernel Lean~4.36.0 / Mathlib4 repository
+(\texttt{lean/}; zero \texttt{sorry}, zero \texttt{admit}, zero
+\texttt{native\_decide}, strictly standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]}):
+\begin{itemize}
+  \item \emph{Step~1, tail monotonicity, and polynomial reduction
+    (\texttt{EffectiveLock1Reduction.lean}, Module~29):} Proves
+    Lemma~\ref{lem:step1} from the cubic Weierstrass
+    derivative~\eqref{eq:weierstrass-cubic} and AM--GM on $[z_1, 1/R]$, proves
+    monotonicity of $6.5 R_0 n^2 e^{-0.999 c_*(n-1)}$ for all
+    $n \ge 7.85\times 10^{10}$, and deduces $1 < M_n(P)$ for any normalized
+    $P \in \C[X]$ from \texttt{Lock1PotentialAndTailInput} (the witness
+    critical point of Sections~\ref{sec:usgc}--\ref{sec:valley-bridge} and
+    the outer contour tail of Lemma~\ref{lem:crofton-tail}).
+  \item \emph{Algebraic and real-analytic core of
+    Sections~\ref{sec:usgc}--\ref{sec:valley-bridge}
+    (\texttt{ValleyBridgeCore.lean}, Module~17;
+    \texttt{SuperCrusherCore.lean}, Module~15):} Formally verifies the Valley
+    Bridge cubic factorization~\eqref{eq:valley-poly}, Case~4 two-zone $E_4$
+    margins, Cantelli and dual ACF identities~\eqref{eq:dual-acf-ode}, AM--GM
+    unimodality and Tier-1/Tier-2 dominance (Lemma~\ref{lem:2tier-containment}),
+    harmonic-$m_2$ coupling (Lemma~\ref{lem:harmonic-m2}), Disjoint-Max Case~B
+    identities and Subcase~B1 bound (Lemma~\ref{lem:caseB}), Maria-split
+    $-\log(1 - (1+\Delta)/(1.538 R)) \le 1/R$, and the $0.98$-allocation margin.
+  \item \emph{Unified threshold assembly and unconditional Lock~2
+    (\texttt{MainTheoremAndLock3.lean}, Module~26;
+    \texttt{UnconditionalLock2.lean}, Module~28):} Proves the FTC
+    polynomial-to-integral bridge, certifies $N_0(0.50, 0.50) < 7.85\times 10^{10}$
+    (\texttt{effective\_N0\_half\_half\_le\_7\_85e10}), and proves Lock~2
+    unconditionally for $V \le 0.55$ and $n \ge 140 R_0^4 + 60001$.
+  \item \emph{High-precision Python audit (\texttt{scripts/verify\_wave10\_n0.py}):}
+    Independently verifies all eight analytic suites in pure NumPy and
+    50-digit \texttt{mpmath} (15-tier USGC grid and Frank--Wolfe checks,
+    2-tier containment, Case~B, 4-band Valley Bridge partitions, monotonicity
+    on $[1.24, 10^5]$, Dijkstra benchmarks, 50-digit Step~1 quadrature, and
+    Tables~\ref{tab:traceability}--\ref{tab:multi-delta-eta}).
+\end{itemize}
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{ACF1984}
+H.~W.~Alt, L.~A.~Caffarelli, and A.~Friedman,
+\emph{Variational problems with two phases and their free boundaries},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{282} (1984), no.~2, 431--461.
+
+\bibitem{DubininSugawa2009}
+V.~N.~Dubinin and T.~Sugawa,
+\emph{Dual mean value problem for complex polynomials},
+Proc.\ Japan Acad.\ Ser.\ A Math.\ Sci.\ \textbf{85} (2009), no.~9, 135--137.
+
+\bibitem{Goel2026}
+D.~Goel,
+\emph{The asymptotic dual Smale constant equals $1$, and other miscellanea},
+preprint, Hexagon Mathematics (v1 Nov.~27, 2026; v1.10 Nov.~29, 2026).
+
+\bibitem{Ng2003}
+T.~W.~Ng,
+\emph{Smale's mean value conjecture for odd polynomials},
+J.\ Aust.\ Math.\ Soc.\ \textbf{75} (2003), no.~3, 409--411.
+
+\bibitem{SaffTotik1997}
+E.~B.~Saff and V.~Totik,
+\emph{Logarithmic Potentials with External Fields},
+Grundlehren der mathematischen Wissenschaften, vol.~316, Springer, Berlin, 1997.
+
+\bibitem{Smale1981}
+S.~Smale,
+\emph{The fundamental theorem of algebra and complexity theory},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{4} (1981), no.~1, 1--36.
+
+\bibitem{Tao2022}
+T.~Tao,
+\emph{Sendov's conjecture for sufficiently high degree polynomials},
+Acta Math.\ \textbf{229} (2022), no.~2, 347--392.
+
+\bibitem{Tischler1989}
+D.~Tischler,
+\emph{Critical points and values of complex polynomials},
+J.\ Complexity \textbf{5} (1989), no.~4, 438--456.
+
+\end{thebibliography}
+
+\end{document}

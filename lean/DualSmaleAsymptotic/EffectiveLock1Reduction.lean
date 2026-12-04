@@ -20,7 +20,7 @@
            proved directly via real/imaginary FTC projection without `Complex.log`.
          - `norm_exp_sub_one_sub_le`: for all `w : ℂ`,
              `‖Complex.exp w - 1 - w‖ ≤ (‖w‖ ^ 2 / 2) * Real.exp ‖w‖`.
-         - Exact truncated Laplace integrals (`integral_exp_neg_eq`, `integral_sq_mul_exp_neg_eq`)
+         - Exact truncated Laplace integrals (`integral_exp_neg_eq`, `integral_sq_mul_exp_neg_exact`)
            and gamma-integral upper bounds (`integral_cube_mul_exp_neg_le`,
            `integral_pow4_mul_exp_neg_le`).
     3. Unconditional Step 1 Second-Order Laplace Asymptotic (`step1_second_order_asymptotic_poly`):
@@ -269,7 +269,7 @@ theorem cubic_weierstrass_factor_bound {z : ℂ} (hz : ‖z‖ ≤ 1 / 100) :
       have hcos := (hθ_deriv t).cos
       have hsin := (hθ_deriv t).sin
       refine (he.mul ((h1x.mul hcos).add (hy.mul hsin))).congr_deriv ?_
-      dsimp only [u', p, q, c3, s3]
+      simp only [u', p, q, c3, s3, Pi.add_apply, Pi.mul_apply]
       ring
     have hv : ∀ t : ℝ, HasDerivAt v (v' t) t := by
       intro t
@@ -282,7 +282,7 @@ theorem cubic_weierstrass_factor_bound {z : ℂ} (hz : ‖z‖ ≤ 1 / 100) :
       have hcos := (hθ_deriv t).cos
       have hsin := (hθ_deriv t).sin
       refine (he.mul ((h1x.mul hsin).sub (hy.mul hcos))).congr_deriv ?_
-      dsimp only [v', p, q, c3, s3]
+      simp only [v', p, q, c3, s3, Pi.sub_apply, Pi.mul_apply]
       ring
     set E0 : ℝ := Real.exp (1005 / 100000 : ℝ)
     let ψ : ℝ → ℝ := fun t => (E0 * ‖z‖ ^ 3 / 3) * t ^ 3 - (a * u t + b * v t)
@@ -401,12 +401,12 @@ theorem norm_exp_sub_one_sub_le (w : ℂ) :
       dsimp only [u, d, x, y]
       rw [Complex.sub_re (Complex.exp w - 1) w, Complex.sub_re (Complex.exp w) 1,
         Complex.one_re, Complex.exp_re]
-      ring
+      simp only [one_mul]
     have hv1 : v 1 = d.im := by
       dsimp only [v, d, x, y]
       rw [Complex.sub_im (Complex.exp w - 1) w, Complex.sub_im (Complex.exp w) 1,
         Complex.one_im, Complex.exp_im]
-      ring
+      simp only [one_mul, sub_zero]
     have hu : ∀ t : ℝ, HasDerivAt u (u' t) t := by
       intro t
       have he : HasDerivAt (fun s : ℝ => Real.exp (s * x)) (Real.exp (t * x) * x) t := by
@@ -524,8 +524,9 @@ private lemma l1_hasDerivAt_sq_exp_antideriv {lam : ℝ} (hlam : 0 < lam) (t : �
     (((hasDerivAt_id' t).const_mul 2).div_const (lam ^ 2)).congr_deriv (by ring)
   have h3 : HasDerivAt (fun _ : ℝ => 2 / lam ^ 3) 0 t := hasDerivAt_const t _
   refine (hexp.mul ((h1.add h2).add h3)).congr_deriv ?_
+  simp only [Pi.add_apply]
   field_simp [hlam_ne]
-  ring
+  all_goals ring
 
 private lemma l1_hasDerivAt_cube_exp_antideriv {lam : ℝ} (hlam : 0 < lam) (t : ℝ) :
     HasDerivAt
@@ -549,8 +550,9 @@ private lemma l1_hasDerivAt_cube_exp_antideriv {lam : ℝ} (hlam : 0 < lam) (t :
     (((hasDerivAt_id' t).const_mul 6).div_const (lam ^ 3)).congr_deriv (by ring)
   have h4 : HasDerivAt (fun _ : ℝ => 6 / lam ^ 4) 0 t := hasDerivAt_const t _
   refine (hexp.mul (((h1.add h2).add h3).add h4)).congr_deriv ?_
+  simp only [Pi.add_apply]
   field_simp [hlam_ne]
-  ring
+  all_goals ring
 
 private lemma l1_hasDerivAt_pow4_exp_antideriv {lam : ℝ} (hlam : 0 < lam) (t : ℝ) :
     HasDerivAt
@@ -579,8 +581,9 @@ private lemma l1_hasDerivAt_pow4_exp_antideriv {lam : ℝ} (hlam : 0 < lam) (t :
     (((hasDerivAt_id' t).const_mul 24).div_const (lam ^ 4)).congr_deriv (by ring)
   have h5 : HasDerivAt (fun _ : ℝ => 24 / lam ^ 5) 0 t := hasDerivAt_const t _
   refine (hexp.mul ((((h1.add h2).add h3).add h4).add h5)).congr_deriv ?_
+  simp only [Pi.add_apply]
   field_simp [hlam_ne]
-  ring
+  all_goals ring
 
 /-- Exact truncated zeroth-moment Laplace integral on `[0, z₁]`. -/
 theorem integral_exp_neg_eq {lam z₁ : ℝ} (hlam : 0 < lam) :
@@ -592,7 +595,7 @@ theorem integral_exp_neg_eq {lam z₁ : ℝ} (hlam : 0 < lam) :
   ring
 
 /-- Exact truncated second-moment Laplace integral on `[0, z₁]`. -/
-theorem integral_sq_mul_exp_neg_eq {lam z₁ : ℝ} (hlam : 0 < lam) :
+theorem integral_sq_mul_exp_neg_exact {lam z₁ : ℝ} (hlam : 0 < lam) :
     ∫ u in (0 : ℝ)..z₁, u ^ 2 * Real.exp (-lam * u) =
       (2 - (lam ^ 2 * z₁ ^ 2 + 2 * lam * z₁ + 2) * Real.exp (-lam * z₁)) / lam ^ 3 := by
   have hlam_ne : lam ≠ 0 := ne_of_gt hlam
@@ -601,7 +604,7 @@ theorem integral_sq_mul_exp_neg_eq {lam z₁ : ℝ} (hlam : 0 < lam) :
     (fun t _ => l1_hasDerivAt_sq_exp_antideriv hlam t) (hcont.intervalIntegrable 0 z₁)]
   simp only [mul_zero, Real.exp_zero, zero_pow (by norm_num : 2 ≠ 0), zero_div, zero_add]
   field_simp [hlam_ne]
-  ring
+  all_goals ring
 
 /-- Gamma-integral upper bound `∫ u in 0..z₁, u ^ 3 * exp (-lam * u) ≤ 6 / lam ^ 4`
     for `lam > 0` and `z₁ ≥ 0`. -/
@@ -917,6 +920,20 @@ private lemma l1_poly_eval_dir_integral (P : Polynomial ℂ) (hP0 : P.eval 0 = 0
   simp only [Complex.ofReal_zero, zero_mul, hP0, mul_zero, sub_zero] at hftc
   rw [hftc, ← mul_assoc, mul_inv_cancel₀ hd, one_mul]
 
+private lemma l1_continuous_f0 (lam : ℝ) (c₂ : ℂ) :
+    Continuous (fun u : ℝ =>
+      (Real.exp (-lam * u) : ℝ) • (1 : ℂ) - (u ^ 2 * Real.exp (-lam * u) : ℝ) • c₂) := by
+  have h : (fun u : ℝ =>
+      (Real.exp (-lam * u) : ℝ) • (1 : ℂ) - (u ^ 2 * Real.exp (-lam * u) : ℝ) • c₂) =
+      fun u : ℝ => ((Real.exp (-lam * u) : ℝ) : ℂ) * (1 : ℂ) -
+        ((u ^ 2 * Real.exp (-lam * u) : ℝ) : ℂ) * c₂ := by
+    ext u; simp only [Complex.real_smul]
+  rw [h]
+  have hc1 : Continuous (fun u : ℝ => Real.exp (-lam * u)) := by fun_prop
+  have hc2 : Continuous (fun u : ℝ => u ^ 2 * Real.exp (-lam * u)) := by fun_prop
+  exact ((Complex.continuous_ofReal.comp hc1).mul continuous_const).sub
+    ((Complex.continuous_ofReal.comp hc2).mul continuous_const)
+
 set_option maxHeartbeats 400000 in
 private lemma l1_step1_main_trunc_bound {m R : ℝ} {m2r : ℂ}
     (hm_pos : 0 < m) (hR_pos : 0 < R) (hm2r_le : ‖m2r‖ ≤ 1)
@@ -940,7 +957,7 @@ private lemma l1_step1_main_trunc_bound {m R : ℝ} {m2r : ℂ}
   have hS1_pos : 0 < S₁ := by linarith only [hS1_ge]
   have hS1_ne : S₁ ≠ 0 := ne_of_gt hS1_pos
   have hlam_z1 : lam * z₁ = S₁ := by
-    dsimp only [lam, z₁, S₁]; field_simp [hR_ne]; ring
+    dsimp only [lam, z₁, S₁]; field_simp [hR_ne]
   let G₀ : ℝ → ℝ := fun s => -Real.exp (-lam * s) / lam
   let G₂ : ℝ → ℝ := fun s => -Real.exp (-lam * s) * (s ^ 2 / lam + 2 * s / lam ^ 2 + 2 / lam ^ 3)
   let F₀ : ℝ → ℂ := fun s => (G₀ s : ℝ) • (1 : ℂ) - (G₂ s : ℝ) • c₂
@@ -950,19 +967,7 @@ private lemma l1_step1_main_trunc_bound {m R : ℝ} {m2r : ℂ}
     intro t _
     exact ((l1_hasDerivAt_exp_neg_antideriv hlam_pos t).smul_const (1 : ℂ)).sub
       ((l1_hasDerivAt_sq_exp_antideriv hlam_pos t).smul_const c₂)
-  have hf₀_cont : Continuous f₀ := by
-    have h1 : (fun u : ℝ => (Real.exp (-lam * u) : ℝ) • (1 : ℂ)) =
-        fun u : ℝ => ((Real.exp (-lam * u) : ℝ) : ℂ) * (1 : ℂ) := by
-      ext u; exact Complex.real_smul
-    have h2 : (fun u : ℝ => (u ^ 2 * Real.exp (-lam * u) : ℝ) • c₂) =
-        fun u : ℝ => ((u ^ 2 * Real.exp (-lam * u) : ℝ) : ℂ) * c₂ := by
-      ext u; exact Complex.real_smul
-    dsimp only [f₀]
-    rw [h1, h2]
-    have hc1 : Continuous (fun u : ℝ => Real.exp (-lam * u)) := by fun_prop
-    have hc2 : Continuous (fun u : ℝ => u ^ 2 * Real.exp (-lam * u)) := by fun_prop
-    exact ((Complex.continuous_ofReal.comp hc1).mul continuous_const).sub
-      ((Complex.continuous_ofReal.comp hc2).mul continuous_const)
+  have hf₀_cont : Continuous f₀ := l1_continuous_f0 lam c₂
   have hint_eq : ∫ u in (0 : ℝ)..z₁, f₀ u = F₀ z₁ - F₀ 0 :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt hF₀_deriv (hf₀_cont.intervalIntegrable 0 z₁)
   have hG₀_diff : G₀ z₁ - G₀ 0 = (1 - Real.exp (-S₁)) / lam := by
@@ -1001,7 +1006,7 @@ private lemma l1_step1_main_trunc_bound {m R : ℝ} {m2r : ℂ}
         lam * ((2 - (S₁ ^ 2 + 2 * S₁ + 2) * Real.exp (-S₁)) / lam ^ 3) * (m / 2) =
           R ^ 2 / m - (1 / (200 * S₁) * (S₁ ^ 2 + 2 * S₁ + 2) * Real.exp (-S₁)) := by
       have hmain : lam * (2 / lam ^ 3) * (m / 2) = R ^ 2 / m := by
-        dsimp only [lam]; field_simp [hm_ne, hR_ne]; ring
+        dsimp only [lam]; field_simp [hm_ne, hR_ne]
       have hcoef : lam * (1 / lam ^ 3) * (m / 2) = 1 / (200 * S₁) := by
         dsimp only [lam, S₁]; field_simp [hm_ne, hR_ne]; ring
       have hsplit :
@@ -1174,7 +1179,7 @@ private lemma l1_step1_inner_err_bound {n : ℕ} (hn : 2 ≤ n) (w_rot : Fin (n 
       have h2c : (2 : ℂ) = ((2 : ℝ) : ℂ) := by norm_num
       have hmc : ((n - 1 : ℕ) : ℂ) = (m : ℂ) := (Complex.ofReal_natCast (n - 1)).symm
       dsimp only [A, c₂]
-      rw [hmc, Complex.ofReal_mul, Complex.ofReal_div, h2c]
+      rw [hmc, Complex.ofReal_mul, Complex.ofReal_div m 2, h2c]
       ring
     have hfu_eq : f u = ((Real.exp (-lam * u) : ℝ) : ℂ) * Complex.exp A *
         ∏ k : Fin (n - 1), (1 + r k) := by
@@ -1240,7 +1245,7 @@ private lemma l1_step1_inner_err_bound {n : ℕ} (hn : 2 ≤ n) (w_rot : Fin (n 
           have hr : R * z₁ = 1 / 100 := by dsimp only [z₁]; field_simp [hR_ne]
           linarith only [h, hr]
         have h1 : (m / 2) * u ^ 2 = (lam * u) * (R * u / 2) := by
-          dsimp only [lam]; field_simp [hR_ne]; ring
+          dsimp only [lam]; field_simp [hR_ne]
         have h2 : (lam * u) * (R * u / 2) ≤ (lam * u) * (1 / 200 : ℝ) :=
           mul_le_mul_of_nonneg_left (by linarith only [hRu]) (mul_nonneg (le_of_lt hlam_pos) hu.1)
         have hr : (lam * u) * (1 / 200 : ℝ) = (50 / 10000 : ℝ) * lam * u := by ring
@@ -1255,7 +1260,7 @@ private lemma l1_step1_inner_err_bound {n : ℕ} (hn : 2 ≤ n) (w_rot : Fin (n 
             linarith only [hR_ge]
           linarith only [h1, h2, h3]
         have h1 : (337 / 1000 : ℝ) * m * u ^ 3 = (lam * u) * ((337 / 1000 : ℝ) * (R * u ^ 2)) := by
-          dsimp only [lam]; field_simp [hR_ne]; ring
+          dsimp only [lam]; field_simp [hR_ne]
         have h2 : (lam * u) * ((337 / 1000 : ℝ) * (R * u ^ 2)) ≤ (lam * u) * (1 / 10000 : ℝ) :=
           mul_le_mul_of_nonneg_left (by linarith only [hRu2]) (mul_nonneg (le_of_lt hlam_pos) hu.1)
         have hr : (lam * u) * (1 / 10000 : ℝ) = (1 / 10000 : ℝ) * lam * u := by ring
@@ -1323,16 +1328,7 @@ private lemma l1_step1_inner_err_bound {n : ℕ} (hn : 2 ≤ n) (w_rot : Fin (n 
   let H : ℝ → ℂ := fun s => F.eval (s : ℂ) - F₀ s
   have hf_eq_Q : f = fun u : ℝ => Q.eval (u : ℂ) := by ext u; exact (hQ_eval u).symm
   have hf_cont : Continuous f := by rw [hf_eq_Q]; exact l1_continuous_poly_eval_real Q
-  have hf₀_cont : Continuous f₀ := by
-    have h1 : (fun u : ℝ => (Real.exp (-lam * u) : ℝ) • (1 : ℂ)) =
-        fun u : ℝ => ((Real.exp (-lam * u) : ℝ) : ℂ) * (1 : ℂ) := by ext u; exact Complex.real_smul
-    have h2 : (fun u : ℝ => (u ^ 2 * Real.exp (-lam * u) : ℝ) • c₂) =
-        fun u : ℝ => ((u ^ 2 * Real.exp (-lam * u) : ℝ) : ℂ) * c₂ := by ext u; exact Complex.real_smul
-    dsimp only [f₀]; rw [h1, h2]
-    have hc1 : Continuous (fun u : ℝ => Real.exp (-lam * u)) := by fun_prop
-    have hc2 : Continuous (fun u : ℝ => u ^ 2 * Real.exp (-lam * u)) := by fun_prop
-    exact ((Complex.continuous_ofReal.comp hc1).mul continuous_const).sub
-      ((Complex.continuous_ofReal.comp hc2).mul continuous_const)
+  have hf₀_cont : Continuous f₀ := l1_continuous_f0 lam c₂
   have hf₀_re : ∀ t : ℝ, (f₀ t).re = Real.exp (-lam * t) - (t ^ 2 * Real.exp (-lam * t)) * c₂.re := by
     intro t; dsimp only [f₀]
     rw [Complex.sub_re ((Real.exp (-lam * t) : ℝ) • (1 : ℂ)) ((t ^ 2 * Real.exp (-lam * t) : ℝ) • c₂),
@@ -1423,8 +1419,20 @@ private lemma l1_step1_inner_err_bound {n : ℕ} (hn : 2 ≤ n) (w_rot : Fin (n 
     have h2 : 0 ≤ ((337 / 1000 : ℝ) * m) * (Real.exp (-lam_eff * z₁) *
         (z₁ ^ 3 / lam_eff + 3 * z₁ ^ 2 / lam_eff ^ 2 + 6 * z₁ / lam_eff ^ 3 +
           6 / lam_eff ^ 4)) := by positivity
-    simp only [neg_mul, mul_neg]
-    linarith only [h1, h2]
+    have heq :
+        (m ^ 2 / 8) * (-Real.exp (-lam_eff * z₁) *
+          (z₁ ^ 4 / lam_eff + 4 * z₁ ^ 3 / lam_eff ^ 2 + 12 * z₁ ^ 2 / lam_eff ^ 3 +
+            24 * z₁ / lam_eff ^ 4 + 24 / lam_eff ^ 5)) +
+        ((337 / 1000 : ℝ) * m) * (-Real.exp (-lam_eff * z₁) *
+          (z₁ ^ 3 / lam_eff + 3 * z₁ ^ 2 / lam_eff ^ 2 + 6 * z₁ / lam_eff ^ 3 +
+            6 / lam_eff ^ 4)) =
+        -((m ^ 2 / 8) * (Real.exp (-lam_eff * z₁) *
+          (z₁ ^ 4 / lam_eff + 4 * z₁ ^ 3 / lam_eff ^ 2 + 12 * z₁ ^ 2 / lam_eff ^ 3 +
+            24 * z₁ / lam_eff ^ 4 + 24 / lam_eff ^ 5))) -
+        ((337 / 1000 : ℝ) * m) * (Real.exp (-lam_eff * z₁) *
+          (z₁ ^ 3 / lam_eff + 3 * z₁ ^ 2 / lam_eff ^ 2 + 6 * z₁ / lam_eff ^ 3 +
+            6 / lam_eff ^ 4)) := by ring
+    linarith only [h1, h2, heq]
   have hG0_eq : G 0 = -((m ^ 2 / 8) * (24 / lam_eff ^ 5) +
       ((337 / 1000 : ℝ) * m) * (6 / lam_eff ^ 4)) := by
     dsimp only [G]
@@ -1438,6 +1446,7 @@ private lemma l1_step1_inner_err_bound {n : ℕ} (hn : 2 ≤ n) (w_rot : Fin (n 
   have hprod_le : lam * ‖∫ u in (0 : ℝ)..z₁, (f u - f₀ u)‖ ≤
       lam * ((m ^ 2 / 8) * (24 / lam_eff ^ 5) + ((337 / 1000 : ℝ) * m) * (6 / lam_eff ^ 4)) := by
     apply mul_le_mul_of_nonneg_left _ (le_of_lt hlam_pos)
+    change ‖∫ u in (0 : ℝ)..z₁, (f u - f₀ u)‖ ≤ G z₁ - G 0 at hint_le
     linarith only [hint_le, hGz₁_le0, hG0_eq]
   have hrew :
       lam * ((m ^ 2 / 8) * (24 / lam_eff ^ 5) + ((337 / 1000 : ℝ) * m) * (6 / lam_eff ^ 4)) =
@@ -1560,6 +1569,7 @@ private lemma l1_step1_outer_tail_bound {n : ℕ} (hn : 2 ≤ n) (w_rot : Fin (n
     rw [harg]
     have hpos : 0 < Real.exp (-(lam / 2) * (1 / R)) / (lam / 2) :=
       div_pos (Real.exp_pos _) hlam_half_pos
+    rw [neg_div, neg_div]
     linarith only [hpos]
   have hnorm_lam : ‖(lam : ℂ) * ∫ u in z₁..(1 / R), f u‖ = lam * ‖∫ u in z₁..(1 / R), f u‖ := by
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hlam_pos]
@@ -1678,7 +1688,7 @@ theorem step1_second_order_asymptotic_poly {P : Polynomial ℂ} {n : ℕ}
       rw [mul_assoc, hm1_udir]
       simp only [Complex.ofReal_div, Complex.ofReal_natCast, Complex.ofReal_one]
       ring
-    rw [hlam_eq, mul_assoc, hftc]
+    rw [hlam_eq, mul_assoc (((n - 1 : ℕ) : ℂ) * m₁) u_dir, hftc]
   -- Split `[0, 1 / R] = [0, z₁] ∪ [z₁, 1 / R]` and subtract `f₀` on `[0, z₁]`
   set c₂ : ℂ := ((m / 2 : ℝ) : ℂ) * m2r
   let f₀ : ℝ → ℂ := fun u =>
@@ -1687,16 +1697,7 @@ theorem step1_second_order_asymptotic_poly {P : Polynomial ℂ} {n : ℕ}
     have hfun : f = fun u : ℝ => (Polynomial.derivative P).eval ((u : ℂ) * u_dir) := by
       ext u; exact (hderiv_eq u).symm
     rw [hfun]; exact l1_continuous_poly_eval_dir (Polynomial.derivative P) u_dir
-  have hf₀_cont : Continuous f₀ := by
-    have h1 : (fun u : ℝ => (Real.exp (-lam * u) : ℝ) • (1 : ℂ)) =
-        fun u : ℝ => ((Real.exp (-lam * u) : ℝ) : ℂ) * (1 : ℂ) := by ext u; exact Complex.real_smul
-    have h2 : (fun u : ℝ => (u ^ 2 * Real.exp (-lam * u) : ℝ) • c₂) =
-        fun u : ℝ => ((u ^ 2 * Real.exp (-lam * u) : ℝ) : ℂ) * c₂ := by ext u; exact Complex.real_smul
-    dsimp only [f₀]; rw [h1, h2]
-    have hc1 : Continuous (fun u : ℝ => Real.exp (-lam * u)) := by fun_prop
-    have hc2 : Continuous (fun u : ℝ => u ^ 2 * Real.exp (-lam * u)) := by fun_prop
-    exact ((Complex.continuous_ofReal.comp hc1).mul continuous_const).sub
-      ((Complex.continuous_ofReal.comp hc2).mul continuous_const)
+  have hf₀_cont : Continuous f₀ := l1_continuous_f0 lam c₂
   have hadj : (∫ u in (0 : ℝ)..z₁, f u) + (∫ u in z₁..(1 / R), f u) =
       ∫ u in (0 : ℝ)..(1 / R), f u :=
     intervalIntegral.integral_add_adjacent_intervals
@@ -2172,7 +2173,7 @@ theorem lock1EffectiveAnalyticHyp_of_potential_and_tail
         (65 / 10 : ℝ) * R₀ * (n : ℝ) ^ 2 * Real.exp (-(α * ((n : ℝ) - 1))) := by ring
     have hrhs : (65 / 10 : ℝ) * R₀ * (N_ref ^ 2 * Real.exp (-(α * (N_ref - 1)))) =
         A * Real.exp (-(α * (N_ref - 1))) := by dsimp only [A]; ring
-    dsimp only [α, B] at hscaled hlhs hrhs hbase
+    dsimp only [α, B] at hscaled hlhs hrhs hbase ⊢
     linarith only [hscaled, hlhs, hrhs, hbase]
   exact lock1_exceeds_one_of_potential_and_tail_poly hP hR₀_ge hΔ_pos hΔ_small
     hmean hvar hL1 he₁ he₂ he₃ he₄

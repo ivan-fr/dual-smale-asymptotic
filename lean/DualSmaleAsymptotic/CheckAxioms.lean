@@ -637,7 +637,7 @@ import DualSmaleAsymptotic
 #print axioms DualSmaleAsymptotic.cubic_weierstrass_factor_bound
 #print axioms DualSmaleAsymptotic.norm_exp_sub_one_sub_le
 #print axioms DualSmaleAsymptotic.integral_exp_neg_eq
-#print axioms DualSmaleAsymptotic.integral_sq_mul_exp_neg_eq
+#print axioms DualSmaleAsymptotic.integral_sq_mul_exp_neg_exact
 #print axioms DualSmaleAsymptotic.integral_cube_mul_exp_neg_le
 #print axioms DualSmaleAsymptotic.integral_pow4_mul_exp_neg_le
 #print axioms DualSmaleAsymptotic.step1_second_order_asymptotic_poly
