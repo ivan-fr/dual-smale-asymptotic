@@ -83,11 +83,45 @@ structure IsNormalizedDualSmalePoly (P : Polynomial ℂ) (n : ℕ) (ζ : Fin (n 
   invCrit_le_one : ∀ k : Fin (n - 1), ‖(ζ k)⁻¹‖ ≤ 1
   invCrit_attains_one : ∃ k₀ : Fin (n - 1), ‖(ζ k₀)⁻¹‖ = 1
 
+/-- Exact maximum of a nonempty finite family `f : Fin (m + 1) → ℝ`. -/
+noncomputable def finMax : {m : ℕ} → (Fin (m + 1) → ℝ) → ℝ
+  | 0, f => f 0
+  | _ + 1, f => max (finMax (fun i => f i.castSucc)) (f (Fin.last _))
+
+private lemma le_finMax : ∀ {m : ℕ} (f : Fin (m + 1) → ℝ) (k : Fin (m + 1)), f k ≤ finMax f
+  | 0, f, k => by
+    have hk : k = 0 := Fin.eq_zero k
+    rw [hk]
+    exact le_rfl
+  | _ + 1, f, k => by
+    refine Fin.lastCases ?_ ?_ k
+    · exact le_max_right _ _
+    · intro i
+      exact le_trans (le_finMax (fun j => f j.castSucc) i) (le_max_left _ _)
+
+/-- Exact maximum of `f : Fin m → ℝ` for any `1 ≤ m`. -/
+noncomputable def finMaxOfPos {m : ℕ} (hm : 1 ≤ m) (f : Fin m → ℝ) : ℝ :=
+  finMax (fun k : Fin (m - 1 + 1) => f ⟨k.1, by omega⟩)
+
+private lemma le_finMaxOfPos {m : ℕ} (hm : 1 ≤ m) (f : Fin m → ℝ) (k : Fin m) :
+    f k ≤ finMaxOfPos hm f := by
+  unfold finMaxOfPos
+  have h := le_finMax (fun j : Fin (m - 1 + 1) => f ⟨j.1, by omega⟩) ⟨k.1, by omega⟩
+  simpa using h
+
+private lemma finMaxOfPos_congr {m : ℕ} (hm : 1 ≤ m) {f g : Fin m → ℝ}
+    (h : ∀ k : Fin m, f k = g k) :
+    finMaxOfPos hm f = finMaxOfPos hm g := by
+  unfold finMaxOfPos
+  congr 1
+  funext j
+  exact h ⟨j.1, by omega⟩
+
 /-- The Dual Smale maximum modulus `M_n(P) = max_{0 ≤ k ≤ n - 2} ‖n * P(ζ_k) / ζ_k‖`
     for a real `P : Polynomial ℂ` (`n ≥ 2`). -/
 noncomputable def dualSmaleMaxPoly (P : Polynomial ℂ) (n : ℕ) (hn : 2 ≤ n)
     (ζ : Fin (n - 1) → ℂ) : ℝ :=
-  Finset.sup' Finset.univ ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+  finMaxOfPos (by omega : 1 ≤ n - 1)
     (fun k : Fin (n - 1) => ‖(n : ℂ) * P.eval (ζ k) / ζ k‖)
 
 /-- Every `ζ j` is genuinely a critical point of `P` (`(Polynomial.derivative P).eval (ζ j) = 0`). -/
@@ -111,8 +145,7 @@ theorem dualSmaleMaxPoly_nonneg (P : Polynomial ℂ) (n : ℕ) (hn : 2 ≤ n)
     (ζ : Fin (n - 1) → ℂ) :
     0 ≤ dualSmaleMaxPoly P n hn ζ := by
   unfold dualSmaleMaxPoly
-  rw [Finset.le_sup'_iff]
-  exact ⟨⟨0, by omega⟩, Finset.mem_univ _, norm_nonneg _⟩
+  exact le_trans (norm_nonneg _) (le_finMaxOfPos (by omega) _ ⟨0, by omega⟩)
 
 private lemma continuous_poly_eval_line (Q : Polynomial ℂ) (z : ℂ) :
     Continuous (fun t : ℝ => Q.eval ((t : ℂ) * z)) := by
@@ -287,12 +320,10 @@ theorem eval_div_eq_dualSmaleQ_poly {P : Polynomial ℂ} {n : ℕ} {ζ : Fin (n 
 theorem dualSmaleMaxPoly_eq_max_quotient {P : Polynomial ℂ} {n : ℕ} {ζ : Fin (n - 1) → ℂ}
     (hP : IsNormalizedDualSmalePoly P n ζ) :
     dualSmaleMaxPoly P n hP.hn ζ =
-      Finset.sup' Finset.univ ⟨⟨0, by have := hP.hn; omega⟩, Finset.mem_univ _⟩
+      finMaxOfPos (by have := hP.hn; omega)
         (fun j : Fin (n - 1) => ‖(n : ℂ) * dualSmaleQuotient n (invCrit ζ) j‖) := by
   unfold dualSmaleMaxPoly
-  congr 1
-  funext j
-  rw [mul_div_assoc, eval_div_eq_dualSmaleQ_poly hP j]
+  exact finMaxOfPos_congr _ (fun j => by rw [mul_div_assoc, eval_div_eq_dualSmaleQ_poly hP j])
 
 /-! ### Part 2: End-to-End Lock 3 (Main Theorem 4 & Wave-10 Rouché Lock 3) for `P : Polynomial ℂ` -/
 
