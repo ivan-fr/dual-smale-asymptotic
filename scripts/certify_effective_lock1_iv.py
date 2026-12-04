@@ -874,6 +874,17 @@ def suite_iv_2(s1_res):
     max_lhs_B1 = ZERO
     min_p_ok = ONE
     min_seg_margin = iv.mpf(10)
+    min_ratio_seg1a = iv.mpf(1e9)
+    min_ratio_seg1b = iv.mpf(1e9)
+    min_ratio_seg23 = iv.mpf(1e9)
+    min_ratio_base = iv.mpf(1e9)
+
+    # Analytic 2-line upper bound on m_{f,sc}(R) for all R >= 1.24:
+    # From cell (i=0, j=0) of tier k=0 in Theorem 2.3 (tau_lo = sigma_lo = c_lo = 0 => LB^(2)=0, M >= 1/2),
+    # J_{sc,0}(R1) <= 4 => R1^2 * m_{f,0}(R1) <= C_SP = 2*log(2) - 1,
+    # hence m_{f,sc}(R) <= 0.18 * R_{1,t1}^2 * m_{f,0}(R_{1,t1}) <= 0.18 * C_SP < 0.070.
+    mf_sc_global_ub = iv_dec("0.18") * C_SP
+    assert_lt_iv(mf_sc_global_ub, iv_dec("0.070"), "0.18 * C_SP < 0.070")
 
     for u in u_boxes:
         D_u = C_G2 + C_G1 * u + C_G0 * u * u
@@ -929,16 +940,48 @@ def suite_iv_2(s1_res):
         if lhs_B1.b > max_lhs_B1.b:
             max_lhs_B1 = lhs_B1.b
 
-        # Mass lower bound p_ok_lb:
+        # Mass lower bound p_ok_lb (on A_ok ∩ S_x):
         p_ok_lb = ONE - (inv_eta + circ_factor) * g0_u
         assert_gt_iv(p_ok_lb, iv_dec("0.90"), f"p_ok_lb > 0.90 on u={u}")
         if p_ok_lb.a < min_p_ok.a:
             min_p_ok = p_ok_lb.a
 
-        # Segment 1: g0 * inv_eta * R = (inv_eta * u) / D(u)
-        seg1_lhs = (inv_eta * u) / D_u
+        # Universal upper bound on c_*(R) * R^2 on box u = [u_lo, u_hi]:
+        # Since R_{1,t2}(R) = min(4.5*R + 24, (100/89)*R^2 + R) is decreasing in u = 1/R,
+        # R_{1,t2}(R) >= R_{1,t2}(1 / u_hi) on box u.
+        u_hi_iv = iv.mpf(u.b)
+        u_lo_iv = iv.mpf(u.a)
+        r1_t2_lin = iv_dec("4.5") / u_hi_iv + iv.mpf(24)
+        r1_t2_lrg = iv_rat(100, 89) / (u_hi_iv * u_hi_iv) + ONE / u_hi_iv
+        R1_t2_lb = iv_min(r1_t2_lin, r1_t2_lrg)
+        cstar_R2_ub = mf_sc_global_ub / (TWO * R1_t2_lb * R1_t2_lb * (LOG2 + u_lo_iv))
+
+        # Base-point connection [1/R_{1,l}(R), 1/R^2] via Jensen U <= -z/2:
+        # depth * R^2 >= 0.5 / (100/89 + u) > c_*(R) * R^2.
+        base_depth_R2 = HALF / (iv_rat(100, 89) + u)
+        assert_gt_iv(base_depth_R2, cstar_R2_ub, f"Base [1/R1l, 1/R^2] depth > c_*(R) on u={u}")
+        ratio_base = base_depth_R2 / cstar_R2_ub
+        if ratio_base.a < min_ratio_base.a:
+            min_ratio_base = ratio_base.a
+
+        # Segment 1 Case 1a (R^2 >= 1 + M^2, z in [1/R^2, 1/(1+M^2)]):
+        # Full RHS includes both {x notin S_x} (R*z) and A_{bad,circ} (1.002*z).
+        seg1_lhs = (inv_eta * u + iv_dec("1.002") * circ_factor * u * u) / D_u
         seg1_rhs = (p_ok_lb - iv_dec("0.05")) * neg1
-        assert_lt_iv(seg1_lhs, seg1_rhs, f"Segment 1 on u={u}")
+        assert_lt_iv(seg1_lhs, seg1_rhs, f"Segment 1 Case 1a on u={u}")
+        seg1a_depth_R2 = p_ok_lb * neg1 - seg1_lhs
+        assert_gt_iv(seg1a_depth_R2, cstar_R2_ub, f"Segment 1a depth > c_*(R) on u={u}")
+        ratio_1a = seg1a_depth_R2 / cstar_R2_ub
+        if ratio_1a.a < min_ratio_seg1a.a:
+            min_ratio_seg1a = ratio_1a.a
+
+        # Segment 1 Case 1b (R^2 < 1 + M^2, z in [1/(1+M^2), 1/R^2]):
+        # Since 0 < z <= 1/R^2, Jensen gives U(z) <= -z/2 <= -1/(2*(1 + R^2)).
+        seg1b_depth_R2 = HALF / (ONE + u * u)
+        assert_gt_iv(seg1b_depth_R2, cstar_R2_ub, f"Segment 1b Jensen depth > c_*(R) on u={u}")
+        ratio_1b = seg1b_depth_R2 / cstar_R2_ub
+        if ratio_1b.a < min_ratio_seg1b.a:
+            min_ratio_seg1b = ratio_1b.a
 
         # Subcase B2 Segments 2, 3L, 3R:
         for seg_name, tau_w, B_abs, Km_ub, Kp_ub, extra_lam0 in segs_B2:
@@ -962,6 +1005,12 @@ def suite_iv_2(s1_res):
             marg = lhs_allow - rhs_tot
             if marg.a < min_seg_margin.a:
                 min_seg_margin = marg.a
+            # Also certify path depth 0.02*neg/T_max^2 > c_*(R) on every box:
+            seg_depth_R2 = iv_dec("0.02") * neg / u2_t0_max_sq
+            assert_gt_iv(seg_depth_R2, cstar_R2_ub, f"Case B {seg_name} depth > c_*(R) on u={u}")
+            ratio_seg = seg_depth_R2 / cstar_R2_ub
+            if ratio_seg.a < min_ratio_seg23.a:
+                min_ratio_seg23 = ratio_seg.a
 
         # --- Auxiliary global R >= 1.24 bounds (Gamma ratio, Case 0, Maria-split H1) ---
         # (1 + 2*R*D_max)/(1 - D_max/g0) <= (1 + 0.06*u/D_u) / 0.97 < 1.035
@@ -989,6 +1038,8 @@ def suite_iv_2(s1_res):
     print(f"      Tier-1 & Tier-2 AM-GM unimodality & Case II y^2-negativity    [CERTIFIED]")
     print(f"      Case B1 max LHS <= {fmt_hi(max_lhs_B1, 7)} < 0.53 < 0.55              [CERTIFIED]")
     print(f"      Case B2 min p_ok >= {fmt_lo(min_p_ok, 7)} > 0.90, min seg margin >= {fmt_lo(min_seg_margin, 6)}  [CERTIFIED]")
+    print(f"      Path depths vs c_*(R) (z0=1/R^2, mf_sc <= 0.18*C_SP < 0.070):             [CERTIFIED]")
+    print(f"        Seg 1a >= {fmt_lo(min_ratio_seg1a, 5)}x, Seg 1b (Jensen) >= {fmt_lo(min_ratio_seg1b, 5)}x, Seg 2/3L/3R >= {fmt_lo(min_ratio_seg23, 5)}x, Base [1/R1l,1/R^2] >= {fmt_lo(min_ratio_base, 5)}x")
 
     # 2c. Certify Delta_tilde_*(32.032) >= 3.268e-10 across all 7 branches
     R0_32 = iv_dec("32.032")
