@@ -930,7 +930,7 @@ noncomputable def polyaKernelSecondDeriv (K : ℕ) (x t : ℝ) : ℝ :=
     exact first and second derivatives `f'`, `f''` satisfying `0 ≤ f(t)`, `f'(t) ≤ 0`, and
     `0 ≤ f''(t)`. -/
 theorem polya_kernel_convex_decreasing {K : ℕ} (hK : 1 ≤ K) {x t : ℝ} (hx : 0 ≤ x)
-    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    (_ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     HasDerivAt (polyaKernel K x) (polyaKernelDeriv K x t) t ∧
     HasDerivAt (polyaKernelDeriv K x) (polyaKernelSecondDeriv K x t) t ∧
     0 ≤ polyaKernel K x t ∧
@@ -1213,7 +1213,8 @@ theorem polya_all_K_rhp_pos_integral {K : ℕ} (hK : 1 ≤ K) {x : ℝ} (hx : 0 
         have hG_ge := hG_lb t ht.1 ht.2
         exact mul_le_mul hf''_ge hG_ge (by positivity) (le_trans (le_of_lt hc1_pos) hf''_ge)
       rw [hconst_int (δ / 2) δ (c1 * (δ ^ 2 / 16))] at hmono
-      have hlb_pos : 0 < (δ - δ / 2) * (c1 * (δ ^ 2 / 16)) := by positivity
+      have hlb_pos : 0 < (δ - δ / 2) * (c1 * (δ ^ 2 / 16)) :=
+        mul_pos (by linarith) (mul_pos hc1_pos (div_pos (sq_pos_of_pos hδ_pos) (by norm_num)))
       linarith
     linarith
 
