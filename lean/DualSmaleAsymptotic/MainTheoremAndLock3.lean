@@ -145,7 +145,10 @@ theorem dualSmaleMaxPoly_nonneg (P : Polynomial ℂ) (n : ℕ) (hn : 2 ≤ n)
     (ζ : Fin (n - 1) → ℂ) :
     0 ≤ dualSmaleMaxPoly P n hn ζ := by
   unfold dualSmaleMaxPoly
-  exact le_trans (norm_nonneg _) (le_finMaxOfPos (by omega) _ ⟨0, by omega⟩)
+  have hm : 1 ≤ n - 1 := by omega
+  have h0 : 0 < n - 1 := by omega
+  exact le_trans (norm_nonneg _)
+    (le_finMaxOfPos hm (fun k : Fin (n - 1) => ‖(n : ℂ) * P.eval (ζ k) / ζ k‖) ⟨0, h0⟩)
 
 private lemma continuous_poly_eval_line (Q : Polynomial ℂ) (z : ℂ) :
     Continuous (fun t : ℝ => Q.eval ((t : ℂ) * z)) := by
