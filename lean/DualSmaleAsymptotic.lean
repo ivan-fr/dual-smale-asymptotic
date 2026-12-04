@@ -24,3 +24,4 @@ import DualSmaleAsymptotic.Wave13ConformalEikonalCore
 import DualSmaleAsymptotic.Wave14FejerAndWallACore
 import DualSmaleAsymptotic.Wave15Delta0AndWallACore
 import DualSmaleAsymptotic.MainTheoremAndLock3
+import DualSmaleAsymptotic.PrincipalUnivalenceLock3
