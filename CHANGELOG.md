@@ -1,0 +1,26 @@
+# Changelog
+
+All notable revisions of `dual-smale-asymptotic` are documented here.
+
+- **`v1`:** Initial self-contained proof of Main Theorems 1–4 ($\mu \neq \delta_0$ closed via compactness).
+- **`v1.1`:** All-$K$ Speiser entire-function closure via 2D ACF, fixed-$K$ all-scale closure, sub-exponential no-escape $L_n = e^{o(n)}$, and rescaled zero-excess compactness.
+- **`v1.2`:** Literature context and citations to Goel (Nov. 2026) and prior finite-degree Lean 4 works ($n = 8, 9, 10$, $L^p$ phase transition, Stage-0 foundation).
+- **`v1.3`:** Wave-4 origin-corner results (Golden inequality, growing-$K_n$ window, Cesàro–Fejér half-disk, real-positive Bernoulli, compactified 2D ACF).
+- **`v1.4`:** Initial pure-kernel Lean 4.36.0 auxiliary formalization (`lean/`, 55 audited lemmas across 5 modules, CI green).
+- **`v1.5`:** Finite-$n$ 2D ACF, all-finite-$n$ all-$K$ cancellation, tightened Lock 3 ($n = 26$), and ramified Blaschke derivative inequalities.
+- **`v1.6`:** Effective, compactness-free Main Theorem 1 ($N_0(0.5, 0.5) = 1.22 \times 10^{39}$) + Wave-5 R2-i / perturbed 2D ACF + 88 Lean 4 lemmas.
+- **`v1.7`:** $O(R_0^{8}\log R_0)$ threshold ($N_0(0.5, 0.5) = 4.39 \times 10^{18}$) + Grace–Heawood & Beurling–Green + Wave-7 origin-corner results + 170 Lean 4 lemmas.
+- **`v1.8`:** Self-similar RG cascade disproof of $n r_n/|\zeta_*| \ge c_* > 0$ + universal $|z P'/P| \le \sqrt{n}$ on $U_0(r_n)$ + 220 Lean 4 lemmas.
+- **`v1.9`:** Refined $O(R_0^{6}\log R_0)$ threshold ($N_0(0.5, 0.5) = 4.65 \times 10^{12}$) + Cartan-circle R2-i + radial-balance / capacity–energy / $k$-star R3 + 275 Lean 4 lemmas.
+- **`v1.10`:** Valley-Bridge $O(R_0^{4}\log R_0)$ exponential lock and $O(R_0^{5}\log R_0)$ Main Theorem 1 ($N_0(0.5, 0.5) < 7.85 \times 10^{10}$) + all-$n$ Case-2 reduction + Master Measure identity & Wedge-Lune $C_{5121} \ge 4.7181$.
+- **`v2.0`:** 409 audited Lean 4 lemmas (21 modules) + degree-independent Local 2D ACF (`C_loc < 30`) closing $\sigma \neq \delta_0$ in `(R2-i)` and $c_* = 0$ in `ACF-Q` + real-axis, cross-cloud, $k$-star, complex $k$-fold ($k \ge 3$), and V-shape equilibrium clouds + sharp zero-mean ($a_2 = 0$) bounds ($U_n \ge 2$) + Wave-11 Deep Case-2 bounds ($n = 6$, $|K_{\mathrm{in}}| \le 2$, LHP $\lambda \ge 0.35$).
+- **`v2.1`:** 431 audited Lean 4 lemmas (22 modules) + 5-line GWS ($n \le 7$ full Dual Smale, $M_8 \ge 0.692$, $M_9 \ge 0.438$), all-$n$ $|K_{\mathrm{in}}| = 3$, Telescoped-$E_1$ Rouché, sharp harmonic-mean univalence, LHP $\lambda \ge 0.27$, and Pólya all-$K$ RHP theorem (with exact boundary note at $K = 1, x = 0, y = 2k\pi$).
+- **`v2.2`:** 455 audited Lean 4 lemmas (23 modules) + 5-line Conformal-Eikonal convex univalence ($F_{\mathrm{Eik}} \ge 0.8015$), banded two-cluster GWS ($|K_{\mathrm{in}}| \in \{4, 5, 6\}$), 2-zone $\lambda$-restricted $E_2$, LHP $\lambda \ge 0.248$, Vieta–Blaschke–Dirichlet identity, and Gronwall–Fekete–Szegő cumulant bound.
+- **`v2.3`:** 481 audited Lean 4 lemmas (24 modules) + methodological $n = 10$ multi-point GWS & 1D affine-reduction Rouché test, 3-line Fejér–GWS $60^\circ$-sector theorem, full $2(n-2)$-DOF confluent Hessians, shifted operator $H_\gamma$, non-asymptotic zero-mean $\sqrt{S_2}$-scaling, 6-step parabolic Wall-B $S_2 \le 3.030\lambda^2$, and rebalanced radial-lift dominance.
+- **`v2.4`:** 506 audited Lean 4 lemmas (25 modules) + 7 Wave-15 origin-corner ($\mu = \delta_0$) theorems (universal $O(K\log K)$/$O(K)$ trapping, $S^1$-balayage envelope, minimal-type entire 2D ACF rigidity, and complete local exterior-angle trichotomy $\beta_{\max} \gtrless \pi, \beta_{\max} = \pi$) + $\theta$-complete Wall-A closure on $[0.928, 1]$ and $\theta$-complete RHP cone on $[0.750, 1]$ (resolving Wave-14's $\theta \to 0$ tail-truncation gap) + Cesàro-$(C, 2)$ Weighted-Fejér & $n = 11$ partial GWS test.
+- **`v2.5` (current):** Peer-review hardening release:
+  - Added Module 26 ([`MainTheoremAndLock3.lean`](lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean), bringing Lean to **521 audited lemmas and assembly theorems across 26 modules**): states Main Theorem 1 and proves Lock 3 (Main Theorem 4) for an actual Mathlib `P : Polynomial ℂ` (via FTC bridge `eval_div_eq_dualSmaleQ_poly`) with explicitly named analytic lock inputs, plus a single unified Lean certificate `effective_N0_half_half_le_7_85e10` ($N_0(0.5, 0.5) < 7.85 \times 10^{10}$).
+  - Added Remark `rem:acf-regularity` in `paper/main.tex` making fixed-$\varepsilon$ mollification, atom/polar-set hypotheses, and the strict inequality in Main Theorem 2 explicit; added Table `tab:n0-constant-trace` tracing every constant to $N_0(0.5, 0.5) < 7.85 \times 10^{10}$.
+  - Verified every bibliography entry against primary sources (fixing page numbers in `Tao2022`, `Ng2007`, and `Dubinin2019`, and completing `NgZhang2016` and `Besevic2026N11`).
+  - Rewrote `README.md`, abstract, and headings in sober academic tone (situating Goel 2026 accurately, stating the $\mu \neq \delta_0$ exclusion in the opening sentence, framing $n \le 10$ as a methodological test, clearly stating the Lean/paper boundary, and moving version history to `CHANGELOG.md`).
+  - Added automated Python verification jobs (25/26 scripts on every push/PR, plus `workflow_dispatch` for the 11-minute 6D script) to `.github/workflows/ci.yml`.

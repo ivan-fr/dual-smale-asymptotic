@@ -1,10 +1,15 @@
-name: CI — Pure Lean 4.36.0 Asymptotic Dual Smale Verification & Axiom Audit
+name: CI — Lean 4.36.0 Verification, Axiom Audit & Python Scripts
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_heavy_n11:
+        description: "Also run the ~11-minute 6D n=11 script (verify_wave15_n11_walla.py)"
+        type: boolean
+        default: false
 
 jobs:
   build-and-audit:
@@ -28,3 +33,52 @@ jobs:
           ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' DualSmaleAsymptotic/ DualSmaleAsymptotic.lean
           lake env lean DualSmaleAsymptotic/CheckAxioms.lean | tee axioms.log
           ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log
+
+  python-verification-core:
+    name: Python Verification Suites (24 Core Scripts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numerical dependencies
+        run: pip install --quiet mpmath sympy numpy
+      - name: Run 24 core verification scripts
+        run: |
+          set -e
+          for s in scripts/verify_*.py; do
+            case "$s" in
+              scripts/verify_wave14_walla_n10.py|scripts/verify_wave15_n11_walla.py) continue ;;
+            esac
+            echo "=== Running $s ==="
+            python3 "$s"
+          done
+
+  python-verification-n10:
+    name: Python Interval Certification (Wave-14 n=10 & Fejer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numerical dependencies
+        run: pip install --quiet mpmath sympy numpy
+      - name: Run verify_wave14_walla_n10.py
+        run: OMP_NUM_THREADS=2 python3 scripts/verify_wave14_walla_n10.py
+
+  python-verification-heavy:
+    name: Python Heavy 6D Certification (Wave-15 n=11 & Wall-A)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_heavy_n11
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numerical dependencies
+        run: pip install --quiet mpmath sympy numpy
+      - name: Run verify_wave15_n11_walla.py
+        run: OMP_NUM_THREADS=2 python3 scripts/verify_wave15_n11_walla.py

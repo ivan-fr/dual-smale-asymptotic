@@ -40,9 +40,10 @@
 \author{Ivan Besevic}
 \address{ESIEE-IT, France}
 \email{ivan.besevic@edu.esiee-it.fr}
-\thanks{ORCID: \texttt{0009-0004-4124-1465}. Accompanying reproducible
-high-precision verification scripts and pure-kernel Lean~4.36.0 formalization
-($506$ audited theorems across $25$ modules, CI green) are hosted at
+\thanks{ORCID: \texttt{0009-0004-4124-1465}. Companion reproducible
+verification scripts and pure-kernel Lean~4.36.0 auxiliary formalization
+($521$ audited lemmas and polynomial-level assembly theorems across $26$
+modules, CI green) are hosted at
 \url{https://github.com/ivan-fr/dual-smale-asymptotic}.}
 
 \date{December 4, 2026}
@@ -56,29 +57,31 @@ polynomial lemniscates}
 \begin{document}
 
 \begin{abstract}
+We establish the asymptotic Dual Smale Mean Value Conjecture \emph{outside
+the origin-collapsing corner $\mu = \delta_0$}, with an explicit polynomial
+degree threshold $N_0(\delta, \eta) = O(R_0^{5}\log R_0)$
+($R_0 := 1.001\cdot 4^{1/\eta}/\delta$; for instance,
+$N_0(0.5, 0.5) \le 7.85\times 10^{10}$).
 Let $\cP_n$ denote the class of complex polynomials
 $P(z) = z + a_2 z^2 + \dots + a_n z^n$ ($a_n \neq 0$) of degree $n \ge 2$,
 with critical points $\zeta_0, \dots, \zeta_{n-2} \in \C \setminus \{0\}$
 normalized by $w_k := 1/\zeta_k \in \overline{\D} \setminus \{0\}$ and
 $w_0 = 1$. The \emph{Dual Smale Mean Value Conjecture}
-(Dubinin--Sugawa~2009; Ng~2007) asserts that
+(Dubinin--Sugawa~2009; Ng~2003/2007) asserts that
 $M_n(P) := \max_{0 \le j \le n-2} |n\,P(\zeta_j)/\zeta_j| \ge 1$,
 with equality if and only if $P(z) = \frac{1 - (1 - cz)^n}{nc}$.
-Inspired by Tao's (2022) asymptotic resolution of Sendov's conjecture via
-empirical-measure compactness, we establish the \emph{complete asymptotic Dual
-Smale Mean Value Conjecture for all non-origin-collapsing polynomials}: for
-every $\delta, \eta > 0$ there exists an \emph{explicit, compactness-free,
-polynomial-in-$R_0$ threshold} $N_0(\delta, \eta) = O(R_0^{5}\log R_0)$
-($R_0 := 1.001\cdot 4^{1/\eta}/\delta$; e.g.\ $N_0(0.5, 0.5) = 7.85\times 10^{10}$,
-beating $10^{75}$ by $64+$ orders of magnitude)
-such that every non-extremal $P \in \cP_n$ ($n \ge N_0(\delta, \eta)$) having
-at least $\eta(n-1)$ inverse critical points in $\{|w| \ge \delta\}$ satisfies
+Recently, Goel~(2026) announced an ineffective asymptotic resolution for
+sufficiently large $n \ge d_0$ together with the all-$n$ lower bound
+$M_n(P) \ge 2/5$. Independently, inspired by Tao's~(2022) empirical-measure
+approach to Sendov's conjecture, we prove that for every $\delta, \eta \in (0, 1]$
+and every non-extremal $P \in \cP_n$ with $n \ge N_0(\delta, \eta)$ having
+at least $\eta(n-1)$ inverse critical points in $\{|w| \ge \delta\}$, one has
 $M_n(P) > 1$ strictly. Equivalently, no weak-$\ast$ limit
 $\mu \in \cP(\overline{\D}) \setminus \{\delta_0\}$ of empirical
 inverse-critical-point measures can arise from a sequence of counterexamples.
 
-Our proof is completely self-contained and closes all three non-$\delta_0$
-regimes unconditionally through three independent analytic mechanisms:
+Our proof closes all three non-$\delta_0$ regimes unconditionally through
+three independent analytic mechanisms:
 \begin{enumerate}
   \item \textbf{Generic non-Dirac regime ($m_1(\mu) \neq 0$, $\Var(\mu) > 0$)}:
     A contour-descent theorem reduces this entire regime to a pure
@@ -225,8 +228,8 @@ $\cP(\overline{\D})$ into four exhaustive regimes:
   \item \textbf{Residual corner (Origin collapse)}: $\mu = \delta_0$ (meaning
     almost all critical points escape to $\infty$).
 \end{itemize}
-In this paper we close **Locks~1, 2, and~3 completely and unconditionally**,
-yielding the full asymptotic Dual Smale Mean Value Conjecture for all
+In this paper we close Locks~1, 2, and~3 completely and unconditionally,
+yielding the asymptotic Dual Smale Mean Value Conjecture for all
 non-origin-collapsing polynomials.
 
 \begin{theorem}[Main Theorem~1 --- Effective Asymptotic Dual Smale for Non-Origin-Collapsing Polynomials]
@@ -269,13 +272,16 @@ function theory, which we state next.
       g(u) := t\big(V_\lambda(u) - F\big) + \re(u), \qquad
       V_\lambda(u) := \int_S \log|u - w|\,d\lambda(w).
     \]
-    If $g(u) \ge 0$ for every $u \in S$, then
+    If $g(u) \ge 0$ for every $u \in S$ (which automatically excludes atoms
+    and forces $\lambda$ to vanish on every polar set, hence $S$ is non-polar,
+    with no continuity or topological assumption on $V_\lambda$ or $S$), then
     \[
       |\nabla g(z)| < 1 \qquad \text{strictly for every }
       z \in D_- := \{u \in \C : g(u) < 0\}.
     \]
   \item \textbf{(Conjecture~P1 --- Escape Beyond $|m_1(\mu)|$)}
-    For every $\mu \in \cP(\overline{\D})$ with $m_1(\mu) := \int w\,d\mu(w)
+    For every Borel probability measure $\mu \in \cP(\overline{\D})$ (possibly
+    carrying atoms or polar support) with $m_1(\mu) := \int w\,d\mu(w)
     \neq 0$ and $\mu \neq \delta_{m_1(\mu)}$, let $\cW_0(\mu)$ be the
     unbounded connected component of $\{w \in \C \setminus \{0\} :
     V_\mu(w) < \log|w|\}$ containing $\{R\,m_1(\mu) : R \gg 1\}$. Then
@@ -299,8 +305,8 @@ function theory, which we state next.
 \end{enumerate}
 \end{theorem}
 
-Remarkably, the heart of Theorem~\ref{thm:main2} is a completely elementary,
-15-line **2D Alt--Caffarelli--Friedman (ACF) monotonicity proof**
+The heart of Theorem~\ref{thm:main2} is a self-contained 15-line
+\emph{2D Alt--Caffarelli--Friedman (ACF) monotonicity proof}
 (Lemma~\ref{lem:acf}, inspired by~\cite{ACF1984}) that requires no conformal
 mappings and no topological hypotheses on $S$ or $\Omega$.
 
@@ -1354,7 +1360,8 @@ and $A := n r_n / H$.
     reduced to a 2D Shilov torus + monotone $E_1$-log tail ($M \ge 30$).
     Consequently:
     (a)~\emph{every nonic ($n = 9$) satisfies $M_9(P) \ge 0.437656 > \frac{2}{5}$
-    unconditionally} (closing \emph{all} $n \le 9$!);
+    unconditionally} (a methodological test covering $n \le 9$, noting that
+    $M_n \ge 1$ is already proved for $n \le 11$ in~\cite{Besevic2026Deg8,Besevic2026N9,Besevic2026N10,Besevic2026N11});
     (b)~\emph{all-$n$ $|K_{\mathrm{in}}| = 3$ is closed unconditionally}
     ($M_n(P) \ge 1.3145 > 1$ for all $n \ge 10$, forcing $|K_{\mathrm{in}}| \ge 4$
     globally); and
@@ -1516,13 +1523,13 @@ yields $b_2^2 - b_3 = -\frac{1}{6}(\frac{1}{2}c_1^2 + s_2)r_n^2$, bounded by~$1$
 via Gronwall's Area Theorem.
 \end{proof}
 
-\begin{theorem}[Wave-14 Unconditional Degree $n = 10$ Beat-Goel, 3-Line Fej\'er--GWS $60^\circ$-Cone, Prefix-Dichotomy Framework, Full Confluent Hessians, \& Parabolic Wall-B Compression]
+\begin{theorem}[Wave-14 Multi-Point GWS Methodological Test for $n = 10$, 3-Line Fej\'er--GWS $60^\circ$-Cone, Prefix-Dichotomy Framework, Full Confluent Hessians, \& Parabolic Wall-B Compression]
 \label{thm:w14-walla-n10-wallb}
 Let $P \in \cP_n$ ($n \ge 2$) with $S_1 = \sum_{k=0}^{n-2} |w_k|$,
 $S_2 = \sum_{k=0}^{n-2} |w_k|^2$, $c_1 = \sum_{k=0}^{n-2} w_k$,
 $\lambda = |c_1|/S_1$, and $Q_k := P(\zeta_k)/\zeta_k$.
 \begin{enumerate}
-  \item \textbf{(Unconditional Degree $n = 10$ Beat-Goel via Multi-Point Linear-Combination GWS \& 1D Affine-Reduction Rouch\'e)}
+  \item \textbf{(Methodological Test at Degree $n = 10$ via Multi-Point Linear-Combination GWS \& 1D Affine-Reduction Rouch\'e)}
     For any $p \in \{1, 2, 3\}$ held-fixed inner inverse critical points
     $w_0, \dots, w_{p-1}$ and complex weights $\sum_{k=0}^{p-1} |a_k| \le 1$,
     perturbing by $\varepsilon \prod z_j$ ($\varepsilon \to 0^+$) extends
@@ -1534,8 +1541,10 @@ $\lambda = |c_1|/S_1$, and $Q_k := P(\zeta_k)/\zeta_k$.
     and 3-tier adaptive certification (\texttt{verify\_wave14\_walla\_n10.py}),
     $K = 1..6$ yields $M_{10} \ge 0.75018$, Slice~A ($K = 7, M = 2$, all $\lambda$)
     yields $M_{10} \ge 0.40500$, and Slice~B ($K = 8, M = 1$, all $\lambda$)
-    yields $M_{10} \ge 0.40200$. Consequently, \emph{every degree $n \le 10$
-    satisfies $M_n(P) > \frac{2}{5}$ unconditionally}.
+    yields $M_{10} \ge 0.40200$. (While $M_n \ge 1$ is already proved for
+    $n \le 11$ by dedicated finite-degree formalizations~\cite{Besevic2026N9,Besevic2026N10,Besevic2026N11},
+    this serves as a self-contained methodological benchmark of the multi-point
+    GWS and 1D affine-reduction technique for $M_n > \frac{2}{5}$.)
   \item \textbf{(3-Line Fej\'er--GWS Disk \& $60^\circ$-Cone Theorem, All $n \ge 2$)}
     For every $n \ge 2$ and $z \in \C$,
     $n G_n(1 - z) = \frac{1}{n-1}\sum_{m=0}^{n-2}(n-1-m)z^m$, so on
@@ -1849,7 +1858,7 @@ yields $|n Q_0(w)| > 1$.
 Theorem~\ref{thm:w2-stability} closes all Dirac limits $\delta_{z_*}$ with
 $|1 - z_*| < 1$, but breaks down on the lens boundary $|1 - z_*| = 1$ and in
 $|1 - z_*| > 1$ (where $o(n)$ outliers near $w_0 = 1$ can even annihilate
-$Q_0 = 0$ identically!). We bypass $w_0$ completely by rescaling to
+$Q_0 = 0$ identically). We bypass $w_0$ completely by rescaling to
 $\tilde w_k := w_k / z_*$ and selecting a largest-modulus critical point inside
 the right half-plane $S := \{k : \re(\tilde w_k) \ge 3/4\}$.
 
@@ -2250,6 +2259,53 @@ Monotonicity yields $\frac{\pi^2}{4}|\nabla h(0)|^4 \le \frac{\pi^2}{4}$, i.e.\
 $|\nabla h(0)| \le 1$.
 \end{proof}
 
+\begin{remark}[Regularity, Fixed-$\varepsilon$ Mollification, Atoms, and Strict Inequality]
+\label{rem:acf-regularity}
+Although $g(u) = t(V_\lambda(u) - F) + \re(u)$ in Main Theorem~\ref{thm:main2}(1)
+has logarithmic singularities on $S = \supp(\lambda)$ and is not smooth on $\C$,
+no limiting passage $\varepsilon \to 0$ inside the ACF functional $\Phi_\varepsilon$
+is required. Indeed:
+\begin{enumerate}
+  \item \emph{Minimal hypotheses and exclusion of atoms.} The condition
+    $g(u) \ge 0$ for every $u \in S$ automatically implies $V_\lambda(u) > -\infty$
+    everywhere on $S$. In particular, $\lambda$ has no atoms (any atom at $u_0$
+    gives $V_\lambda(u_0) = -\infty$, contradicting $g(u_0) \ge 0$) and vanishes
+    on every polar set (so $S$ is non-polar); no continuity of $V_\lambda$ or
+    topological assumption on $S$ is needed. In Part~(2) (Conjecture~P1), the
+    input measure $\mu \in \cP(\overline{\D})$ \emph{is} allowed to have atoms or
+    polar support, because two-step balayage (Theorem~\ref{thm:balayage})
+    replaces $\mu|_{\D}$ by harmonic measure on $\partial\D$ and produces
+    $\nu_{\mathrm{out}}$ on $K$ satisfying $h_\nu \ge 0$, which automatically
+    has finite logarithmic energy and zero atoms.
+  \item \emph{Fixed-$\varepsilon$ mollification preserves both limits identically.}
+    For a fixed $z_0 \in D_- = \{g < 0\}$, setting $\delta := -g(z_0) > 0$ and
+    $g' := g + \delta$, Lemma~\ref{lem:maria} gives $g' \ge \delta/2 > 0$ on
+    the closed $2 r_0$-neighborhood $S_{2r_0}$ of $S$. For any \emph{fixed}
+    $0 < \varepsilon < \min(r_0, \frac{1}{2}\dist(z_0, S))$ and radial mollifier
+    $\rho_\varepsilon \in C_c^\infty(D(0, \varepsilon))$, the convolution
+    $g_\varepsilon := g' * \rho_\varepsilon$ lies in $C^\infty(\C)$, satisfies
+    $\Delta g_\varepsilon = 2\pi t(\lambda * \rho_\varepsilon) \ge 0$ on $\C$
+    with $\Delta g_\varepsilon \equiv 0$ on $\{g_\varepsilon < 0\} \subset \C \setminus S_\varepsilon$,
+    and---by the harmonic Mean Value Property of $g'$ on $\C \setminus S$---agrees
+    \emph{identically} with $g'$ on $\C \setminus S_\varepsilon$. Hence
+    $g_\varepsilon \equiv g'$ both on $D(z_0, \varepsilon)$ (giving
+    $\Phi_\varepsilon(0^+) = \frac{\pi^2}{4}|\nabla g(z_0)|^4$ identically) and
+    on $\{|z| > \max_{S}|w| + \varepsilon\}$ (giving
+    $\Phi_\varepsilon(+\infty) = \frac{\pi^2}{4}$ identically), so
+    Lemma~\ref{lem:acf} applies directly to $h := g_\varepsilon$ at fixed
+    $\varepsilon > 0$.
+  \item \emph{Strict inequality $|\nabla g(z_0)| < 1$.} Once $|\nabla g| \le 1$
+    is established on $D_-$, strictness follows both from the Maximum Modulus
+    Principle on the connected unbounded domain $D_-$ applied to the non-constant
+    holomorphic function $2\partial_z g(z) = 1 + t/z + O(|z|^{-2})$ ($t > 0$),
+    and directly from the ACF equality case: if $|\nabla g_\varepsilon(z_0)| = 1$,
+    then $\Phi_\varepsilon(r) \equiv \frac{\pi^2}{4}$ for all $r > 0$, forcing
+    equality in every step of Lemma~\ref{lem:acf} ($\Delta g_\varepsilon \equiv 0$,
+    $\ell_1(r) = \ell_2(r) = \pi$, and $g_\varepsilon$ affine), which contradicts
+    $t > 0$ (nonzero logarithmic term $t\log|z|$ at $\infty$).
+\end{enumerate}
+\end{remark}
+
 \subsection{Proof of Main Theorem~\ref{thm:main2} (USGC, Conjecture~P1, and UHRC)}
 
 \begin{proof}[Proof of Main Theorem~\ref{thm:main2}]
@@ -2361,7 +2417,7 @@ $\C \setminus K$. We consider three exhaustive subcases:
       = b_*\underbrace{\int_{\partial\D} g\,d\nu_{\mathrm{circ}}}_{< 0}
         + b_*\underbrace{\int_K g\,d\nu_{\mathrm{out}}}_{\le 0} < 0,
     \]
-    contradiction! This proves Conjecture~(P1) unconditionally.
+    contradiction. This proves Conjecture~(P1) unconditionally.
 \end{itemize}
 
 \emph{Part~(3) (UHRC).}
@@ -2484,7 +2540,7 @@ $g(u) = -\re(u) + K\log|u| + O(|u|^{-1})$ and $|\nabla g(u)| = 1 + O(|u|^{-1})$,
 with $\{u_1 > 0\}$ and $\{u_2 > 0\}$ occupying opposite asymptotic half-planes
 of angular length $\pi + O(r^{-1}\log r)$. Applying Steps~1--4 of
 Lemma~\ref{lem:acf} directly to $u_1, u_2$ at $z_0 = 0$ (with zero
-mollification, since $\Delta u_j \equiv 0$ on $\{u_j > \eta\}$!) gives
+mollification, since $\Delta u_j \equiv 0$ on $\{u_j > \eta\}$) gives
 $\Phi(0^+) = \frac{\pi^2}{4}|B(0)|^{-4}$, $\Phi(+\infty) = \frac{\pi^2}{4}$,
 and for a.e.\ $r > 0$:
 \[
@@ -2610,7 +2666,7 @@ $m = 0, \dots, K-1$, three exhaustive regimes cover every scale $0 < |z_n| \le 1
   \item \emph{Intermediate and upper-mesoscopic ($|\alpha_n| \ge \max(100 K, e^{12 K^2})$):}
     Closed unconditionally by Theorem~\ref{thm:growing-kn-window} (covering
     both $e^{12 K^2} \le |\alpha_n| \le \sqrt{30 K n}$ and all
-    $|z_n| \ge \sqrt{30 K/n}$ simultaneously!).
+    $|z_n| \ge \sqrt{30 K/n}$ simultaneously).
   \item \emph{Bounded drift ($0 < c \le |\alpha_n| \le C_0(K)$):}
     Passing to a subsequence with $\alpha_n \to \alpha \neq 0$ and
     $a_m^{(n)} \to a_m$, either some $a_m^{(n)} \to 0$ (reducible to smaller
@@ -2623,7 +2679,7 @@ $m = 0, \dots, K-1$, three exhaustive regimes cover every scale $0 < |z_n| \le 1
     degree $K' + 1$ with $F(0) = 0, F'(0) = 1$. If $\max_{0 \le m < K'} |Q_m| \to 0$,
     then every distinct root $r_i$ of $F'$ of multiplicity $\nu_i$ is a root of
     $F$ of multiplicity $\nu_i + 1$, giving (with $z = 0$) at least
-    $1 + \sum_i(\nu_i + 1) \ge K' + 2 > \deg F$ roots, contradiction! Hence
+    $1 + \sum_i(\nu_i + 1) \ge K' + 2 > \deg F$ roots, a contradiction. Hence
     $\max_m |n Q_m| \gtrsim n \to +\infty$.
 \end{itemize}
 \end{proof}
@@ -2642,7 +2698,7 @@ Passing to a further subsequence, $w_0, \dots, w_{K_0-1}$ converge to limits
 with $a_0 = 1$, $1 \le K \le K_0$ nonzero limits, and vanishing tail sum $0$,
 so $P_n'(z) \to \prod_{m=0}^{K-1}(1 - a_m z)$ uniformly on compacts—the
 zero-drift polynomial contradiction from Part~(2) yields $M_n \gtrsim n \to +\infty$,
-contradiction! Thus $\frac{\log L_n}{n} \to 0$.
+a contradiction. Thus $\frac{\log L_n}{n} \to 0$.
 
 \emph{Rescaled Zero-Excess Potential Compactness.}
 Set $\tilde P_n(u) := L_n^{-1} P_n(L_n u)$, $\tilde\zeta_k := \zeta_k/L_n \in \overline{\D}$
@@ -3149,7 +3205,7 @@ $\liminf K_n / \log n > 0$—even for non-Jensen flat potentials (note that
 $\sigma_{\mathrm{NJ}} := \frac{1}{4}\delta_{1/2} + (1 - \frac{1}{4}P_{1/2}(\theta))\frac{d\theta}{2\pi}$
 has $m_p(\sigma_{\mathrm{NJ}}) = 0$ for all $p \ge 1$ yet
 $U_{\sigma_{\mathrm{NJ}}}(2) = -\infty$, proving that flat potentials need not
-satisfy $U_\sigma \ge 0$!). Meanwhile, two short potential-theoretic identities
+satisfy $U_\sigma \ge 0$). Meanwhile, two short potential-theoretic identities
 close almost the entire remaining multi-ray and wide-sector part of
 Residual~(R3-final).
 
@@ -3451,7 +3507,7 @@ Theorem~\ref{thm:w15-delta0-splus}(4) for the $D_n = O(1)$ branch) yields
 $M_n \to +\infty$ (and $z \mapsto -z$ covers $\theta \in (\frac{\pi}{2}, \pi)$).
 \end{proof}
 
-\begin{theorem}[Wave-15 Origin-Corner $\mu = \delta_0$ Endgame: Universal $O(K\log K)$/$O(K)$ Trapping for \textup{(R2-final)} \& Complete Local Exterior-Angle Trichotomy for \textup{(R3-final)}]
+\begin{theorem}[Wave-15 Origin-Corner $\mu = \delta_0$ Closures: Universal $O(K\log K)$/$O(K)$ Trapping for \textup{(R2-final)} \& Complete Local Exterior-Angle Trichotomy for \textup{(R3-final)}]
 \label{thm:w15-delta0-splus}
 Inside the origin-collapsing corner $\mu_n \rightharpoonup \delta_0$:
 \begin{enumerate}
@@ -3552,12 +3608,11 @@ We now prove Main Theorem~\ref{thm:main1} in a \emph{100\% compactness-free,
 Dini-free, fully explicit} form. We first develop the baseline
 $O\big(R_0^{8}\log R_0\big)$ and $O\big(R_0^{6}\log R_0\big)$ architectures
 ($N_0(0.5, 0.5) = 4.39\times 10^{18} \to 4.65\times 10^{12}$), and then in
-Subsection~\ref{subsec:w10-valley-bridge} shatter the exponential lock by two
+Subsection~\ref{subsec:w10-valley-bridge} reduce the exponential lock by two
 further powers to $O\big(R_0^{4}\log R_0\big)$ and overall Main
-Theorem~\ref{thm:main1} to $\mathbf{O\big(R_0^{5}\log R_0\big)}$ with
+Theorem~\ref{thm:main1} to $O\big(R_0^{5}\log R_0\big)$ with
 $R_0 := 1.001\cdot 4^{1/\eta}/\delta$, achieving
-$\mathbf{N_0(0.5, 0.5) = 7.85\times 10^{10}}$ ($10^{10.89}$) — beating
-$10^{75}$ by $64+$ orders of magnitude! Applying Quantitative Conjecture~(P1)
+$N_0(0.5, 0.5) \le 7.85\times 10^{10}$ ($10^{10.89}$). Applying Quantitative Conjecture~(P1)
 \emph{directly to the finite-$n$ empirical measure $\mu_n$} replaces compactness
 by self-contained quantitative theorems.
 
@@ -3717,7 +3772,7 @@ contradiction.
 (ii) Maria-split balance at $w_0 = R_1 \ge 2.35$ gives
 $R_1 c + (R_1\log 2 + 1.75)\alpha \ge 1 - \frac{1}{2 c_1}$, closing Case~A
 ($\alpha = 0$ or $0 \notin \Omega_K$).
-(iii) Case~B ($\Gamma < \gamma_0(R)$) works \emph{directly on $\hat\mu$ (radius $R$, not $R_1$!)}
+(iii) Case~B ($\Gamma < \gamma_0(R)$) works \emph{directly on $\hat\mu$ (radius $R$, not $R_1$)}
 with constant asymmetric strip $S_x := \{1 - 0.16 \le \re(w) \le 1 + 0.30\}$ and
 $y_0 := 0.12$. By the 1-line circle variance identity
 $\int_{\partial D(0, r)}|w - 1|^2\,d\hat\mu \le 3\Delta + 2(\Delta + \Gamma)$,
@@ -3888,7 +3943,7 @@ $(0.10, 0.25)$ & $6464.00$ & $3.28\times 10^7$ & $2.26\times 10^{26}$ &
 \end{table}
 
 % ----------------------------------------------------------------------------
-\subsection{Super-Crushed $O(R_0^{6}\log R_0)$ Effective Threshold:
+\subsection{Refined $O(R_0^{6}\log R_0)$ Effective Threshold:
 $N_0(0.50, 0.50) = 4.65\times 10^{12}$}
 \label{subsec:w9-supercrusher}
 % ----------------------------------------------------------------------------
@@ -3900,9 +3955,9 @@ $\Gamma_0$-adaptive linear exterior containment ($R_{1,\mathrm{s}} = 6 R + 9$),
 and upgrading Step~1 and Lock~2 simultaneously drops the asymptotic exponent of
 Main Theorem~\ref{thm:main1} by two full powers of $R_0$—and slashes
 $N_0(0.50, 0.50)$ by nearly six orders of magnitude ($9.44\times 10^5\times$)
-from $4.39\times 10^{18}$ to $\mathbf{4.65\times 10^{12}}$!
+from $4.39\times 10^{18}$ to $4.65\times 10^{12}$.
 
-\begin{theorem}[Super-Crushed $O(R_0^{6}\log R_0)$ Unconditional Effective Main Theorem~1]
+\begin{theorem}[Refined $O(R_0^{6}\log R_0)$ Unconditional Effective Main Theorem~1]
 \label{thm:w9-supercrusher}
 For every $\delta, \eta \in (0, 1]$, define the sharpened Lock-3 radius
 $R_0(\delta, \eta) := \frac{1.001\cdot 4^{1/\eta}}{\delta}$ (e.g.\
@@ -3976,9 +4031,9 @@ $R_0(0.50, 0.50) = 32.03$).
       3.05\,e^{-\frac{n-1}{200 R^2}} &\le 0.02\,\widetilde\Delta_*,
       &6.5 R n^2 e^{-0.999 c_*''(n-1)} &\le 0.02\,\widetilde\Delta_*
     \end{align*}
-    (the $M_{2+}$ factor cancels identically!). Assembling the three regimes
+    (the $M_{2+}$ factor cancels identically). Assembling the three regimes
     yields $N_0''(\delta, \eta) = O\big(R_0^{6}\log R_0\big)$ with
-    $\mathbf{N_0''(0.50, 0.50) = 4.65\times 10^{12}}$ (Table~\ref{tab:effective-N0-w9}).
+    $N_0''(0.50, 0.50) = 4.65\times 10^{12}$ (Table~\ref{tab:effective-N0-w9}).
 \end{enumerate}
 \end{theorem}
 
@@ -4042,7 +4097,7 @@ showing $R_1 = (1 - o(1)) R^2$ is globally sharp at large $\Gamma_0$.)
 
 (4) Splitting $[0, 1/R]$ at $z_1 := \frac{1}{100 R}$ and keeping the second-order
 term $a(u) := -\frac{n-1}{2} m_2 u^2$ gives main term $|1 - \frac{m_2 R^2}{n-1}|
-\ge 1 - \frac{M_{2+}}{n-1}$ (cancelling $M_{2+}$ against $\Delta \ge M_{2+}\widetilde\Delta_*$!)
+\ge 1 - \frac{M_{2+}}{n-1}$ (cancelling $M_{2+}$ against $\Delta \ge M_{2+}\widetilde\Delta_*$)
 and remainder $\le \frac{3.08 R^4 + 2.07 R^3}{(n-1)^2} + 3.05 e^{-(n-1)/(200 R^2)}$,
 while Sard's theorem at $M \in (e^{-c_*''(n-1)}, e^{-0.999 c_*''(n-1)})$ gives
 $L(\gamma) < 6.5 R n$. For Lock~2 ($V \le 0.15$), Branch~1a ($R \le 1.05$) closes
@@ -4053,8 +4108,8 @@ and Branch~2 scales as $O(R^4)$, closing all $n \ge \lceil 200 R^4\rceil + 35000
 
 \begin{table}[ht]
 \centering
-\caption{Super-crushed $O(R_0^{6}\log R_0)$ unconditional thresholds
-$N_0''(\delta, \eta)$ from Theorem~\ref{thm:w9-supercrusher} (verified by
+\caption{Refined $O(R_0^{6}\log R_0)$ unconditional thresholds
+$N_0''(\delta, \eta)$ from Theorem~\ref{thm:w9-supercrusher} (checked by
 \texttt{scripts/verify\_wave9\_supercrusher.py}).}
 \label{tab:effective-N0-w9}
 \small
@@ -4094,14 +4149,14 @@ precisely then, $U_{\hat\mu}(z) = -\re(z) - \frac{1}{2}\re(m_2 z^2)
 negative valley inside $\mathcal{W}_{-c}(\hat\mu)$ reaching a point
 $w_{\mathrm{deep}} \in \mathcal{W}_{-c}(\hat\mu)$ ($|w_{\mathrm{deep}}| \ge 1.538 R$)
 whose depth-to-radius ratio $-h_{\hat\mu}(w_{\mathrm{deep}})/R_1^2$ is
-universally $\Omega(R^{-4})$! Pairing this Valley Bridge with a 15-tier
+universally $\Omega(R^{-4})$. Pairing this Valley Bridge with a 15-tier
 Cantelli--Parseval USGC, 2-tier AM--GM linear containment, zero-gap Disjoint-Max
-Case~B, and Chebyshev-free $V_{\mathrm{cut}} = 0.55$ Lock~2 shatters
+Case~B, and Chebyshev-free $V_{\mathrm{cut}} = 0.55$ Lock~2 reduces
 $N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$ by two full powers to $O(R_0^4\log R_0)$
-and overall $N_0(\delta, \eta)$ to $\mathbf{O(R_0^5\log R_0)}$, driving
-$\mathbf{N_0(0.50, 0.50) = 7.85\times 10^{10}}$ ($59.3\times$ below
+and overall $N_0(\delta, \eta)$ to $O(R_0^5\log R_0)$, yielding
+$N_0(0.50, 0.50) \le 7.85\times 10^{10}$ ($59.3\times$ below
 Theorem~\ref{thm:w9-supercrusher}, and $81{,}213\times$ smaller at
-$(0.10, 0.25)$)!
+$(0.10, 0.25)$).
 
 \begin{theorem}[Valley-Bridge $O(R_0^{5}\log R_0)$ Unconditional Effective Main Theorem~1]
 \label{thm:w10-valley-bridge}
@@ -4155,17 +4210,17 @@ Theorem~\ref{thm:w9-supercrusher}(1).
       \qquad \Big(C_4(32.03) = 0.01357,\;\; \inf_{R \ge 1.24} C_4(R) > 0.0024\Big),
     \]
     lifting $c_*'''(R)$ unconditionally from $\Omega(R^{-6})$ to
-    $\mathbf{\Omega(R^{-4})}$ and shattering $N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$
-    from $O(R_0^6\log R_0)$ to $\mathbf{O(R_0^4\log R_0)}$.
+    $\Omega(R^{-4})$ and reducing $N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$
+    from $O(R_0^6\log R_0)$ to $O(R_0^4\log R_0)$.
   \item \textbf{(Chebyshev-Free $V_{\mathrm{cut}} = 0.55$ Lock~2 \& $O(R_0^5\log R_0)$ Main Theorem~1)}
     Since $\frac{1}{n-1}\sum \re\tilde w_k = 1 > \tau_2 = 0.83$ guarantees
     $S \neq \emptyset$ without Chebyshev's inequality, Lock~2 upgrades to
     $V_{\mathrm{cut}} = 0.55$ ($R_{\min} = \sqrt{1.55} > 1.24$) for all
     $n \ge N_{\mathrm{Lock\,2}}'''(R) := \lceil 140 R^4\rceil + 60000$.
     Combining with $0.98$-allocated 2nd-order Step~1 yields
-    $N_0'''(\delta, \eta) = \mathbf{O(R_0^{5}\log R_0)}$ with
-    $\mathbf{N_0'''(0.50, 0.50) = 7.85\times 10^{10}}$
-    (Table~\ref{tab:effective-N0-w10}).
+    $N_0'''(\delta, \eta) = O(R_0^{5}\log R_0)$ with
+    $N_0'''(0.50, 0.50) \le 7.85\times 10^{10}$
+    (Tables~\ref{tab:effective-N0-w10}--\ref{tab:constant-traceability}).
 \end{enumerate}
 \end{theorem}
 
@@ -4194,6 +4249,35 @@ $(0.10, 0.25)$ & $2562.56$ & $4.93\times 10^{11}$ & $6.04\times 10^{15}$ &
   $1.51\times 10^{19}$ & $2.56\times 10^{19}$ & $\mathbf{10^{19.41}}$ \\
 \bottomrule
 \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Line-by-line constant traceability for $N_0'''(0.50, 0.50) \le 7.85\times 10^{10}$
+(certified as a single unified theorem \texttt{effective\_N0\_half\_half\_le\_7\_85e10}
+in \texttt{lean/DualSmaleAsymptotic/MainTheoremAndLock3.lean}).}
+\label{tab:constant-traceability}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+Quantity & Explicit Formula & Value at $(0.5, 0.5)$ & Provenance \\
+\midrule
+$R_0$ & $1.001\cdot 4^{1/\eta}/\delta$ & $32.032$ & Exact-Exponential Rouch\'e Lock~3 (Thm.~\ref{thm:w9-supercrusher}(1)) \\
+$N_{\mathrm{Lock\,3}}''$ & $\lceil 75000\,R_0^2\rceil + 1000$ & $7.70\times 10^7$ & Thm.~\ref{thm:w9-supercrusher}(1) (Lock~3 closure for $|m_1^{(n)}| \le 1/R_0$) \\
+$V_{\mathrm{cut}}, R_{\min}$ & $0.55,\; \sqrt{1 + V_{\mathrm{cut}}}$ & $0.55,\; 1.245$ & Chebyshev-free Lock~2 (Thm.~\ref{thm:w10-valley-bridge}(4)) \\
+$N_{\mathrm{Lock\,2}}'''$ & $\lceil 140\,R_0^4\rceil + 60000$ & $1.47\times 10^8$ & Thm.~\ref{thm:w10-valley-bridge}(4) (Lock~2 closure for $V \le 0.55$) \\
+$R_{1,\mathrm{t1}}, R_{1,\mathrm{t2}}$ & $\max(2.5 R_0, 80.5),\; 4.5 R_0 + 24$ & $80.5,\; 168.14$ & 2-tier AM--GM linear containment (Thm.~\ref{thm:w10-valley-bridge}(2)) \\
+$\gamma_0(R_0)$ & $(26 R_0^2 + 115 R_0 + 620)^{-1}$ & $3.228\times 10^{-5}$ & Disjoint-Max Case~B (Thm.~\ref{thm:w10-valley-bridge}(2)) \\
+$m_{f,\mathrm{sc}}$ & $15$-tier Cantelli--Parseval USGC & $\ge 0.05944$ & Partitioned $\tau$-spectrum USGC (Thm.~\ref{thm:w10-valley-bridge}(1)) \\
+$C_4(R_0)$ & $4$-band $(m_2, m_3)$ Valley Bridge & $\ge 0.013566$ & Valley Bridge turning-arc factorization (Thm.~\ref{thm:w10-valley-bridge}(3)) \\
+$c_*'''(R_0)$ & $\dfrac{(C_4/R_0^4)\,m_{f,\mathrm{sc}}}{\log 2 + 0.37/R_{1,\mathrm{t1}}^2 + 1/R_0}$ & $\ge 1.057\times 10^{-9}$ & Maria-split level (Thm.~\ref{thm:w10-valley-bridge}(3); \texttt{ValleyBridge\allowbreak Core.lean}) \\
+$\Delta_{\mathrm{lo}}$ & $0.98$-allocated step-1 escape margin & $\ge 3.268\times 10^{-10}$ & Quantitative P1 + Case~B coupling (\texttt{ValleyBridge\allowbreak Core.lean}) \\
+$N_{\mathrm{Lock\,1}}^{\mathrm{alg}}$ & $\lceil (0.98\,\Delta_{\mathrm{lo}})^{-1}\rceil + 2$ & $3.12\times 10^9$ & Algebraic error allocation (Thm.~\ref{thm:w10-valley-bridge}(4)) \\
+$N_{\mathrm{Lock\,1}}^{\mathrm{exp}}$ & $\frac{1}{0.999\,c_*'''}\log\!\frac{6.5 R_0 N^2}{0.004\,\Delta_{\mathrm{lo}}} + 1$ & $\le 7.85\times 10^{10}$ & Fixed point certified in Lean (\texttt{effective\_N0\_\allowbreak half\_half\_\allowbreak le\_7\_85e10}) \\
+\midrule
+$N_0'''(0.5, 0.5)$ & $\max(N_{\mathrm{L3}}, N_{\mathrm{L2}}, N_{\mathrm{L1}}^{\mathrm{alg}}, N_{\mathrm{L1}}^{\mathrm{exp}})$ & $\mathbf{\le 7.85\times 10^{10}}$ & Unified Lean certificate in \texttt{MainTheorem\allowbreak AndLock3.lean} \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
 % ============================================================================
@@ -4241,10 +4325,25 @@ Every case yields a contradiction, completing the proof.
 
 \subsection{Reproducible High-Precision Numerical Verification}
 
-Every quantitative theorem, identity, and boundary edge case in this paper has
-been independently checked by standalone Python/\texttt{mpmath}/\texttt{SymPy}
-verification scripts included in the repository's \texttt{scripts/} directory
-(Table~\ref{tab:verification}), with zero violations across all suites.
+The repository's \texttt{scripts/} directory contains $26$ standalone
+Python/\texttt{mpmath}/\texttt{SymPy} scripts (Tables~\ref{tab:verification}--\ref{tab:verification3}),
+$25$ of which run automatically in GitHub Actions CI on every push and pull
+request. It is important to distinguish the role of these scripts from the
+analytic proofs:
+\begin{itemize}
+  \item \emph{Numerical consistency and stress tests} (e.g.\ \texttt{verify\_multiconn.py},
+    \texttt{verify\_lock2.py}, \texttt{verify\_lock3.py}, \texttt{verify\_steepest\_descent.py},
+    \texttt{verify\_effective\_lock1.py}, \texttt{verify\_wave15\_delta0\_splus.py}):
+    these independently check intermediate inequalities, identities, and
+    adversarial polynomial families at 40--600 decimal digits, providing
+    empirical sanity checks rather than proofs of Main Theorems~1--4.
+  \item \emph{Outward-rounded interval certifications} (e.g.\ \texttt{verify\_wave10\_case2.py}
+    through \texttt{verify\_wave15\_n11\_walla.py}): these use \texttt{mpmath.iv}
+    and outward-rounded branch-and-bound to certify explicit finite-dimensional
+    inequalities (such as $\Phi_{M_2}$, $F_{\mathrm{Eik}}$, bidisk Shilov
+    covers, and LP weak-duality bounds) invoked by the finite-degree and
+    Deep-Case-2 propositions in Section~\ref{sec:lock3}.
+\end{itemize}
 
 \begin{table}[ht]
 \centering
@@ -4366,7 +4465,7 @@ Script & Target & Scope \& Precision & Result \\
 
 \begin{table}[ht]
 \centering
-\caption{Reproducible verification suites (\texttt{scripts/}): Part~III (Waves~11--14 Endgame, GWS, Conformal-Eikonal, \& Unconditional $n = 10$).}
+\caption{Reproducible verification suites (\texttt{scripts/}): Part~III (Waves~11--15 Origin-Corner, GWS, Conformal-Eikonal, \& Methodological $n = 10, 11$ Tests).}
 \label{tab:verification3}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}l l X c@{}}
@@ -4456,7 +4555,7 @@ non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
     equilibrium clouds $\omega_E$ with local exterior angle $\beta_{\max} > \pi$
     (curved Jordan arcs, $240^\circ$--$359^\circ$ horseshoes/crescents/spirals,
     local half-plane trees, fractal dendrites --- zero global half-plane
-    assumption!), \emph{100\%} of UI sequences on arbitrary $360^\circ$
+    assumption), \emph{100\%} of UI sequences on arbitrary $360^\circ$
     asymmetric $\beta_{\max} < \pi$ stars/trees/continua, all $D_n = O(1)$
     minimal-type entire limits, and shifted-Chebyshev models at
     $\beta_{\max} = \pi$. Only knife-edge $\beta_{\max} = \pi$ smooth curved
@@ -4466,25 +4565,35 @@ non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
     lemniscate contains an open half-disk germ at~$0$ survive.
 \end{enumerate}
 
-\paragraph{Pure-kernel Lean~4.36.0 formalization.}
-The companion directory \texttt{lean/} formalizes and machine-verifies
-$506$ core theorems across twenty-five Lean~4.36.0 / Mathlib4 modules
-(\texttt{Basic}, \texttt{WeierstrassAndStability}, \texttt{OriginCornerAlgebra},
-\texttt{CapacityTruncation}, \texttt{ACFAlgebra}, \texttt{GoldenAndBernoulli},
-\texttt{CesaroFejerHalfDisk}, \texttt{CenteredLocalBallCore},
-\texttt{EffectiveLockCore}, \texttt{PerturbedACFCore},
-\texttt{GraceHeawoodUnivalence}, \texttt{EffectiveThresholdAssembly},
-\texttt{N0CrusherCore}, \texttt{RGCascadeAndU0Core},
-\texttt{SuperCrusherCore}, \texttt{FinalClosuresCore},
-\texttt{ValleyBridgeCore}, \texttt{Case2AndMasterMeasureCore},
-\texttt{RealAndKStarCore}, \texttt{LocalACFAndZeroMeanCore},
-\texttt{DeepCase2Core}, \texttt{Wave12GWSAndUnivalenceCore},
-\texttt{Wave13ConformalEikonalCore}, \texttt{Wave14FejerAndWallACore}, and
-\texttt{Wave15Delta0AndWallACore}),
-verified 100\% green on GitHub Actions CI with zero \texttt{sorry}, zero
-\texttt{admit}, zero \texttt{native\_decide}, and an automated
-\texttt{\#print axioms} gate (\texttt{CheckAxioms.lean}) enforcing strictly
-standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\paragraph{Pure-kernel Lean~4.36.0 formalization (scope and boundary).}
+Main Theorems~1--4 are proved on paper in Sections~\ref{sec:setup}--\ref{sec:effective}.
+To machine-check the algebraic, real-analytic, and threshold-assembly backbone,
+the companion directory \texttt{lean/} formalizes $521$ auxiliary lemmas and
+polynomial-level assembly theorems across twenty-six Lean~4.36.0 / Mathlib4
+modules (\texttt{Basic}, \texttt{WeierstrassAndStability},
+\texttt{OriginCornerAlgebra}, \texttt{CapacityTruncation}, \texttt{ACFAlgebra},
+\texttt{GoldenAndBernoulli}, \texttt{CesaroFejerHalfDisk},
+\texttt{CenteredLocalBallCore}, \texttt{EffectiveLockCore},
+\texttt{PerturbedACFCore}, \texttt{GraceHeawoodUnivalence},
+\texttt{EffectiveThresholdAssembly}, \texttt{N0CrusherCore},
+\texttt{RGCascadeAndU0Core}, \texttt{SuperCrusherCore},
+\texttt{FinalClosuresCore}, \texttt{ValleyBridgeCore},
+\texttt{Case2AndMasterMeasureCore}, \texttt{RealAndKStarCore},
+\texttt{LocalACFAndZeroMeanCore}, \texttt{DeepCase2Core},
+\texttt{Wave12GWSAndUnivalenceCore}, \texttt{Wave13ConformalEikonalCore},
+\texttt{Wave14FejerAndWallACore}, \texttt{Wave15Delta0AndWallACore}, and
+\texttt{MainTheoremAndLock3}). In particular, \texttt{MainTheoremAndLock3.lean}
+formulates Main Theorem~1 and proves Lock~3 (Main Theorem~4) for an actual
+Mathlib polynomial $P \in \C[X]$ (via the exact FTC bridge
+\texttt{eval\_div\_eq\_dualSmaleQ\_poly}), explicitly naming the remaining
+complex-analytic lock inputs (\texttt{Lock3CapacityAnalyticInput},
+\texttt{Lock2EffectiveAnalyticHyp}, and \texttt{Lock1EffectiveAnalyticHyp}),
+and proves the single unified threshold bound
+\texttt{effective\_N0\_half\_half\_le\_7\_85e10} ($N_0'''(\frac{1}{2}, \frac{1}{2}) \le 7.85\times 10^{10}$).
+The full Lean build and \texttt{\#print axioms} gate (\texttt{CheckAxioms.lean})
+pass 100\% green on GitHub Actions CI with zero \texttt{sorry}, zero
+\texttt{admit}, zero \texttt{native\_decide}, and strictly standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]}.
 
 % ============================================================================
 \begin{thebibliography}{99}
@@ -4530,15 +4639,17 @@ preprint and Lean~4 formalization (2026),
 
 \bibitem{Besevic2026N11}
 I.~Besevic,
-\emph{Pure-kernel Lean~4 all-degree Stage-0 analytic foundation and
-degree-$11$ architecture for the Dual Smale mean value conjecture},
-Lean~4 formalization (2026),
+\emph{Unconditional proof of the Dual Smale mean value conjecture for
+degree $n = 11$ via Lean~4 and sound outward-rounded interval certification},
+preprint, Lean~4 formalization, and Zenodo dataset (2026),
+DOI:~\texttt{10.5281/zenodo.24799213},
 \url{https://github.com/ivan-fr/dual-smale-n11}.
 
 \bibitem{Dubinin2019}
 V.~N.~Dubinin,
 \emph{On the dual mean-value conjecture for complex polynomials},
-Math.\ Notes \textbf{106} (2019), no.~1, 134--137.
+Math.\ Notes \textbf{106} (2019), no.~1, 133--135
+(transl.\ from Mat.\ Zametki \textbf{106} (2019), no.~1, 134--137).
 
 \bibitem{DubininSugawa2009}
 V.~N.~Dubinin and T.~Sugawa,
@@ -4578,12 +4689,12 @@ J.\ Math.\ Anal.\ Appl.\ \textbf{556} (2026), Part~2, 130108.
 \bibitem{Ng2007}
 T.~W.~Ng,
 \emph{Smale's mean value conjecture for odd polynomials},
-J.\ Aust.\ Math.\ Soc.\ \textbf{75} (2003), 409--427.
+J.\ Aust.\ Math.\ Soc.\ \textbf{75} (2003), no.~3, 409--411.
 
 \bibitem{NgZhang2016}
 T.~W.~Ng and Y.~Zhang,
 \emph{Smale's mean value conjecture for finite Blaschke products},
-preprint (2016).
+J.\ Anal.\ \textbf{24} (2016), no.~2, 331--345; arXiv:1609.00170.
 
 \bibitem{SaffTotik1997}
 E.~B.~Saff and V.~Totik,
@@ -4603,7 +4714,7 @@ arXiv:2510.16875 (2025).
 \bibitem{Tao2022}
 T.~Tao,
 \emph{Sendov's conjecture for sufficiently high degree polynomials},
-Acta Math.\ \textbf{229} (2022), no.~2, 341--392.
+Acta Math.\ \textbf{229} (2022), no.~2, 347--392.
 
 \bibitem{Tischler1989}
 D.~Tischler,
