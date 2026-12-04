@@ -217,8 +217,19 @@ private lemma w14_exp_taylor_le :
     have hc : ContinuousOn
         (fun t : ℝ => Real.exp t - ∑ k ∈ Finset.range N, t ^ k / (Nat.factorial k : ℝ))
         (Set.uIcc (0 : ℝ) x) := by
-      have hpoly_c : Continuous (fun t : ℝ => ∑ k ∈ Finset.range N, t ^ k / (Nat.factorial k : ℝ)) :=
-        continuous_finset_sum _ (fun k _ => (continuous_id.pow k).div_const _)
+      have hpoly_c : Continuous (fun t : ℝ => ∑ k ∈ Finset.range N, t ^ k / (Nat.factorial k : ℝ)) := by
+        have hstep_c : ∀ M : ℕ, Continuous (fun t : ℝ => ∑ k ∈ Finset.range M, t ^ k / (Nat.factorial k : ℝ)) := by
+          intro M
+          induction M with
+          | zero => simpa using continuous_const
+          | succ M ih =>
+            have hf : (fun t : ℝ => ∑ k ∈ Finset.range (M + 1), t ^ k / (Nat.factorial k : ℝ)) =
+                fun t : ℝ => (∑ k ∈ Finset.range M, t ^ k / (Nat.factorial k : ℝ)) +
+                  t ^ M / (Nat.factorial M : ℝ) := by
+              ext t; exact Finset.sum_range_succ _ M
+            rw [hf]
+            exact ih.add ((continuous_id.pow M).div_const _)
+        exact hstep_c N
       exact (Real.continuous_exp.sub hpoly_c).continuousOn
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
     have hnn : 0 ≤ ∫ t in (0 : ℝ)..x,
@@ -707,8 +718,9 @@ private lemma w14_fin_telescope :
     ∀ (m : ℕ) (f : ℕ → ℝ), ∑ k : Fin m, (f (k.1 + 1) - f k.1) = f m - f 0
   | 0, f => by simp
   | m + 1, f => by
-    rw [Fin.sum_univ_castSucc, w14_fin_telescope m f]
-    simp only [Fin.val_last]
+    rw [Fin.sum_univ_castSucc]
+    simp only [Fin.val_castSucc, Fin.val_last]
+    rw [w14_fin_telescope m f]
     ring
 
 private lemma w14_fin_succ_telescope :
@@ -812,7 +824,7 @@ theorem step_function_prefix_dichotomy_existence {m R : ℕ}
   push_neg at hno
   set W : ℕ → ℝ := prefixWeightSum w_abs
   have hW0 : W 0 = 0 := w14_prefixWeightSum_zero w_abs
-  have hWm : W m = 1 := by rw [w14_prefixWeightSum_full w_abs, hw_sum]
+  have hWm : W m = 1 := by dsimp only [W]; rw [w14_prefixWeightSum_full w_abs, hw_sum]
   have hW_step : ∀ k : Fin m, W (k.1 + 1) = W k.1 + w_abs k := w14_prefixWeightSum_step w_abs
   have hW_nn : ∀ k : ℕ, 0 ≤ W k := by
     intro k
@@ -837,7 +849,8 @@ theorem step_function_prefix_dichotomy_existence {m R : ℕ}
             w14Clamp (u r.castSucc) (u r.succ) (W k.1) := by
       intro k
       exact w14Overlap_eq_clamp_sub (by rw [hW_step k]; linarith [hw_nn k]) (hu_mono r)
-    rw [Finset.sum_congr rfl (fun k _ => hterm k), w14_fin_telescope m, hW0, hWm]
+    rw [Finset.sum_congr rfl (fun k _ => hterm k),
+      w14_fin_telescope m (fun t => w14Clamp (u r.castSucc) (u r.succ) (W t)), hW0, hWm]
     have h0_le : 0 ≤ u r.castSucc := by
       rw [← hu0]; exact w14_grid_mono hu_mono (Fin.zero_le _)
     have h1_ge : u r.succ ≤ 1 := le_trans (w14_grid_mono hu_mono (Fin.le_last _)) hu_top
@@ -859,7 +872,8 @@ theorem step_function_prefix_dichotomy_existence {m R : ℕ}
         rw [min_comm, max_comm (W k.1)]
       rw [hcomm]
       exact w14Overlap_eq_clamp_sub (hu_mono r) (by rw [hW_step k]; linarith [hw_nn k])
-    rw [Finset.sum_congr rfl (fun r _ => hsymm r), w14_fin_succ_telescope R]
+    rw [Finset.sum_congr rfl (fun r _ => hsymm r),
+      w14_fin_succ_telescope R (fun i => w14Clamp (W k.1) (W (k.1 + 1)) (u i))]
     have hclamp_le : w14Clamp (W k.1) (W (k.1 + 1)) (u (Fin.last R)) ≤ W (k.1 + 1) :=
       min_le_right _ _
     have hclamp_ge : W k.1 ≤ w14Clamp (W k.1) (W (k.1 + 1)) (u 0) := by
@@ -961,7 +975,7 @@ theorem step_function_prefix_dichotomy_minimal {m R : ℕ}
     (1 - u r_star.succ < ((m + 1 : ℕ) : ℝ) * w_abs k_star) := by
   set W : ℕ → ℝ := prefixWeightSum w_abs
   have hW0 : W 0 = 0 := w14_prefixWeightSum_zero w_abs
-  have hWm : W m = 1 := by rw [w14_prefixWeightSum_full w_abs, hw_sum]
+  have hWm : W m = 1 := by dsimp only [W]; rw [w14_prefixWeightSum_full w_abs, hw_sum]
   have hW_step : ∀ k : Fin m, W (k.1 + 1) = W k.1 + w_abs k := w14_prefixWeightSum_step w_abs
   have hW_nn : ∀ k : ℕ, 0 ≤ W k := by
     intro k
@@ -1000,10 +1014,16 @@ theorem step_function_prefix_dichotomy_minimal {m R : ℕ}
   have hpart2 :
       ∑ r : Fin R, (if r.1 < r_star.1 then (u r.succ - u r.castSucc) * (1 - Real.cos (γ r)) else 0) ≤
         ∑ j : Fin m, (if j.1 < k_star.1 then w_abs j * (1 - Real.cos (φ j)) else 0) := by
-    have hov_sum_k : ∀ r : Fin R, r.1 < r_star.1 →
-        ∑ j : Fin m, (if j.1 < k_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0) =
+    let S_R : Finset (Fin R) := Finset.univ.filter (fun r : Fin R => r.1 < r_star.1)
+    let S_m : Finset (Fin m) := Finset.univ.filter (fun j : Fin m => j.1 < k_star.1)
+    rw [← Finset.sum_filter, ← Finset.sum_filter]
+    change ∑ r ∈ S_R, (u r.succ - u r.castSucc) * (1 - Real.cos (γ r)) ≤
+      ∑ j ∈ S_m, w_abs j * (1 - Real.cos (φ j))
+    have hov_sum_k : ∀ r ∈ S_R,
+        ∑ j ∈ S_m, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) =
           u r.succ - u r.castSucc := by
       intro r hr
+      have hr_lt : r.1 < r_star.1 := (Finset.mem_filter.mp hr).2
       have hur_le : u r.succ ≤ W k_star.1 := by
         have hle_idx : r.succ ≤ r_star.castSucc := by
           change r.1 + 1 ≤ r_star.1; omega
@@ -1017,8 +1037,10 @@ theorem step_function_prefix_dichotomy_minimal {m R : ℕ}
           le_trans (min_le_right _ _) (le_trans hle (le_max_left _ _))
         exact max_eq_left (by linarith)
       have hall :
-          ∑ j : Fin m, (if j.1 < k_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0) =
+          ∑ j ∈ S_m, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) =
             ∑ j : Fin m, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) := by
+        dsimp only [S_m]
+        rw [Finset.sum_filter]
         refine Finset.sum_congr rfl (fun j _ => ?_)
         split_ifs with hj
         · rfl
@@ -1029,92 +1051,80 @@ theorem step_function_prefix_dichotomy_minimal {m R : ℕ}
             w14Clamp (u r.castSucc) (u r.succ) (W (j.1 + 1)) -
               w14Clamp (u r.castSucc) (u r.succ) (W j.1) :=
         fun j => w14Overlap_eq_clamp_sub (by rw [hW_step j]; linarith [hw_nn j]) (hu_mono r)
-      rw [Finset.sum_congr rfl (fun j _ => hterm j), w14_fin_telescope m, hW0, hWm]
+      rw [Finset.sum_congr rfl (fun j _ => hterm j),
+        w14_fin_telescope m (fun t => w14Clamp (u r.castSucc) (u r.succ) (W t)), hW0, hWm]
       have h0_le : 0 ≤ u r.castSucc := by rw [← hu0]; exact w14_grid_mono hu_mono (Fin.zero_le _)
       have h1_ge : u r.succ ≤ 1 := le_trans (w14_grid_mono hu_mono (Fin.le_last _)) hu_top
       unfold w14Clamp
       rw [max_eq_left (le_trans (hu_mono r) h1_ge), min_eq_right h1_ge,
         max_eq_right h0_le, min_eq_left (hu_mono r)]
-    have hov_sum_r : ∀ j : Fin m,
-        ∑ r : Fin R, (if r.1 < r_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0) ≤
-          w_abs j := by
-      intro j
-      calc ∑ r : Fin R, (if r.1 < r_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0)
-          ≤ ∑ r : Fin R, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) :=
-            Finset.sum_le_sum (fun r _ => by split_ifs <;> [exact le_rfl; exact w14Overlap_nonneg _ _ _ _])
-        _ = ∑ r : Fin R, (w14Clamp (W j.1) (W (j.1 + 1)) (u r.succ) -
-              w14Clamp (W j.1) (W (j.1 + 1)) (u r.castSucc)) := by
-            refine Finset.sum_congr rfl (fun r _ => ?_)
-            have hcomm : w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) =
-                w14Overlap (u r.castSucc) (u r.succ) (W j.1) (W (j.1 + 1)) := by
-              unfold w14Overlap; rw [min_comm, max_comm (W j.1)]
-            rw [hcomm]
-            exact w14Overlap_eq_clamp_sub (hu_mono r) (by rw [hW_step j]; linarith [hw_nn j])
-        _ = w14Clamp (W j.1) (W (j.1 + 1)) (u (Fin.last R)) -
-              w14Clamp (W j.1) (W (j.1 + 1)) (u 0) := w14_fin_succ_telescope R _
-        _ ≤ w_abs j := by
-            have h1 : w14Clamp (W j.1) (W (j.1 + 1)) (u (Fin.last R)) ≤ W (j.1 + 1) := min_le_right _ _
-            have h2 : W j.1 ≤ w14Clamp (W j.1) (W (j.1 + 1)) (u 0) :=
-              le_min (le_max_right _ _) (by rw [hW_step j]; linarith [hw_nn j])
-            rw [hW_step j] at h1
-            linarith
-    have hpt : ∀ (r : Fin R) (j : Fin m),
-        (if r.1 < r_star.1 then
-          (if j.1 < k_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0) *
-            (1 - Real.cos (γ r)) else 0) ≤
-        (if j.1 < k_star.1 then
-          (if r.1 < r_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0) *
-            (1 - Real.cos (φ j)) else 0) := by
-      intro r j
-      by_cases hr : r.1 < r_star.1
-      · by_cases hj : j.1 < k_star.1
-        · simp only [if_pos hr, if_pos hj]
-          rcases eq_or_lt_of_le (w14Overlap_nonneg (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ)) with
-            hov0 | hov_pos
-          · rw [← hov0, zero_mul, zero_mul]
-          · have hlt_ur : W j.1 < u r.succ := by
-              unfold w14Overlap at hov_pos
-              have hpos : 0 < min (W (j.1 + 1)) (u r.succ) - max (W j.1) (u r.castSucc) := by
-                by_contra h; push_neg at h; rw [max_eq_left h] at hov_pos; exact lt_irrefl 0 hov_pos
-              linarith [le_max_left (W j.1) (u r.castSucc), min_le_right (W (j.1 + 1)) (u r.succ)]
-            have hlt_top : W j.1 < u (Fin.last R) :=
-              lt_of_lt_of_le hlt_ur (w14_grid_mono hu_mono (Fin.le_last _))
-            obtain ⟨r₀, hr₀_lo, hr₀_hi⟩ := w14_find_bin R u hu_mono (by rw [hu0]; exact hW_nn j.1) hlt_top
-            have hr₀_le_r : r₀ ≤ r := by
-              by_contra hgt; push_neg at hgt
-              have hsucc_le : r.succ ≤ r₀.castSucc := by
-                change r.1 + 1 ≤ r₀.1; have : r.1 < r₀.1 := hgt; omega
-              linarith [w14_grid_mono hu_mono hsucc_le]
-            have hle := le_trans (hcos_anti r₀ r hr₀_le_r) (le_of_lt (hmin j r₀ hj hr₀_lo hr₀_hi))
-            exact mul_le_mul_of_nonneg_left hle (le_of_lt hov_pos)
-        · simp [hj]
-      · simp [hr]
-    calc ∑ r : Fin R, (if r.1 < r_star.1 then (u r.succ - u r.castSucc) * (1 - Real.cos (γ r)) else 0)
-        = ∑ r : Fin R, ∑ j : Fin m,
-            (if r.1 < r_star.1 then
-              (if j.1 < k_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0) *
-                (1 - Real.cos (γ r)) else 0) := by
-          refine Finset.sum_congr rfl (fun r _ => ?_)
-          by_cases hr : r.1 < r_star.1
-          · simp only [if_pos hr]
-            rw [← Finset.sum_mul, hov_sum_k r hr]
-          · simp [hr]
-      _ ≤ ∑ r : Fin R, ∑ j : Fin m,
-            (if j.1 < k_star.1 then
-              (if r.1 < r_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0) *
-                (1 - Real.cos (φ j)) else 0) :=
-          Finset.sum_le_sum (fun r _ => Finset.sum_le_sum (fun j _ => hpt r j))
-      _ = ∑ j : Fin m, ∑ r : Fin R,
-            (if j.1 < k_star.1 then
-              (if r.1 < r_star.1 then w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) else 0) *
-                (1 - Real.cos (φ j)) else 0) := Finset.sum_comm
-      _ ≤ ∑ j : Fin m, (if j.1 < k_star.1 then w_abs j * (1 - Real.cos (φ j)) else 0) := by
-          refine Finset.sum_le_sum (fun j _ => ?_)
-          by_cases hj : j.1 < k_star.1
-          · simp only [if_pos hj]
-            rw [← Finset.sum_mul]
-            exact mul_le_mul_of_nonneg_right (hov_sum_r j) (by linarith [Real.cos_le_one (φ j)])
-          · simp [hj]
+    have hov_sum_r : ∀ j ∈ S_m,
+        ∑ r ∈ S_R, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) ≤ w_abs j := by
+      intro j _
+      have hsub : ∑ r ∈ S_R, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) ≤
+          ∑ r : Fin R, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) :=
+        Finset.sum_le_univ_sum_of_nonneg (fun r => w14Overlap_nonneg _ _ _ _)
+      have htot : ∑ r : Fin R, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) =
+          w14Clamp (W j.1) (W (j.1 + 1)) (u (Fin.last R)) -
+            w14Clamp (W j.1) (W (j.1 + 1)) (u 0) := by
+        have hsymm : ∀ r : Fin R,
+            w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) =
+              w14Clamp (W j.1) (W (j.1 + 1)) (u r.succ) -
+                w14Clamp (W j.1) (W (j.1 + 1)) (u r.castSucc) := by
+          intro r
+          have hcomm : w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) =
+              w14Overlap (u r.castSucc) (u r.succ) (W j.1) (W (j.1 + 1)) := by
+            unfold w14Overlap; rw [min_comm, max_comm (W j.1)]
+          rw [hcomm]
+          exact w14Overlap_eq_clamp_sub (hu_mono r) (by rw [hW_step j]; linarith [hw_nn j])
+        rw [Finset.sum_congr rfl (fun r _ => hsymm r),
+          w14_fin_succ_telescope R (fun i => w14Clamp (W j.1) (W (j.1 + 1)) (u i))]
+      have hclamp_le : w14Clamp (W j.1) (W (j.1 + 1)) (u (Fin.last R)) ≤ W (j.1 + 1) := min_le_right _ _
+      have hclamp_ge : W j.1 ≤ w14Clamp (W j.1) (W (j.1 + 1)) (u 0) := by
+        unfold w14Clamp
+        exact le_min (le_max_right _ _) (by rw [hW_step j]; linarith [hw_nn j])
+      rw [hW_step j] at hclamp_le
+      linarith
+    have hpt : ∀ r ∈ S_R, ∀ j ∈ S_m,
+        w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) * (1 - Real.cos (γ r)) ≤
+          w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) * (1 - Real.cos (φ j)) := by
+      intro r _ j hj
+      have hj_lt : j.1 < k_star.1 := (Finset.mem_filter.mp hj).2
+      rcases eq_or_lt_of_le (w14Overlap_nonneg (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ)) with
+        hov0 | hov_pos
+      · rw [← hov0, zero_mul, zero_mul]
+      · have hlt_ur : W j.1 < u r.succ := by
+          unfold w14Overlap at hov_pos
+          have hpos : 0 < min (W (j.1 + 1)) (u r.succ) - max (W j.1) (u r.castSucc) := by
+            by_contra h; push_neg at h; rw [max_eq_left h] at hov_pos; exact lt_irrefl 0 hov_pos
+          linarith [le_max_left (W j.1) (u r.castSucc), min_le_right (W (j.1 + 1)) (u r.succ)]
+        have hlt_top : W j.1 < u (Fin.last R) :=
+          lt_of_lt_of_le hlt_ur (w14_grid_mono hu_mono (Fin.le_last _))
+        obtain ⟨r₀, hr₀_lo, hr₀_hi⟩ := w14_find_bin R u hu_mono (by rw [hu0]; exact hW_nn j.1) hlt_top
+        have hr₀_le_r : r₀ ≤ r := by
+          by_contra hgt; push_neg at hgt
+          have hsucc_le : r.succ ≤ r₀.castSucc := by
+            change r.1 + 1 ≤ r₀.1; have : r.1 < r₀.1 := hgt; omega
+          linarith [w14_grid_mono hu_mono hsucc_le]
+        have hle := le_trans (hcos_anti r₀ r hr₀_le_r) (le_of_lt (hmin j r₀ hj_lt hr₀_lo hr₀_hi))
+        exact mul_le_mul_of_nonneg_left hle (le_of_lt hov_pos)
+    calc ∑ r ∈ S_R, (u r.succ - u r.castSucc) * (1 - Real.cos (γ r))
+        = ∑ r ∈ S_R, (∑ j ∈ S_m, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ)) *
+            (1 - Real.cos (γ r)) := Finset.sum_congr rfl (fun r hr => by rw [hov_sum_k r hr])
+      _ = ∑ r ∈ S_R, ∑ j ∈ S_m,
+            w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) * (1 - Real.cos (γ r)) :=
+          Finset.sum_congr rfl (fun r _ => Finset.sum_mul _ _ _)
+      _ ≤ ∑ r ∈ S_R, ∑ j ∈ S_m,
+            w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ) * (1 - Real.cos (φ j)) :=
+          Finset.sum_le_sum (fun r hr => Finset.sum_le_sum (fun j hj => hpt r hr j hj))
+      _ = ∑ j ∈ S_m,
+            (∑ r ∈ S_R, w14Overlap (W j.1) (W (j.1 + 1)) (u r.castSucc) (u r.succ)) *
+              (1 - Real.cos (φ j)) := by
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl (fun j _ => (Finset.sum_mul _ _ _).symm)
+      _ ≤ ∑ j ∈ S_m, w_abs j * (1 - Real.cos (φ j)) :=
+          Finset.sum_le_sum (fun j hj =>
+            mul_le_mul_of_nonneg_right (hov_sum_r j hj) (by linarith [Real.cos_le_one (φ j)]))
   -- Part 3: tail modulus lower bound `1 - u r_star.succ < (m - k_star) * w_abs k_star ≤ (m + 1) * w_abs k_star`.
   have htail_sum : 1 - W k_star.1 = ∑ j : Fin m, if k_star.1 ≤ j.1 then w_abs j else 0 := by
     have hsplit : ∑ j : Fin m, w_abs j =
@@ -1205,7 +1215,8 @@ theorem convex_secant_head_modulus_mono :
         have hq : ContinuousOn (fun u : ℝ => u / (1 - u) ^ 2) (Set.uIcc (0 : ℝ) s) :=
           continuousOn_id.div hden (fun u hu => by
             rw [Set.uIcc_of_le hs0] at hu
-            exact ne_of_gt (sq_pos_of_pos (by linarith [hu.2])))
+            have h1mu : 0 < 1 - u := by linarith [hu.2]
+            exact ne_of_gt (sq_pos_of_pos h1mu))
         exact hq.sub continuousOn_id
       have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
       have hnn : 0 ≤ ∫ u in (0 : ℝ)..s, (u / (1 - u) ^ 2 - u) := by
@@ -1238,12 +1249,17 @@ theorem convex_secant_head_modulus_mono :
       field_simp [h1mu_ne, hu_ne]
       ring
     have hcG : ContinuousOn (fun u : ℝ => (u / (1 - u) + Real.log (1 - u)) / u ^ 2) (Set.uIcc a b) := by
+      have h1mu_c : ContinuousOn (fun u : ℝ => 1 - u) (Set.uIcc a b) :=
+        (continuous_const.sub continuous_id).continuousOn
+      have h1mu_ne : ∀ u ∈ Set.uIcc a b, 1 - u ≠ 0 := by
+        intro u hu
+        rw [Set.uIcc_of_le (le_of_lt hab)] at hu
+        have hpos : 0 < 1 - u := by linarith [hu.2]
+        exact ne_of_gt hpos
       have hc1 : ContinuousOn (fun u : ℝ => u / (1 - u)) (Set.uIcc a b) :=
-        continuousOn_id.div (continuous_const.sub continuous_id).continuousOn (fun u hu => by
-          rw [Set.uIcc_of_le (le_of_lt hab)] at hu; exact ne_of_gt (by linarith [hu.2]))
+        continuousOn_id.div h1mu_c h1mu_ne
       have hc2 : ContinuousOn (fun u : ℝ => Real.log (1 - u)) (Set.uIcc a b) :=
-        (continuous_const.sub continuous_id).continuousOn.log (fun u hu => by
-          rw [Set.uIcc_of_le (le_of_lt hab)] at hu; exact ne_of_gt (by linarith [hu.2]))
+        h1mu_c.log h1mu_ne
       have hden : ContinuousOn (fun u : ℝ => u ^ 2) (Set.uIcc a b) :=
         (continuous_id.pow 2).continuousOn
       exact (hc1.add hc2).div hden (fun u hu => by
@@ -1295,7 +1311,8 @@ theorem convex_secant_head_modulus_mono :
         have h1 : ContinuousOn (fun u : ℝ => u / (1 + u) ^ 2) (Set.uIcc (0 : ℝ) s) :=
           continuousOn_id.div hden (fun u hu => by
             rw [Set.uIcc_of_le hs0] at hu
-            exact ne_of_gt (sq_pos_of_pos (by linarith [hu.1])))
+            have h1pu : 0 < 1 + u := by linarith [hu.1]
+            exact ne_of_gt (sq_pos_of_pos h1pu))
         have h2 : ContinuousOn (fun u : ℝ => u / (1 + b) ^ 2) (Set.uIcc (0 : ℝ) s) :=
           (continuous_id.div_const _).continuousOn
         exact h1.sub h2
@@ -1329,12 +1346,17 @@ theorem convex_secant_head_modulus_mono :
       field_simp [h1pu_ne, hu_ne]
       ring
     have hcQ : ContinuousOn (fun u : ℝ => (Real.log (1 + u) - u / (1 + u)) / u ^ 2) (Set.uIcc a b) := by
+      have h1pu_c : ContinuousOn (fun u : ℝ => 1 + u) (Set.uIcc a b) :=
+        (continuous_const.add continuous_id).continuousOn
+      have h1pu_ne : ∀ u ∈ Set.uIcc a b, 1 + u ≠ 0 := by
+        intro u hu
+        rw [Set.uIcc_of_le (le_of_lt hab)] at hu
+        have hpos : 0 < 1 + u := by linarith [hu.1]
+        exact ne_of_gt hpos
       have hc1 : ContinuousOn (fun u : ℝ => Real.log (1 + u)) (Set.uIcc a b) :=
-        (continuous_const.add continuous_id).continuousOn.log (fun u hu => by
-          rw [Set.uIcc_of_le (le_of_lt hab)] at hu; exact ne_of_gt (by linarith [hu.1]))
+        h1pu_c.log h1pu_ne
       have hc2 : ContinuousOn (fun u : ℝ => u / (1 + u)) (Set.uIcc a b) :=
-        continuousOn_id.div (continuous_const.add continuous_id).continuousOn (fun u hu => by
-          rw [Set.uIcc_of_le (le_of_lt hab)] at hu; exact ne_of_gt (by linarith [hu.1]))
+        continuousOn_id.div h1pu_c h1pu_ne
       have hden : ContinuousOn (fun u : ℝ => u ^ 2) (Set.uIcc a b) :=
         (continuous_id.pow 2).continuousOn
       exact (hc1.sub hc2).div hden (fun u hu => by
@@ -1551,7 +1573,19 @@ theorem polar_box_chord_bound {r r_m r_b φ φ_m h_r h_φ : ℝ}
     have h1 := Real.cos_sq_add_sin_sq φ
     have h2 := Real.cos_sq_add_sin_sq φ_m
     have hsub := Real.cos_sub φ φ_m
-    nlinarith
+    have hexpand :
+        (r * Real.cos φ - 0 * Real.sin φ - (r_m * Real.cos φ_m - 0 * Real.sin φ_m)) *
+          (r * Real.cos φ - 0 * Real.sin φ - (r_m * Real.cos φ_m - 0 * Real.sin φ_m)) +
+        (r * Real.sin φ + 0 * Real.cos φ - (r_m * Real.sin φ_m + 0 * Real.cos φ_m)) *
+          (r * Real.sin φ + 0 * Real.cos φ - (r_m * Real.sin φ_m + 0 * Real.cos φ_m)) =
+        r ^ 2 * (Real.cos φ ^ 2 + Real.sin φ ^ 2) +
+        r_m ^ 2 * (Real.cos φ_m ^ 2 + Real.sin φ_m ^ 2) -
+        2 * r * r_m * (Real.cos φ * Real.cos φ_m + Real.sin φ * Real.sin φ_m) := by ring
+    rw [hexpand, h1, h2, ← hsub, mul_one, mul_one]
+    have hstep : r ^ 2 + r_m ^ 2 - 2 * r * r_m * Real.cos (φ - φ_m) =
+        (r - r_m) ^ 2 + 2 * r * r_m * (1 - Real.cos (φ - φ_m)) := by ring
+    rw [hstep, hcos_half]
+    ring
   have hhr_sq : (r - r_m) ^ 2 ≤ h_r ^ 2 := by
     have h := pow_le_pow_left₀ (abs_nonneg _) hhr 2
     rwa [sq_abs] at h
@@ -1660,7 +1694,22 @@ theorem lp_weak_duality_prefix_measure_bound {m₁ m₂ : ℕ}
     hlin_max (c + M₂ - M₁) u u_a u_b hu_lo hu_hi
   have hc_mul : c * (∑ j : Fin m₂, q j * Real.cos (φ_out j)) ≤ c * (u - I_pref) :=
     mul_le_mul_of_nonneg_left hqcos hc
-  nlinarith
+  have hcomb : (∑ i : Fin m₁, p i * h_in i) + (∑ j : Fin m₂, q j * h_out j) ≤
+      (1 - u) * M₁ + u * M₂ + a * lam + c * (∑ j : Fin m₂, q j * Real.cos (φ_out j)) := by
+    have heq :
+        ((1 - u) * M₁ + a * (∑ i : Fin m₁, p i * Real.cos (φ_in i)) +
+          b * (∑ i : Fin m₁, p i * Real.sin (φ_in i))) +
+        (u * M₂ + (a + c) * (∑ j : Fin m₂, q j * Real.cos (φ_out j)) +
+          b * (∑ j : Fin m₂, q j * Real.sin (φ_out j))) =
+        (1 - u) * M₁ + u * M₂ +
+          a * ((∑ i : Fin m₁, p i * Real.cos (φ_in i)) + ∑ j : Fin m₂, q j * Real.cos (φ_out j)) +
+          b * ((∑ i : Fin m₁, p i * Real.sin (φ_in i)) + ∑ j : Fin m₂, q j * Real.sin (φ_out j)) +
+          c * (∑ j : Fin m₂, q j * Real.cos (φ_out j)) := by ring
+    rw [hcos, hsin, mul_zero, add_zero] at heq
+    linarith
+  have hrearr : (1 - u) * M₁ + u * M₂ + a * lam + c * (u - I_pref) =
+      a * lam - c * I_pref + M₁ + u * (c + M₂ - M₁) := by ring
+  linarith
 
 /-- **Wave-14 Unconditional Degree `n = 10` & Wall-A `[0.962, 1.00]` Headroom Certificates**
     (Report 38, Theorems 1 & 4):
@@ -1922,6 +1971,7 @@ theorem confluent_full_hessian_algebra_and_pos :
           fun j => by ring
         simp_rw [hpt, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hδ0,
           mul_zero, sub_zero, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        rfl
       rw [hexp]
       ring
     have h3 : 1 - (-((m : ℂ) * δ k) + (m : ℂ) * (δ k) ^ 2) * (1 / (m : ℂ)) +
@@ -1986,11 +2036,13 @@ theorem confluent_hessian_quadratic_forms {n : ℕ} (hn : 3 ≤ n) (u v : Fin (n
   have hconst_sum : ∀ c : ℝ, ∑ _k : Fin (n - 1), c = ((n : ℝ) - 1) * c := by
     intro c
     rw [Finset.sum_const, nsmul_eq_mul, hcard]
+  have hU_eq : ∑ k : Fin (n - 1), (u k) ^ 2 = U := rfl
+  have hV_eq : ∑ k : Fin (n - 1), (v k) ^ 2 = V := rfl
   have hH₀₂ :
       (1 / m) * ∑ k : Fin (n - 1), ((u k) ^ 2 + (v k) ^ 2 - 2 * (U - V) / (m * (m - 1))) =
         (((n : ℝ) - 4) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * U +
           ((n : ℝ) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * V := by
-    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hconst_sum, hm_eq]
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hU_eq, hV_eq, hconst_sum, hm_eq]
     field_simp [hm_ne, hm1_ne]
     ring
   have hH₁₂ :
@@ -1999,14 +2051,14 @@ theorem confluent_hessian_quadratic_forms {n : ℕ} (hn : 3 ≤ n) (u v : Fin (n
         ((3 * (n : ℝ) - 8) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * U +
           ((n : ℝ) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * V := by
     rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-      hconst_sum, hm_eq]
+      hU_eq, hV_eq, hconst_sum, hm_eq]
     field_simp [hm_ne, hm1_ne]
     ring
   have hHψ :
       (1 / m) * ∑ k : Fin (n - 1), ((u k) ^ 2 + (v k) ^ 2 - (U - V) / (m * (m - 1))) - V / (2 * m) =
         (((n : ℝ) - 3) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) * U +
           ((n : ℝ) / (2 * ((n : ℝ) - 1) * ((n : ℝ) - 2))) * V := by
-    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hconst_sum, hm_eq]
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, hU_eq, hV_eq, hconst_sum, hm_eq]
     field_simp [hm_ne, hm1_ne]
     ring
   refine ⟨hH₀₂, hH₁₂, hHψ, fun hUV => ?_⟩
@@ -2025,11 +2077,8 @@ theorem confluent_hessian_quadratic_forms {n : ℕ} (hn : 3 ≤ n) (u v : Fin (n
   · rw [hH₀₂]; exact hpos_comb _ _ (hca n hn5) (hcd n hn)
   · rw [hH₁₂]; exact hpos_comb _ _ (hcb n hn) (hcd n hn)
   · rw [hHψ]
-    have hhalf_pos : 0 < (n : ℝ) / (2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)) := by
-      have h := hcd n hn
-      have heq : (n : ℝ) / (2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)) =
-          (1 / 2 : ℝ) * ((n : ℝ) / (((n : ℝ) - 1) * ((n : ℝ) - 2))) := by ring
-      rw [heq]; linarith
+    have hhalf_pos : 0 < (n : ℝ) / (2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)) :=
+      div_pos (by linarith) (by nlinarith)
     exact hpos_comb _ _ (hcc n hn4) hhalf_pos
 
 /-- **Shifted Smale–Schmeisser Operator `H_γ`: Exact Residue Sum & Strict Confluent Simplicity**
@@ -2112,6 +2161,7 @@ theorem outer_weight_dominance_bridges {n : ℕ} (hn : 2 ≤ n)
   have hM_le_m : M ≤ m := by
     have hcard : K_out.card ≤ n - 1 := by
       simpa using Finset.card_le_univ K_out
+    dsimp only [M, m]
     exact_mod_cast hcard
   have hSout_nn : 0 ≤ S_out := Finset.sum_nonneg (fun k _ => hw_nn k)
   -- 1. Cauchy–Schwarz on `K_out`: `S_out ^ 2 ≤ M * ∑ w^2`.
@@ -2171,7 +2221,8 @@ theorem outer_weight_dominance_bridges {n : ℕ} (hn : 2 ≤ n)
     have hdom_sq : (m * A) ^ 2 * ∑ k ∈ K_out, (w_abs k) ^ 2 ≤ ∑ k ∈ K_out, (Q_abs k) ^ 2 := by
       rw [Finset.mul_sum]
       refine Finset.sum_le_sum (fun k hk => ?_)
-      have h := pow_le_pow_left₀ (by positivity) (hdom k hk) 2
+      have hnn_k : 0 ≤ m * A * w_abs k := mul_nonneg (mul_nonneg (le_of_lt hm_pos) hA_nn) (hw_nn k)
+      have h := pow_le_pow_left₀ hnn_k (hdom k hk) 2
       have heq : (m * A * w_abs k) ^ 2 = (m * A) ^ 2 * (w_abs k) ^ 2 := by ring
       linarith
     have hcomb : (m * A) ^ 2 * (S_out ^ 2 / M) ≤ ∑ k : Fin (n - 1), (Q_abs k) ^ 2 :=
@@ -2206,7 +2257,8 @@ theorem outer_weight_dominance_bridges {n : ℕ} (hn : 2 ≤ n)
         ∑ k ∈ K_out, w_abs k * (Q_abs k) ^ 2 := by
       rw [Finset.mul_sum]
       refine Finset.sum_le_sum (fun k hk => ?_)
-      have h := pow_le_pow_left₀ (by positivity) (hdom k hk) 2
+      have hnn_k : 0 ≤ m * A * w_abs k := mul_nonneg (mul_nonneg (le_of_lt hm_pos) hA_nn) (hw_nn k)
+      have h := pow_le_pow_left₀ hnn_k (hdom k hk) 2
       have hm := mul_le_mul_of_nonneg_left h (hw_nn k)
       have heq : w_abs k * (m * A * w_abs k) ^ 2 = (m * A) ^ 2 * (w_abs k) ^ 3 := by ring
       linarith
@@ -2417,8 +2469,8 @@ theorem parabolic_wallB_closure_certs {n : ℕ} (hn : 10 ≤ n) {Λ_base M_n : �
        `  Real.log ‖∏ j ∈ K_out, (1 - w j * z)‖ + Real.log ‖∏ j ∈ K_out, (1 + w j * z)‖`;
     4. Exact Weierstrass quadratic-log lower bound: for `0 ≤ r < 1`,
        `-r ^ 2 / (2 * (1 - r)) ≤ Real.log (1 - r) + r`. -/
-theorem rebalanced_factorization_and_antipodal_amplification :
-    (∀ {ι : Type*} [DecidableEq ι] (K_in K_out : Finset ι), Disjoint K_in K_out →
+theorem rebalanced_factorization_and_antipodal_amplification {ι : Type*} :
+    (∀ [DecidableEq ι] (K_in K_out : Finset ι), Disjoint K_in K_out →
       ∀ (w : ι → ℂ) (z : ℂ),
         ∏ k ∈ K_in ∪ K_out, (1 - w k * z) =
           (Complex.exp (-(∑ j ∈ K_out, w j) * z) * ∏ k ∈ K_in, (1 - w k * z)) *
@@ -2426,17 +2478,17 @@ theorem rebalanced_factorization_and_antipodal_amplification :
     (∀ w z : ℂ, ‖w * z‖ < 1 →
       (1 - w * z) * (1 + w * z) = 1 - (w * z) ^ 2 ∧
       Real.log (1 - ‖w‖ ^ 2 * ‖z‖ ^ 2) ≤ Real.log ‖1 - w * z‖ + Real.log ‖1 + w * z‖) ∧
-    (∀ {ι : Type*} (K_out : Finset ι) (w : ι → ℂ) (z : ℂ),
+    (∀ (K_out : Finset ι) (w : ι → ℂ) (z : ℂ),
       (∀ j ∈ K_out, ‖w j * z‖ < 1) →
       ∑ j ∈ K_out, Real.log (1 - ‖w j‖ ^ 2 * ‖z‖ ^ 2) ≤
         Real.log ‖∏ j ∈ K_out, (1 - w j * z)‖ + Real.log ‖∏ j ∈ K_out, (1 + w j * z)‖) ∧
     (∀ r : ℝ, 0 ≤ r → r < 1 → -r ^ 2 / (2 * (1 - r)) ≤ Real.log (1 - r) + r) := by
-  have h1 : ∀ {ι : Type*} [DecidableEq ι] (K_in K_out : Finset ι), Disjoint K_in K_out →
+  have h1 : ∀ [DecidableEq ι] (K_in K_out : Finset ι), Disjoint K_in K_out →
       ∀ (w : ι → ℂ) (z : ℂ),
         ∏ k ∈ K_in ∪ K_out, (1 - w k * z) =
           (Complex.exp (-(∑ j ∈ K_out, w j) * z) * ∏ k ∈ K_in, (1 - w k * z)) *
             ∏ j ∈ K_out, ((1 - w j * z) * Complex.exp (w j * z)) := by
-    intro ι _ K_in K_out hdisj w z
+    intro _ K_in K_out hdisj w z
     rw [Finset.prod_union hdisj, Finset.prod_mul_distrib, ← Complex.exp_sum]
     have hsum_mul : ∑ j ∈ K_out, w j * z = (∑ j ∈ K_out, w j) * z := (Finset.sum_mul _ _ _).symm
     have hcancel : Complex.exp (-(∑ j ∈ K_out, w j) * z) * Complex.exp (∑ j ∈ K_out, w j * z) = 1 := by
@@ -2475,11 +2527,11 @@ theorem rebalanced_factorization_and_antipodal_amplification :
       rw [← norm_mul, hfac]
     rw [← Real.log_mul (ne_of_gt h1m_pos) (ne_of_gt h1p_pos), hmul_norm]
     exact Real.log_le_log hlow_pos htri2
-  have h3 : ∀ {ι : Type*} (K_out : Finset ι) (w : ι → ℂ) (z : ℂ),
+  have h3 : ∀ (K_out : Finset ι) (w : ι → ℂ) (z : ℂ),
       (∀ j ∈ K_out, ‖w j * z‖ < 1) →
       ∑ j ∈ K_out, Real.log (1 - ‖w j‖ ^ 2 * ‖z‖ ^ 2) ≤
         Real.log ‖∏ j ∈ K_out, (1 - w j * z)‖ + Real.log ‖∏ j ∈ K_out, (1 + w j * z)‖ := by
-    intro ι K_out w z hlt
+    intro K_out w z hlt
     have hlog_prod : ∀ (f : ι → ℂ), (∀ j ∈ K_out, f j ≠ 0) →
         Real.log ‖∏ j ∈ K_out, f j‖ = ∑ j ∈ K_out, Real.log ‖f j‖ := by
       intro f hf
@@ -2525,7 +2577,8 @@ theorem rebalanced_factorization_and_antipodal_amplification :
         (continuous_const.mul ((continuous_const.sub continuous_id).pow 2)).continuousOn
       exact (continuous_id.pow 2).continuousOn.div hden (fun u hu => by
         rw [Set.uIcc_of_le hr0] at hu
-        exact ne_of_gt (mul_pos (by norm_num) (sq_pos_of_pos (by linarith [hu.2]))))
+        have h1mu : 0 < 1 - u := by linarith [hu.2]
+        exact ne_of_gt (mul_pos (by norm_num : (0 : ℝ) < 2) (sq_pos_of_pos h1mu)))
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
     have hnn : 0 ≤ ∫ u in (0 : ℝ)..r, u ^ 2 / (2 * (1 - u) ^ 2) :=
       intervalIntegral.integral_nonneg hr0 (fun u _ => by positivity)
