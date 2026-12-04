@@ -138,7 +138,6 @@ private lemma ul3_deriv_ne_zero_of_gt_maxCritVal {P : Polynomial ℂ} {n : ℕ}
     Polynomial.eval_X, sub_eq_zero] at hk
   have hz_eq : z = ζ k := by
     have hmul := congrArg (fun u : ℂ => ζ k * u) hk
-    dsimp only at hmul
     rw [mul_one, ← mul_assoc, mul_inv_cancel₀ (hP.crit_ne_zero k), one_mul] at hmul
     exact hmul.symm
   have hle : ‖P.eval z‖ ≤ maxCritVal P n hP.hn ζ := by
@@ -191,7 +190,7 @@ theorem sublevel_preconnected_unconditional
     (hP : IsNormalizedDualSmalePoly P n ζ)
     {r : ℝ} (hr : maxCritVal P n hP.hn ζ < r) :
     IsPreconnected {z : ℂ | ‖P.eval z‖ < r} := by
-  haveI : LocallyPathConnectedSpace ℂ := ul3_locallyPathConnectedSpace_complex
+  have : LocallyPathConnectedSpace ℂ := ul3_locallyPathConnectedSpace_complex
   set r₀ : ℝ := maxCritVal P n hP.hn ζ
   have hr₀_nn : 0 ≤ r₀ := ul3_maxCritVal_nonneg P n hP.hn ζ
   set A : Set ℂ := {w : ℂ | r₀ < ‖w‖}
@@ -452,7 +451,8 @@ theorem sublevel_preconnected_unconditional
     have hz_b_le : ‖P.eval z_b‖ ≤ r := by
       have hcl : IsClosed {z : ℂ | ‖P.eval z‖ ≤ r} :=
         isClosed_le P.continuous.norm continuous_const
-      have hsub_cl : C ⊆ {z : ℂ | ‖P.eval z‖ ≤ r} := fun z hz => le_of_lt (hC_sub hz)
+      have hsub_cl : C ⊆ {z : ℂ | ‖P.eval z‖ ≤ r} :=
+        fun z hz => show ‖P.eval z‖ ≤ r from le_of_lt (hC_sub hz)
       exact hcl.closure_subset_iff.mpr hsub_cl (frontier_subset_closure hz_b)
     have hz_b_not_lt : ¬ ‖P.eval z_b‖ < r := by
       intro hlt
@@ -574,7 +574,7 @@ theorem chebyshev_minimax_Icc {n : ℕ} (hn : 1 ≤ n) {L : ℝ} (hL : 0 < L)
     dsimp only [c]
     have h2pow : (2 : ℝ) * (2 : ℝ) ^ (n - 1) = (2 : ℝ) ^ n := by
       have hn1 : (n - 1) + 1 = n := by omega
-      rw [← hn1, pow_succ']
+      conv_rhs => rw [← hn1, pow_succ']
     have hprod : (L / 4) * (2 / L) = 1 / 2 := by
       calc (L / 4) * (2 / L) = (L / L) * (2 / 4) := by ring
         _ = 1 * (2 / 4) := by rw [div_self hL_ne]
@@ -665,7 +665,7 @@ theorem chebyshev_minimax_Icc {n : ℕ} (hn : 1 ≤ n) {L : ℝ} (hL : 0 < L)
     linarith
   have hD_ne : D ≠ 0 := by
     intro h0
-    have hpos := hD_even_pos 0 (even_zero)
+    have hpos := hD_even_pos 0 ⟨0, rfl⟩
     rw [h0, Polynomial.eval_zero] at hpos
     linarith
   have hD_deg_lt : D.natDegree < n := by
@@ -678,9 +678,13 @@ theorem chebyshev_minimax_Icc {n : ℕ} (hn : 1 ≤ n) {L : ℝ} (hL : 0 < L)
       have hlc : D.leadingCoeff = 0 := by
         rw [Polynomial.leadingCoeff, heq]
         dsimp only [D]
-        rw [Polynomial.coeff_sub, ← hT_deg, ← Polynomial.leadingCoeff,
-          ← hQ_deg, ← Polynomial.leadingCoeff, hT_monic.leadingCoeff, hQ_monic.leadingCoeff,
-          sub_self]
+        have hT_cn : T_star.coeff n = 1 := by
+          rw [← hT_deg]
+          exact hT_monic.leadingCoeff
+        have hQ_cn : Q.coeff n = 1 := by
+          rw [← hQ_deg]
+          exact hQ_monic.leadingCoeff
+        rw [Polynomial.coeff_sub, hT_cn, hQ_cn, sub_self]
       exact (Polynomial.leadingCoeff_ne_zero.mpr hD_ne) hlc
     omega
   have hex_root : ∀ k : Fin n, ∃ r ∈ Set.Ioo (t (k.1 + 1)) (t k.1), D.eval r = 0 := by
@@ -769,11 +773,13 @@ theorem norm_leadingCoeff_eq_inv_n_mul_prod_invCrit
   have h1 : (Polynomial.derivative P).coeff (n - 1) = P.leadingCoeff * (n : ℂ) := by
     rw [Polynomial.coeff_derivative]
     have hsucc : (n - 1) + 1 = n := by have := hP.hn; omega
-    rw [hsucc, ← hP.deg_eq, ← Polynomial.leadingCoeff]
+    have hcoeff : P.coeff n = P.leadingCoeff := by
+      rw [← hP.deg_eq]
+      rfl
     have hcast : (((n - 1 : ℕ) : ℂ) + 1) = (n : ℂ) := by
       have : ((n - 1 + 1 : ℕ) : ℂ) = (n : ℂ) := by rw [hsucc]
       simpa only [Nat.cast_add, Nat.cast_one] using this
-    rw [hcast]
+    rw [hsucc, hcoeff, hcast]
   have h2 :
       (Polynomial.derivative P).coeff (n - 1) = ∏ k : Fin (n - 1), (-invCrit ζ k) := by
     rw [hP.deriv_eq_prod]
@@ -904,7 +910,7 @@ theorem capacity_le_unconditional
     rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   have hL_pow : L * L ^ (n - 1) = L ^ n := by
     have hn1 : (n - 1) + 1 = n := by have := hP.hn; omega
-    rw [← hn1, pow_succ']
+    conv_rhs => rw [← hn1, pow_succ']
   have h4n_pos : (0 : ℝ) < (4 : ℝ) ^ n := by positivity
   have h4n_ne : (4 : ℝ) ^ n ≠ 0 := ne_of_gt h4n_pos
   have hr₀_ne : r₀ ≠ 0 := ne_of_gt hr₀_pos
