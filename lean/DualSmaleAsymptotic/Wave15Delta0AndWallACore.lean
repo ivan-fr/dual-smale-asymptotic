@@ -145,23 +145,37 @@ private lemma w15_norm_one_sub_polar_sq (r ψ : ℝ) :
 
 private lemma w15_hasDerivAt_ofReal {u : ℝ → ℝ} {u' t : ℝ} (hu : HasDerivAt u u' t) :
     HasDerivAt (fun s : ℝ => (u s : ℂ)) (u' : ℂ) t := by
-  have h := (Complex.ofRealCLM.hasDerivAt (x := u t)).comp t hu
-  simpa [Function.comp_def, Complex.ofRealCLM_apply, Complex.real_smul] using h
+  simpa [Complex.real_smul] using hu.smul_const (1 : ℂ)
+
+private lemma w15_hasDerivAt_pow_succ {f : ℝ → ℝ} {f' t : ℝ} (hf : HasDerivAt f f' t) :
+    ∀ k : ℕ, HasDerivAt (fun s : ℝ => (f s) ^ (k + 1)) (((k + 1 : ℕ) : ℝ) * (f t) ^ k * f') t
+  | 0 => by
+    simp_rw [pow_one, pow_zero]
+    exact hf.congr_deriv (by simp)
+  | k + 1 => by
+    have ih := w15_hasDerivAt_pow_succ hf k
+    simp_rw [pow_succ _ (k + 1)]
+    refine (ih.mul hf).congr_deriv ?_
+    rw [pow_succ (f t) k]
+    push_cast
+    ring
 
 private lemma w15_hasDerivAt_cexp_linear (c : ℂ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => Complex.exp (c * (s : ℂ))) (c * Complex.exp (c * (t : ℂ))) t := by
+  have hre_cs : ∀ s : ℝ, (c * (s : ℂ)).re = c.re * s := fun s => by
+    simp [Complex.mul_re]
+  have him_cs : ∀ s : ℝ, (c * (s : ℂ)).im = c.im * s := fun s => by
+    simp [Complex.mul_im]
   have hfun : (fun s : ℝ => Complex.exp (c * (s : ℂ))) =
       fun s : ℝ =>
         ((Real.exp (c.re * s) * Real.cos (c.im * s) : ℝ) : ℂ) +
           ((Real.exp (c.re * s) * Real.sin (c.im * s) : ℝ) : ℂ) * Complex.I := by
     ext s
     apply Complex.ext
-    · simp only [Complex.exp_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.add_re, Complex.I_re, Complex.I_im]
-      ring
-    · simp only [Complex.exp_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.add_im, Complex.I_re, Complex.I_im]
-      ring
+    · rw [Complex.exp_re, hre_cs s, him_cs s]
+      simp [Complex.add_re, Complex.mul_re]
+    · rw [Complex.exp_im, hre_cs s, him_cs s]
+      simp [Complex.add_im, Complex.mul_im]
   rw [hfun]
   have hre_exp : HasDerivAt (fun s : ℝ => Real.exp (c.re * s))
       (c.re * Real.exp (c.re * t)) t := by
@@ -182,11 +196,13 @@ private lemma w15_hasDerivAt_cexp_linear (c : ℂ) (t : ℝ) :
   have h2 := (w15_hasDerivAt_ofReal (hre_exp.mul him_sin)).mul_const Complex.I
   refine (h1.add h2).congr_deriv ?_
   apply Complex.ext
-  · simp only [Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.exp_re, Complex.exp_im]
+  · rw [Complex.mul_re, Complex.exp_re, Complex.exp_im, hre_cs t, him_cs t]
+    simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im]
     ring
-  · simp only [Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.exp_re, Complex.exp_im]
+  · rw [Complex.mul_im, Complex.exp_re, Complex.exp_im, hre_cs t, him_cs t]
+    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im]
     ring
 
 private lemma w15_norm_cexp (z : ℂ) : ‖Complex.exp z‖ = Real.exp z.re := by
@@ -223,84 +239,78 @@ private lemma w15_exp_two_lt_eight : Real.exp 2 < 8 := by
   have hnum : (16 / 15 : ℝ) ^ 32 < 8 := by norm_num
   linarith
 
-private lemma w15_beta_integral :
-    ∀ (m p : ℕ),
-      ∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ p =
-        ((Nat.factorial m : ℝ) * (Nat.factorial p : ℝ)) / (Nat.factorial (m + p + 1) : ℝ)
-  | 0, p => by
-    have hp1_ne : ((p + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero p)
-    have hd : ∀ t ∈ Set.uIcc (0 : ℝ) 1,
-        HasDerivAt (fun s : ℝ => -(1 - s) ^ (p + 1) / ((p + 1 : ℕ) : ℝ))
-          ((1 - t) ^ p) t := by
-      intro t _
+private lemma w15_beta_antideriv :
+    ∀ (m p : ℕ), ∃ F : ℝ → ℝ,
+      (∀ t : ℝ, HasDerivAt F (t ^ m * (1 - t) ^ p) t) ∧
+      F 1 - F 0 =
+        ((Nat.factorial m : ℝ) * (Nat.factorial p : ℝ)) / (Nat.factorial (m + p + 1) : ℝ) := by
+  intro m
+  induction m with
+  | zero =>
+    intro p
+    refine ⟨fun s => -(1 - s) ^ (p + 1) / ((p + 1 : ℕ) : ℝ), ?_, ?_⟩
+    · intro t
+      have hp1_ne : ((p + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero p)
       have hlin : HasDerivAt (fun s : ℝ => 1 - s) (-1) t :=
         ((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id' t)).congr_deriv (by ring)
-      have hpow : HasDerivAt (fun s : ℝ => (1 - s) ^ (p + 1))
-          (((p + 1 : ℕ) : ℝ) * (1 - t) ^ p * (-1)) t := by
-        simpa [Nat.succ_sub_one] using hlin.pow (p + 1)
+      have hpow := w15_hasDerivAt_pow_succ hlin p
       refine ((hpow.neg).div_const ((p + 1 : ℕ) : ℝ)).congr_deriv ?_
+      rw [pow_zero, one_mul]
       field_simp [hp1_ne]
-    have hc : ContinuousOn (fun t : ℝ => (1 - t) ^ p) (Set.uIcc (0 : ℝ) 1) :=
-      ((continuous_const.sub continuous_id).pow p).continuousOn
-    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
-    have hsimp : ∫ t in (0 : ℝ)..1, (t : ℝ) ^ 0 * (1 - t) ^ p = ∫ t in (0 : ℝ)..1, (1 - t) ^ p := by
-      simp
-    rw [hsimp, hftc]
-    have hfac : (Nat.factorial (0 + p + 1) : ℝ) = ((p + 1 : ℕ) : ℝ) * (Nat.factorial p : ℝ) := by
-      rw [zero_add, Nat.factorial_succ, Nat.cast_mul]
-    have hfp_ne : (Nat.factorial p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero p)
-    rw [hfac, Nat.factorial_zero, Nat.cast_one, one_mul, sub_self, zero_pow (Nat.succ_ne_zero p),
-      sub_zero, one_pow]
-    field_simp [hp1_ne, hfp_ne]
-    ring
-  | m + 1, p => by
+    · have hp1_ne : ((p + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero p)
+      have hfp_ne : (Nat.factorial p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero p)
+      have hfac : (Nat.factorial (0 + p + 1) : ℝ) = ((p + 1 : ℕ) : ℝ) * (Nat.factorial p : ℝ) := by
+        rw [zero_add, Nat.factorial_succ, Nat.cast_mul]
+      rw [hfac, Nat.factorial_zero, Nat.cast_one, one_mul, sub_self, zero_pow (Nat.succ_ne_zero p),
+        sub_zero, one_pow]
+      field_simp [hp1_ne, hfp_ne]
+      ring
+  | succ m ih =>
+    intro p
+    obtain ⟨F_prev, hF_deriv, hF_val⟩ := ih (p + 1)
     have hp1_ne : ((p + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero p)
-    let F : ℝ → ℝ := fun s => -(s ^ (m + 1) * (1 - s) ^ (p + 1)) / ((p + 1 : ℕ) : ℝ)
-    let g₁ : ℝ → ℝ := fun t => t ^ (m + 1) * (1 - t) ^ p
-    let g₂ : ℝ → ℝ := fun t => (((m + 1 : ℕ) : ℝ) / ((p + 1 : ℕ) : ℝ)) * (t ^ m * (1 - t) ^ (p + 1))
-    have hd : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt F (g₁ t - g₂ t) t := by
-      intro t _
-      have h1 : HasDerivAt (fun s : ℝ => s ^ (m + 1)) (((m + 1 : ℕ) : ℝ) * t ^ m) t := by
-        simpa [Nat.succ_sub_one, mul_one] using (hasDerivAt_id' t).pow (m + 1)
+    refine ⟨fun s => -(s ^ (m + 1) * (1 - s) ^ (p + 1)) / ((p + 1 : ℕ) : ℝ) +
+        (((m + 1 : ℕ) : ℝ) / ((p + 1 : ℕ) : ℝ)) * F_prev s, ?_, ?_⟩
+    · intro t
+      have h1 := w15_hasDerivAt_pow_succ (hasDerivAt_id' t) m
       have hlin : HasDerivAt (fun s : ℝ => 1 - s) (-1) t :=
         ((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id' t)).congr_deriv (by ring)
-      have h2 : HasDerivAt (fun s : ℝ => (1 - s) ^ (p + 1))
-          (((p + 1 : ℕ) : ℝ) * (1 - t) ^ p * (-1)) t := by
-        simpa [Nat.succ_sub_one] using hlin.pow (p + 1)
-      refine (((h1.mul h2).neg).div_const ((p + 1 : ℕ) : ℝ)).congr_deriv ?_
-      dsimp only [g₁, g₂]
+      have h2 := w15_hasDerivAt_pow_succ hlin p
+      have hpart1 := ((h1.mul h2).neg).div_const ((p + 1 : ℕ) : ℝ)
+      have hpart2 := (hF_deriv t).const_mul (((m + 1 : ℕ) : ℝ) / ((p + 1 : ℕ) : ℝ))
+      refine (hpart1.add hpart2).congr_deriv ?_
       field_simp [hp1_ne]
       ring
-    have hc₁ : Continuous g₁ := (continuous_id.pow (m + 1)).mul ((continuous_const.sub continuous_id).pow p)
-    have hc₂ : Continuous g₂ :=
-      continuous_const.mul ((continuous_id.pow m).mul ((continuous_const.sub continuous_id).pow (p + 1)))
-    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
-      ((hc₁.sub hc₂).continuousOn).intervalIntegrable
-    have hF1 : F 1 = 0 := by
-      dsimp only [F]
-      rw [sub_self, zero_pow (Nat.succ_ne_zero p), mul_zero, neg_zero, zero_div]
-    have hF0 : F 0 = 0 := by
-      dsimp only [F]
-      rw [zero_pow (Nat.succ_ne_zero m), zero_mul, neg_zero, zero_div]
-    rw [hF1, hF0, sub_zero] at hftc
-    have hsub := intervalIntegral.integral_sub (hc₁.intervalIntegrable 0 1) (hc₂.intervalIntegrable 0 1)
-    have hmul : ∫ t in (0 : ℝ)..1, g₂ t =
-        (((m + 1 : ℕ) : ℝ) / ((p + 1 : ℕ) : ℝ)) * ∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ (p + 1) := by
-      dsimp only [g₂]
-      exact intervalIntegral.integral_const_mul _ _
-    have heq : ∫ t in (0 : ℝ)..1, g₁ t =
-        (((m + 1 : ℕ) : ℝ) / ((p + 1 : ℕ) : ℝ)) * ∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ (p + 1) := by
-      linarith
-    have ih := w15_beta_integral m (p + 1)
-    dsimp only [g₁] at heq
-    rw [heq, ih]
-    have hfm : (Nat.factorial (m + 1) : ℝ) = ((m + 1 : ℕ) : ℝ) * (Nat.factorial m : ℝ) := by
-      rw [Nat.factorial_succ, Nat.cast_mul]
-    have hfp : (Nat.factorial (p + 1) : ℝ) = ((p + 1 : ℕ) : ℝ) * (Nat.factorial p : ℝ) := by
-      rw [Nat.factorial_succ, Nat.cast_mul]
-    have hidx : m + (p + 1) + 1 = m + 1 + p + 1 := by omega
-    rw [hidx, hfm, hfp]
-    field_simp [hp1_ne]
+    · rw [sub_self, zero_pow (Nat.succ_ne_zero p), mul_zero, neg_zero, zero_div, zero_add,
+        zero_pow (Nat.succ_ne_zero m), zero_mul, neg_zero, zero_div, zero_add]
+      have hdiff : (((m + 1 : ℕ) : ℝ) / ((p + 1 : ℕ) : ℝ)) * F_prev 1 -
+          (((m + 1 : ℕ) : ℝ) / ((p + 1 : ℕ) : ℝ)) * F_prev 0 =
+          (((m + 1 : ℕ) : ℝ) / ((p + 1 : ℕ) : ℝ)) * (F_prev 1 - F_prev 0) := by ring
+      rw [hdiff, hF_val]
+      have hfm : (Nat.factorial (m + 1) : ℝ) = ((m + 1 : ℕ) : ℝ) * (Nat.factorial m : ℝ) := by
+        rw [Nat.factorial_succ, Nat.cast_mul]
+      have hfp : (Nat.factorial (p + 1) : ℝ) = ((p + 1 : ℕ) : ℝ) * (Nat.factorial p : ℝ) := by
+        rw [Nat.factorial_succ, Nat.cast_mul]
+      have hidx : m + (p + 1) + 1 = m + 1 + p + 1 := by omega
+      rw [hidx, hfm, hfp]
+      field_simp [hp1_ne]
+
+private lemma w15_beta_integral (m p : ℕ) :
+    ∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ p =
+      ((Nat.factorial m : ℝ) * (Nat.factorial p : ℝ)) / (Nat.factorial (m + p + 1) : ℝ) := by
+  obtain ⟨F, hFd, hFv⟩ := w15_beta_antideriv m p
+  have hc : Continuous (fun t : ℝ => t ^ m * (1 - t) ^ p) :=
+    (continuous_id.pow m).mul ((continuous_const.sub continuous_id).pow p)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hFd t) (hc.intervalIntegrable 0 1), hFv]
+
+private lemma w15_finset_avg_pigeonhole {ι : Type*} (S : Finset ι) (f : ι → ℝ) (hne : S.Nonempty) :
+    ∃ i ∈ S, f i ≤ (∑ j ∈ S, f j) / (S.card : ℝ) := by
+  by_contra h
+  push Not at h
+  have hcard_pos : (0 : ℝ) < (S.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr hne)
+  have hlt := Finset.sum_lt_sum_of_nonempty hne (fun i hi => h i hi)
+  rw [Finset.sum_const, nsmul_eq_mul, mul_div_cancel₀ _ (ne_of_gt hcard_pos)] at hlt
+  exact lt_irrefl _ hlt
 
 /-! ### Part 1: Wave-15 Wall-A Four Elementary Lemmas & Two-Tier Sign-Flip-Safe Prefix Dichotomy (Report 41, Theorem 4) -/
 
@@ -330,7 +340,7 @@ theorem modulus_ordered_prefactor_lemma {n : ℕ} (hn : 2 ≤ n)
   set θ : ℝ := w_abs ⟨0, by omega⟩
   set W_k : ℝ := prefixWeightSum w_abs k.1
   have hθ_ge : ∀ j : Fin (n - 1), w_abs j ≤ θ :=
-    fun j => hw_anti ⟨0, by omega⟩ j (Fin.zero_le j)
+    fun j => hw_anti ⟨0, by omega⟩ j (Nat.zero_le j.1)
   have hcard_lt : (Finset.univ.filter (fun j : Fin (n - 1) => j.1 < k.1)).card = k.1 := by
     have hbij : (Finset.univ.filter (fun j : Fin (n - 1) => j.1 < k.1)).card =
         (Finset.range k.1).card := by
@@ -356,7 +366,8 @@ theorem modulus_ordered_prefactor_lemma {n : ℕ} (hn : 2 ≤ n)
         exact Fin.ext (by omega)
       · intro r hr
         rw [Finset.mem_range] at hr
-        exact ⟨⟨r + k.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩, by omega⟩
+        exact ⟨⟨r + k.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Nat.le_add_left k.1 r⟩,
+          Nat.add_sub_cancel r k.1⟩
     rw [hbij, Finset.card_range]
   have hWk_le : W_k ≤ (k.1 : ℝ) * θ := by
     dsimp only [W_k, prefixWeightSum]
@@ -608,8 +619,11 @@ theorem two_tier_cU_and_cA_pointwise_bounds {γ κ φ : ℝ}
       rcases le_or_gt 0 φ with hφ0 | hφ0
       · rw [abs_of_nonneg hφ0]
       · rw [abs_of_neg hφ0, Real.sin_neg]
+        have hneg_pi : -φ ≤ Real.pi := by
+          dsimp only [t] at ht_le
+          rwa [abs_of_neg hφ0] at ht_le
         have hneg_nn : 0 ≤ Real.sin (-φ) :=
-          Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by rwa [abs_of_neg hφ0] at hφ_pi)
+          Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) hneg_pi
         rw [Real.sin_neg] at hneg_nn
         linarith
     rw [hcos_eq, hsin_eq]
@@ -697,8 +711,11 @@ theorem two_tier_cU_and_cA_pointwise_bounds {γ κ φ : ℝ}
         dsimp only [t]
         rcases le_or_gt 0 φ with hφ0 | hφ0
         · rw [abs_of_nonneg hφ0]
+          have hpos_pi : φ ≤ Real.pi := by
+            dsimp only [t] at ht_le
+            rwa [abs_of_nonneg hφ0] at ht_le
           have hpos_nn : 0 ≤ Real.sin φ :=
-            Real.sin_nonneg_of_nonneg_of_le_pi hφ0 (by rwa [abs_of_nonneg hφ0] at hφ_pi)
+            Real.sin_nonneg_of_nonneg_of_le_pi hφ0 hpos_pi
           linarith
         · rw [abs_of_neg hφ0, Real.sin_neg, neg_neg]
       rw [hcos_eq, hsin_eq]
@@ -717,7 +734,7 @@ theorem two_tier_cU_and_cA_pointwise_bounds {γ κ φ : ℝ}
           have h2 : Real.sin t = Real.sin ((t + γ) / 2 + (t - γ) / 2) := by congr 1; ring
           rw [h1, h2, Real.sin_sub, Real.sin_add]
           ring
-        linarith
+        linear_combination hcos_sub + κ * hsin_sub
       have hsin_diff_nn : 0 ≤ Real.sin ((t - γ) / 2) :=
         Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
       set u : ℝ := (t + γ) / 2
@@ -780,7 +797,7 @@ theorem exact_w0_factorization_tail_and_arc_bounds :
     have hstep1 : 1 - 2 * r * Real.cos ψ + r ^ 2 ≤ 1 - 2 * r * c_min + r ^ 2 := by nlinarith
     rcases eq_or_lt_of_le (le_trans hlo hhi) with heq | hlt
     · have hr_eq : r = r_a := le_antisymm (by linarith) hlo
-      rw [hr_eq] at hstep1
+      rw [hr_eq] at hstep1 ⊢
       exact le_trans hstep1 (le_max_left _ _)
     · have hconv : (r_b - r_a) * (1 - 2 * r * c_min + r ^ 2) ≤
           (r_b - r) * (1 - 2 * r_a * c_min + r_a ^ 2) +
@@ -974,7 +991,7 @@ theorem cesaro_c2_second_difference_identity {n : ℕ} (hn : 3 ≤ n) :
   set a : ℝ := ((n - 1 - k : ℕ) : ℝ)
   have ha1 : ((n - 2 - k : ℕ) : ℝ) = a - 1 := by
     have hnat : (n - 2 - k) + 1 = n - 1 - k := by omega
-    have hcast : ((n - 2 - k : ℕ) : ℝ) + 1 = a := by exact_mod_cast hnat
+    have hcast : ((n - 2 - k : ℕ) : ℝ) + 1 = a := by dsimp only [a]; exact_mod_cast hnat
     linarith
   have ha2 : ((n - 1 - (k + 1) : ℕ) : ℝ) = a - 1 := by
     have hnat : n - 1 - (k + 1) = n - 2 - k := by omega
@@ -982,7 +999,7 @@ theorem cesaro_c2_second_difference_identity {n : ℕ} (hn : 3 ≤ n) :
   have ha3 : ((n - 2 - (k + 1) : ℕ) : ℝ) = a - 2 := by
     by_cases h3 : k + 3 ≤ n
     · have hnat : (n - 2 - (k + 1)) + 2 = n - 1 - k := by omega
-      have hcast : ((n - 2 - (k + 1) : ℕ) : ℝ) + 2 = a := by exact_mod_cast hnat
+      have hcast : ((n - 2 - (k + 1) : ℕ) : ℝ) + 2 = a := by dsimp only [a]; exact_mod_cast hnat
       linarith
     · have hnat1 : n - 1 - k = 2 := by omega
       have hnat2 : n - 2 - (k + 1) = 0 := by omega
@@ -993,11 +1010,11 @@ theorem cesaro_c2_second_difference_identity {n : ℕ} (hn : 3 ≤ n) :
     by_cases h4 : k + 4 ≤ n
     · have h1 : ((n - 1 - (k + 2) : ℕ) : ℝ) = a - 2 := by
         have hnat : (n - 1 - (k + 2)) + 2 = n - 1 - k := by omega
-        have hcast : ((n - 1 - (k + 2) : ℕ) : ℝ) + 2 = a := by exact_mod_cast hnat
+        have hcast : ((n - 1 - (k + 2) : ℕ) : ℝ) + 2 = a := by dsimp only [a]; exact_mod_cast hnat
         linarith
       have h2 : ((n - 2 - (k + 2) : ℕ) : ℝ) = a - 3 := by
         have hnat : (n - 2 - (k + 2)) + 3 = n - 1 - k := by omega
-        have hcast : ((n - 2 - (k + 2) : ℕ) : ℝ) + 3 = a := by exact_mod_cast hnat
+        have hcast : ((n - 2 - (k + 2) : ℕ) : ℝ) + 3 = a := by dsimp only [a]; exact_mod_cast hnat
         linarith
       rw [h1, h2]
     · by_cases h3 : k + 3 = n
@@ -1052,7 +1069,6 @@ theorem cesaro_c2_weighted_fejer_abel_sum {n : ℕ} (hn : 3 ≤ n) {u : ℂ} (hu
       rw [hcoe, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
     rw [hre_scale] at hfk
     have hm := congr_arg (fun x => ((k + 1 : ℕ) : ℝ) * x) hfk
-    dsimp only at hm
     field_simp [hk_ne] at hm
     linarith
   -- Double sum identity by induction on `M`:
@@ -1134,12 +1150,7 @@ theorem cesaro_c2_weighted_fejer_abel_sum {n : ℕ} (hn : 3 ≤ n) {u : ℂ} (hu
         have hcoe : (((n - 1 - m : ℕ) : ℂ) * ((n - 2 - m : ℕ) : ℂ)) =
             (((((n - 1 - m : ℕ) : ℝ) * ((n - 2 - m : ℕ) : ℝ)) : ℝ) : ℂ) := by push_cast; rfl
         rw [hcoe, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-      have hre2 : (((((n - 1 - m : ℕ) : ℝ) * ((n - 2 - m : ℕ) : ℝ) /
-            (((n - 1 : ℕ) : ℝ) * ((n - 2 : ℕ) : ℝ))) : ℂ) * u ^ m).re =
-          ((((n - 1 - m : ℕ) : ℝ) * ((n - 2 - m : ℕ) : ℝ)) /
-            (((n - 1 : ℕ) : ℝ) * ((n - 2 : ℕ) : ℝ))) * (u ^ m).re := by
-        rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-      rw [hre1, hre2]
+      rw [hre1, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
       field_simp [hden_ne]
     rw [hpoly_scale]
     linarith
@@ -1148,18 +1159,18 @@ theorem cesaro_c2_weighted_fejer_abel_sum {n : ℕ} (hn : 3 ≤ n) {u : ℂ} (hu
         ∑ k ∈ Finset.range (n - 2), ‖∑ j ∈ Finset.range (k + 1), u ^ j‖ ^ 2 := by
     rw [htot]
     field_simp [hden_ne]
-    ring
   have hsum_ge1 : (1 : ℝ) ≤ ∑ k ∈ Finset.range (n - 2), ‖∑ j ∈ Finset.range (k + 1), u ^ j‖ ^ 2 := by
     have h0_mem : 0 ∈ Finset.range (n - 2) := Finset.mem_range.mpr (by omega)
     have hle := Finset.single_le_sum (f := fun k => ‖∑ j ∈ Finset.range (k + 1), u ^ j‖ ^ 2)
       (fun k _ => sq_nonneg _) h0_mem
-    simp only [Finset.range_one, Finset.sum_singleton, pow_zero, norm_one, one_pow] at hle
-    exact hle
+    simpa using hle
   have hge_diff : 2 / (((n - 1 : ℕ) : ℝ) * ((n - 2 : ℕ) : ℝ)) ≤ 2 * (cesaroC2Poly n u).re - 1 := by
     rw [hid]
     have hfac_nn : 0 ≤ 2 / (((n - 1 : ℕ) : ℝ) * ((n - 2 : ℕ) : ℝ)) := by positivity
     nlinarith
   have hpos_term : 0 < 1 / (((n - 1 : ℕ) : ℝ) * ((n - 2 : ℕ) : ℝ)) := div_pos zero_lt_one hden_pos
+  have h2d : 2 / (((n - 1 : ℕ) : ℝ) * ((n - 2 : ℕ) : ℝ)) =
+      2 * (1 / (((n - 1 : ℕ) : ℝ) * ((n - 2 : ℕ) : ℝ))) := by ring
   exact ⟨hid, hge_diff, by linarith, by linarith⟩
 
 /-- **Cesàro-`(C, 2)` Exact Beta-Integral & Closed-Form Polynomial Identity** (Report 41, Theorem 2.3):
@@ -1206,21 +1217,26 @@ theorem cesaro_c2_beta_integral_match {n : ℕ} (hn : 3 ≤ n) :
       exact_mod_cast hch
     have hfn : (Nat.factorial n : ℝ) =
         (n : ℝ) * ((n - 1 : ℕ) : ℝ) * ((n - 2 : ℕ) : ℝ) * (Nat.factorial (n - 3) : ℝ) := by
-      have h1 : n = (n - 1) + 1 := by omega
-      have h2 : n - 1 = (n - 2) + 1 := by omega
-      have h3 : n - 2 = (n - 3) + 1 := by omega
-      conv_lhs => rw [h1, Nat.factorial_succ, h2, Nat.factorial_succ, h3, Nat.factorial_succ]
-      push_cast
-      rw [← h3, ← h2, ← h1]
-      ring
+      have hnat : Nat.factorial n = n * (n - 1) * (n - 2) * Nat.factorial (n - 3) := by
+        have h1 : n = (n - 1) + 1 := by omega
+        have h2 : n - 1 = (n - 2) + 1 := by omega
+        have h3 : n - 2 = (n - 3) + 1 := by omega
+        calc Nat.factorial n = n * Nat.factorial (n - 1) := by conv_lhs => rw [h1, Nat.factorial_succ]; rw [← h1]
+          _ = n * ((n - 1) * Nat.factorial (n - 2)) := by conv_lhs => rw [h2, Nat.factorial_succ]; rw [← h2]
+          _ = n * ((n - 1) * ((n - 2) * Nat.factorial (n - 3))) := by conv_lhs => rw [h3, Nat.factorial_succ]; rw [← h3]
+          _ = n * (n - 1) * (n - 2) * Nat.factorial (n - 3) := by ring
+      exact_mod_cast hnat
     have hfm_sub : (Nat.factorial (n - 1 - m) : ℝ) =
         ((n - 1 - m : ℕ) : ℝ) * ((n - 2 - m : ℕ) : ℝ) * (Nat.factorial (n - 3 - m) : ℝ) := by
-      have h1 : n - 1 - m = (n - 2 - m) + 1 := by omega
-      have h2 : n - 2 - m = (n - 3 - m) + 1 := by omega
-      conv_lhs => rw [h1, Nat.factorial_succ, h2, Nat.factorial_succ]
-      push_cast
-      rw [← h2, ← h1]
-      ring
+      have hnat : Nat.factorial (n - 1 - m) = (n - 1 - m) * (n - 2 - m) * Nat.factorial (n - 3 - m) := by
+        have h1 : n - 1 - m = (n - 2 - m) + 1 := by omega
+        have h2 : n - 2 - m = (n - 3 - m) + 1 := by omega
+        calc Nat.factorial (n - 1 - m) = (n - 1 - m) * Nat.factorial (n - 2 - m) := by
+              conv_lhs => rw [h1, Nat.factorial_succ]; rw [← h1]
+          _ = (n - 1 - m) * ((n - 2 - m) * Nat.factorial (n - 3 - m)) := by
+              conv_lhs => rw [h2, Nat.factorial_succ]; rw [← h2]
+          _ = (n - 1 - m) * (n - 2 - m) * Nat.factorial (n - 3 - m) := by ring
+      exact_mod_cast hnat
     have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     have hm1_ne : ((n - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     have hm2_ne : ((n - 2 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -1270,7 +1286,7 @@ theorem cesaro_c2_beta_integral_match {n : ℕ} (hn : 3 ≤ n) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun m hm => ?_)
     have hcr := congr_arg (fun r : ℝ => (r : ℂ)) (hcoeff_beta m hm)
-    push_cast at hcr
+    rw [Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_natCast, Complex.ofReal_natCast] at hcr
     calc (n : ℂ) * ((Nat.choose (n - 3) m : ℂ) * z ^ m *
             ((∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ (n - 1 - m)) : ℂ))
         = ((n : ℂ) * ((Nat.choose (n - 3) m : ℂ) *
@@ -1292,20 +1308,43 @@ theorem cesaro_c2_beta_integral_match {n : ℕ} (hn : 3 ≤ n) :
       have hexp : n - 1 - m = (n - 3 - m) + 2 := by omega
       rw [hexp, mul_pow, pow_add]
       ring
-    simp_rw [hpt]
-    rw [intervalIntegral.integral_finset_sum]
-    · rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun m hm => ?_)
-      rw [intervalIntegral.integral_const_mul]
-      have hcr := hcoeff_beta m hm
-      calc (n : ℝ) * ((Nat.choose (n - 3) m : ℝ) * x ^ m *
-              ∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ (n - 1 - m))
-          = ((n : ℝ) * ((Nat.choose (n - 3) m : ℝ) *
-              ∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ (n - 1 - m))) * x ^ m := by ring
-        _ = cesaroC2Coeff n m * x ^ m := by rw [hcr]
-    · intro m _
-      exact (continuous_const.mul ((continuous_id.pow m).mul
-        ((continuous_const.sub continuous_id).pow (n - 1 - m)))).intervalIntegrable 0 1
+    have hex : ∀ m : ℕ, ∃ F : ℝ → ℝ,
+        (∀ t : ℝ, HasDerivAt F (t ^ m * (1 - t) ^ (n - 1 - m)) t) ∧
+        F 1 - F 0 = ∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ (n - 1 - m) := by
+      intro m
+      obtain ⟨F, hFd, hFv⟩ := w15_beta_antideriv m (n - 1 - m)
+      exact ⟨F, hFd, by rw [w15_beta_integral, hFv]⟩
+    choose F hFd hFv using hex
+    have hsum_deriv : ∀ M : ℕ, ∀ t : ℝ,
+        HasDerivAt (fun s : ℝ => ∑ m ∈ Finset.range M, ((Nat.choose (n - 3) m : ℝ) * x ^ m) * F m s)
+          (∑ m ∈ Finset.range M, ((Nat.choose (n - 3) m : ℝ) * x ^ m) * (t ^ m * (1 - t) ^ (n - 1 - m))) t := by
+      intro M t
+      induction M with
+      | zero => simpa using hasDerivAt_const t (0 : ℝ)
+      | succ M ih =>
+        have hf : (fun s : ℝ => ∑ m ∈ Finset.range (M + 1), ((Nat.choose (n - 3) m : ℝ) * x ^ m) * F m s) =
+            fun s : ℝ => (∑ m ∈ Finset.range M, ((Nat.choose (n - 3) m : ℝ) * x ^ m) * F m s) +
+              ((Nat.choose (n - 3) M : ℝ) * x ^ M) * F M s := by
+          ext s; exact Finset.sum_range_succ _ M
+        rw [hf, Finset.sum_range_succ]
+        exact ih.add ((hFd M t).const_mul _)
+    have hc : Continuous (fun t : ℝ => (1 - t) ^ 2 * (1 - t + x * t) ^ (n - 3)) :=
+      ((continuous_const.sub continuous_id).pow 2).mul
+        (((continuous_const.sub continuous_id).add (continuous_const.mul continuous_id)).pow (n - 3))
+    have hftc : ∫ t in (0 : ℝ)..1, (1 - t) ^ 2 * (1 - t + x * t) ^ (n - 3) =
+        (∑ m ∈ Finset.range (n - 2), ((Nat.choose (n - 3) m : ℝ) * x ^ m) * F m 1) -
+          ∑ m ∈ Finset.range (n - 2), ((Nat.choose (n - 3) m : ℝ) * x ^ m) * F m 0 :=
+      intervalIntegral.integral_eq_sub_of_hasDerivAt
+        (fun t _ => (hsum_deriv (n - 2) t).congr_deriv (hpt t).symm) (hc.intervalIntegrable 0 1)
+    rw [hftc, ← Finset.sum_sub_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun m hm => ?_)
+    have hcr := hcoeff_beta m hm
+    calc (n : ℝ) * (((Nat.choose (n - 3) m : ℝ) * x ^ m) * F m 1 -
+            ((Nat.choose (n - 3) m : ℝ) * x ^ m) * F m 0)
+        = (n : ℝ) * (((Nat.choose (n - 3) m : ℝ) * x ^ m) * (F m 1 - F m 0)) := by ring
+      _ = ((n : ℝ) * ((Nat.choose (n - 3) m : ℝ) *
+            ∫ t in (0 : ℝ)..1, t ^ m * (1 - t) ^ (n - 1 - m))) * x ^ m := by rw [hFv m]; ring
+      _ = cesaroC2Coeff n m * x ^ m := by rw [hcr]
   have hgen : ∀ z : ℂ,
       (((n - 1 : ℕ) : ℂ) * ((n - 2 : ℕ) : ℂ)) * (1 - z) ^ 3 * cesaroC2Poly n z =
         (n : ℂ) * ((n - 1 : ℕ) : ℂ) * (1 - z) ^ 2 - 2 * (n : ℂ) * (1 - z) + 2 * (1 - z ^ n) := by
@@ -1373,9 +1412,11 @@ theorem cesaro_c2_beta_integral_match {n : ℕ} (hn : 3 ≤ n) :
       rw [if_pos (by omega)]
       have h1 : M + 3 - 1 - m = M + 2 - m := by omega
       have h2 : M + 3 - 2 - m = M + 1 - m := by omega
+      have hM2_ne : ((M : ℂ) + 2) ≠ 0 := by exact_mod_cast (show M + 2 ≠ 0 by omega)
+      have hM1_ne : ((M : ℂ) + 1) ≠ 0 := by exact_mod_cast (show M + 1 ≠ 0 by omega)
       rw [h1, h2]
       push_cast
-      field_simp [hden_ne]
+      field_simp [hM2_ne, hM1_ne]
     calc (((M + 3 - 1 : ℕ) : ℂ) * ((M + 3 - 2 : ℕ) : ℂ)) * (1 - z) ^ 3 * cesaroC2Poly (M + 3) z
         = (1 - z) ^ 3 * ((((M + 3 - 1 : ℕ) : ℂ) * ((M + 3 - 2 : ℕ) : ℂ)) * cesaroC2Poly (M + 3) z) := by ring
       _ = (1 - z) ^ 3 * ∑ m ∈ Finset.range (M + 1),
@@ -1430,12 +1471,13 @@ theorem ratio_identity_geometric_series_bound :
       a ^ (m + 1) + ((m + 1 : ℕ) : ℝ) * b * a ^ m ≤ (a + b) ^ (m + 1) := by
     intro m a b ha hb
     induction m with
-    | zero => simp; linarith
+    | zero => simp
     | succ m ih =>
       have h1 : (a + b) ^ (m + 2) = (a + b) ^ (m + 1) * (a + b) := pow_succ _ _
       rw [h1]
       have hmul := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ a + b)
       have hrem : 0 ≤ ((m + 1 : ℕ) : ℝ) * b ^ 2 * a ^ m := by positivity
+      rw [pow_succ a (m + 1), pow_succ a m]
       push_cast at hmul ⊢
       nlinarith
   have hmult : ∀ (K : ℕ) (d : Fin K → ℂ) (m : ℕ),
@@ -1698,14 +1740,15 @@ theorem flat_potential_balayage_density_nonneg {c_star : ℝ}
         (h2s.const_mul (c_star / 2))
       refine hcomb.congr_deriv ?_
       have hcos2 := Real.cos_two_mul θ
-      linarith
+      rw [hcos2]
+      ring
     have hc : ContinuousOn (fun θ : ℝ => Real.cos θ * (1 - 2 * c_star * Real.cos θ))
         (Set.uIcc (0 : ℝ) (2 * Real.pi)) :=
       (Real.continuous_cos.mul (continuous_const.sub (continuous_const.mul Real.continuous_cos))).continuousOn
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable]
     have hsin4 : Real.sin (2 * (2 * Real.pi)) = 0 := by
       rw [show 2 * (2 * Real.pi) = 2 * Real.pi + 2 * Real.pi by ring, Real.sin_add_two_pi, Real.sin_two_pi]
-    rw [Real.sin_two_pi, Real.sin_zero, mul_zero, hsin4, Real.sin_zero]
+    rw [mul_zero, Real.sin_two_pi, Real.sin_zero, hsin4]
     have h2pi_ne : 2 * Real.pi ≠ 0 := by positivity
     field_simp [h2pi_ne]
     ring
@@ -1752,6 +1795,7 @@ theorem flat_potential_balayage_radial_decay :
   have hc : ContinuousOn (fun t : ℝ => -((t - 1) ^ 2) / (2 * t ^ 2)) (Set.uIcc (1 : ℝ) x) := by
     intro t ht
     rw [Set.uIcc_of_le (le_of_lt hx)] at ht
+    have ht_pos : 0 < t := by linarith [ht.1]
     have ht_ne : 2 * t ^ 2 ≠ 0 := by positivity
     exact (((continuous_id.sub continuous_const).pow 2).neg.continuousAt.div
       ((continuous_const.mul (continuous_id.pow 2)).continuousAt) ht_ne).continuousWithinAt
@@ -1768,6 +1812,7 @@ theorem flat_potential_balayage_radial_decay :
     have hsq_le : 2 * t ^ 2 ≤ 2 * x ^ 2 := by nlinarith [ht.2]
     have hdiv : (t - 1) ^ 2 / (2 * x ^ 2) ≤ (t - 1) ^ 2 / (2 * t ^ 2) :=
       div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hsq_le
+    rw [neg_div, neg_div]
     linarith
   have hrhs_int : ∫ t in (1 : ℝ)..x, (-((t - 1) ^ 2) / (2 * x ^ 2)) = -((x - 1) ^ 3) / (6 * x ^ 2) := by
     have hxd : ∀ t ∈ Set.uIcc (1 : ℝ) x,
@@ -1776,8 +1821,7 @@ theorem flat_potential_balayage_radial_decay :
       intro t _
       have hlin : HasDerivAt (fun s : ℝ => s - 1) 1 t :=
         ((hasDerivAt_id' t).sub (hasDerivAt_const t (1 : ℝ))).congr_deriv (by ring)
-      have hpow : HasDerivAt (fun s : ℝ => (s - 1) ^ 3) (3 * (t - 1) ^ 2) t := by
-        simpa [mul_one] using hlin.pow 3
+      have hpow := w15_hasDerivAt_pow_succ hlin 2
       refine (hpow.neg.div_const (6 * x ^ 2)).congr_deriv ?_
       have hx_ne : x ≠ 0 := by linarith
       field_simp [hx_ne]
@@ -1818,16 +1862,7 @@ theorem good_circle_logarithmic_pigeonhole :
       (2 * (K : ℝ) / W) *
         (((2 * Real.exp 1 - 1) / (Real.exp 1 - 1)) * Real.log (4 * (K : ℝ)) +
           Real.exp 1 / (Real.exp 1 - 1)) ≤ 1 / 3) := by
-  have havg : ∀ {ι : Type*} (S : Finset ι) (f : ι → ℝ), S.Nonempty →
-      ∃ i ∈ S, f i ≤ (∑ j ∈ S, f j) / (S.card : ℝ) := by
-    intro ι S f hne
-    by_contra h
-    push_neg at h
-    have hcard_pos : (0 : ℝ) < (S.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr hne)
-    have hlt := Finset.sum_lt_sum_of_nonempty hne (fun i hi => h i hi)
-    rw [Finset.sum_const, nsmul_eq_mul, mul_div_cancel₀ _ (ne_of_gt hcard_pos)] at hlt
-    exact lt_irrefl _ hlt
-  refine ⟨fun S f hne => havg S f hne, ?_, ?_⟩
+  refine ⟨fun S f hne => w15_finset_avg_pigeonhole S f hne, ?_, ?_⟩
   · intro K M r B _ hM hdisj
     have hsum_le : ∑ m : Fin M, ((Finset.univ.filter (fun k : Fin K => r k ∈ B m)).card : ℝ) ≤ (K : ℝ) := by
       have hcard_eq : ∀ m : Fin M,
@@ -1850,7 +1885,7 @@ theorem good_circle_logarithmic_pigeonhole :
             exact_mod_cast hle1
         _ = (K : ℝ) := by simp
     have hneM : (Finset.univ : Finset (Fin M)).Nonempty := ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
-    obtain ⟨m₀, _, hm₀⟩ := havg Finset.univ
+    obtain ⟨m₀, _, hm₀⟩ := w15_finset_avg_pigeonhole Finset.univ
       (fun m : Fin M => ((Finset.univ.filter (fun k : Fin K => r k ∈ B m)).card : ℝ)) hneM
     rw [Finset.card_univ, Fintype.card_fin] at hm₀
     have hM_pos : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -2073,41 +2108,41 @@ theorem exterior_reflex_angle_exponent_range {α : ℝ} (hα0 : 0 ≤ α) (hα1 
     2. Asymptotic divergence: if eventually `0 < Λ̃ n` and `3 n / (20 Λ̃ n) ≤ M n`,
        and `Λ̃ n / n → 0`, then `(3 n) / (20 Λ̃ n) → +∞`, `M n → +∞`, and eventually `1 < M n`. -/
 theorem zero_inverse_mean_univalence_divergence :
-    (∀ (n : ℕ) (Λ̃ M B : ℝ), 1 ≤ n → 0 < Λ̃ → 0 < B →
-      (3 * (n : ℝ)) / (20 * Λ̃) ≤ M →
-      Λ̃ / (n : ℝ) < 3 / (20 * B) → B < M) ∧
-    (∀ (Λ̃ M : ℕ → ℝ),
-      (∀ᶠ n in atTop, 0 < Λ̃ n) →
-      (∀ᶠ n in atTop, (3 * (n : ℝ)) / (20 * Λ̃ n) ≤ M n) →
-      Tendsto (fun n : ℕ => Λ̃ n / (n : ℝ)) atTop (nhds 0) →
-      Tendsto (fun n : ℕ => (3 * (n : ℝ)) / (20 * Λ̃ n)) atTop atTop ∧
+    (∀ (n : ℕ) (Lam M B : ℝ), 1 ≤ n → 0 < Lam → 0 < B →
+      (3 * (n : ℝ)) / (20 * Lam) ≤ M →
+      Lam / (n : ℝ) < 3 / (20 * B) → B < M) ∧
+    (∀ (Lam M : ℕ → ℝ),
+      (∀ᶠ n in atTop, 0 < Lam n) →
+      (∀ᶠ n in atTop, (3 * (n : ℝ)) / (20 * Lam n) ≤ M n) →
+      Tendsto (fun n : ℕ => Lam n / (n : ℝ)) atTop (nhds 0) →
+      Tendsto (fun n : ℕ => (3 * (n : ℝ)) / (20 * Lam n)) atTop atTop ∧
       Tendsto M atTop atTop ∧
       (∀ᶠ n in atTop, (1 : ℝ) < M n)) := by
-  have hpt : ∀ (n : ℕ) (Λ̃ M B : ℝ), 1 ≤ n → 0 < Λ̃ → 0 < B →
-      (3 * (n : ℝ)) / (20 * Λ̃) ≤ M →
-      Λ̃ / (n : ℝ) < 3 / (20 * B) → B < M := by
-    intro n Λ̃ M B hn hΛ hB hM hlt
+  have hpt : ∀ (n : ℕ) (Lam M B : ℝ), 1 ≤ n → 0 < Lam → 0 < B →
+      (3 * (n : ℝ)) / (20 * Lam) ≤ M →
+      Lam / (n : ℝ) < 3 / (20 * B) → B < M := by
+    intro n Lam M B hn hLam hB hM hlt
     have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
     rw [div_lt_div_iff₀ hn_pos (by positivity)] at hlt
-    have hlt2 : B < (3 * (n : ℝ)) / (20 * Λ̃) := by
+    have hlt2 : B < (3 * (n : ℝ)) / (20 * Lam) := by
       rw [lt_div_iff₀ (by positivity)]
       linarith
     exact lt_of_lt_of_le hlt2 hM
-  refine ⟨hpt, fun Λ̃ M hpos hM htend => ?_⟩
-  have hbridge_top : Tendsto (fun n : ℕ => (3 * (n : ℝ)) / (20 * Λ̃ n)) atTop atTop := by
+  refine ⟨hpt, fun Lam M hpos hM htend => ?_⟩
+  have hbridge_top : Tendsto (fun n : ℕ => (3 * (n : ℝ)) / (20 * Lam n)) atTop atTop := by
     rw [Filter.tendsto_atTop]
     intro B
     set B' : ℝ := max B 1
     have hB'_pos : 0 < B' := lt_of_lt_of_le zero_lt_one (le_max_right B 1)
     have hε_pos : 0 < 3 / (20 * B') := by positivity
     obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp htend (3 / (20 * B')) hε_pos
-    have hball : ∀ᶠ n in atTop, |Λ̃ n / (n : ℝ) - 0| < 3 / (20 * B') :=
+    have hball : ∀ᶠ n in atTop, |Lam n / (n : ℝ) - 0| < 3 / (20 * B') :=
       Filter.eventually_atTop.mpr ⟨N, fun n hn => by simpa [Real.dist_eq] using hN n hn⟩
     have hn1 : ∀ᶠ n : ℕ in atTop, 1 ≤ n := Filter.eventually_atTop.mpr ⟨1, fun _ h => h⟩
-    filter_upwards [hpos, hball, hn1] with n hΛn hbn hn
+    filter_upwards [hpos, hball, hn1] with n hLamn hbn hn
     rw [sub_zero] at hbn
-    have hlt : Λ̃ n / (n : ℝ) < 3 / (20 * B') := lt_of_le_of_lt (le_abs_self _) hbn
-    have hgt := hpt n (Λ̃ n) ((3 * (n : ℝ)) / (20 * Λ̃ n)) B' hn hΛn hB'_pos le_rfl hlt
+    have hlt : Lam n / (n : ℝ) < 3 / (20 * B') := lt_of_le_of_lt (le_abs_self _) hbn
+    have hgt := hpt n (Lam n) ((3 * (n : ℝ)) / (20 * Lam n)) B' hn hLamn hB'_pos le_rfl hlt
     exact le_trans (le_max_left B 1) (le_of_lt hgt)
   have hM_top : Tendsto M atTop atTop :=
     Filter.tendsto_atTop_mono' atTop hM hbridge_top
@@ -2172,8 +2207,12 @@ theorem shifted_chebyshev_closed_form_identities :
       have hexp := w15_hasDerivAt_cexp_linear (-γ) t
       have hlin : HasDerivAt (fun s : ℝ => s - φ) 1 t :=
         ((hasDerivAt_id' t).sub (hasDerivAt_const t φ)).congr_deriv (by ring)
-      have hsin := w15_hasDerivAt_ofReal (((Real.hasDerivAt_sin (t - φ)).comp t hlin).congr_deriv (by ring))
-      have hcos := w15_hasDerivAt_ofReal (((Real.hasDerivAt_cos (t - φ)).comp t hlin).congr_deriv (by ring))
+      have hsin_r : HasDerivAt (fun s : ℝ => Real.sin (s - φ)) (Real.cos (t - φ)) t :=
+        ((Real.hasDerivAt_sin (t - φ)).comp t hlin).congr_deriv (by ring)
+      have hcos_r : HasDerivAt (fun s : ℝ => Real.cos (s - φ)) (-Real.sin (t - φ)) t :=
+        ((Real.hasDerivAt_cos (t - φ)).comp t hlin).congr_deriv (by ring)
+      have hsin := w15_hasDerivAt_ofReal hsin_r
+      have hcos := w15_hasDerivAt_ofReal hcos_r
       have hcomb := (hexp.mul (hsin.sub (hcos.const_mul γ))).div_const (γ ^ 2 + 1)
       refine hcomb.congr_deriv ?_
       field_simp [hden]
@@ -2225,17 +2264,19 @@ theorem shifted_chebyshev_closed_form_identities :
           (1 / 2 : ℂ) * (Complex.exp (Complex.I * ((t - φ : ℝ) : ℂ)) +
             Complex.exp (-Complex.I * ((t - φ : ℝ) : ℂ))) := by
       intro t
+      have hre1 : (Complex.I * ((t - φ : ℝ) : ℂ)).re = 0 := by simp
+      have him1 : (Complex.I * ((t - φ : ℝ) : ℂ)).im = t - φ := by simp
+      have hre2 : (-Complex.I * ((t - φ : ℝ) : ℂ)).re = 0 := by simp
+      have him2 : (-Complex.I * ((t - φ : ℝ) : ℂ)).im = -(t - φ) := by simp
       apply Complex.ext
       · simp only [Complex.ofReal_re, Complex.mul_re, Complex.add_re, Complex.exp_re,
-          Complex.exp_im, Complex.I_re, Complex.I_im, Complex.ofReal_im, Complex.div_ofNat_re,
-          Complex.one_re, Complex.one_im, Complex.div_ofNat_im, Complex.neg_re, Complex.neg_im]
-        rw [Real.exp_zero, Real.cos_neg]
+          Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.one_re, Complex.one_im]
+        rw [hre1, him1, hre2, him2, Real.exp_zero, Real.cos_neg]
         ring
       · simp only [Complex.ofReal_im, Complex.mul_im, Complex.add_im, Complex.add_re,
-          Complex.exp_re, Complex.exp_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
-          Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.one_re, Complex.one_im,
-          Complex.neg_re, Complex.neg_im]
-        rw [Real.exp_zero, Real.sin_neg]
+          Complex.exp_re, Complex.exp_im, Complex.div_ofNat_re, Complex.div_ofNat_im,
+          Complex.one_re, Complex.one_im]
+        rw [hre1, him1, hre2, him2, Real.exp_zero, Real.sin_neg]
         ring
     -- Pole γ = I: antiderivative H_+
     let Hp : ℝ → ℂ := fun t =>
@@ -2270,8 +2311,13 @@ theorem shifted_chebyshev_closed_form_identities :
         _ = Complex.exp (-Complex.I * (t : ℂ)) *
               ((1 / 2 : ℂ) * (Complex.exp (Complex.I * ((t - φ : ℝ) : ℂ)) +
                 Complex.exp (-Complex.I * ((t - φ : ℝ) : ℂ)))) := by
-            rw [mul_left_comm, mul_add, he1, he2]
-            ring
+            have hdist : Complex.exp (-Complex.I * (t : ℂ)) *
+                ((1 / 2 : ℂ) * (Complex.exp (Complex.I * ((t - φ : ℝ) : ℂ)) +
+                  Complex.exp (-Complex.I * ((t - φ : ℝ) : ℂ)))) =
+                (1 / 2 : ℂ) * (Complex.exp (-Complex.I * (t : ℂ)) * Complex.exp (Complex.I * ((t - φ : ℝ) : ℂ))) +
+                (1 / 2 : ℂ) * (Complex.exp (-Complex.I * (t : ℂ)) * Complex.exp (-Complex.I * ((t - φ : ℝ) : ℂ))) := by
+              ring
+            rw [hdist, he1, he2]
     have hcont_p : Continuous (fun t : ℝ => Complex.exp (-Complex.I * (t : ℂ)) * ((Real.cos (t - φ) : ℝ) : ℂ)) :=
       (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)).mul
         (Complex.continuous_ofReal.comp (Real.continuous_cos.comp (continuous_id.sub continuous_const)))
@@ -2322,7 +2368,7 @@ theorem shifted_chebyshev_closed_form_identities :
               (Complex.I / 4 : ℂ) * Complex.exp (Complex.I * ((2 * φ : ℝ) : ℂ)) := by rw [h1, h2, h3]
           _ = (1 / 2 : ℂ) * ((Real.pi / 2 + φ : ℝ) : ℂ) -
               (Complex.I / 4 : ℂ) * (1 + Complex.exp (Complex.I * ((2 * φ : ℝ) : ℂ))) := by ring
-      rw [hsimp]
+      rw [Complex.ofReal_zero, hsimp]
       simp only [Complex.sub_re, Complex.mul_re, Complex.add_re, Complex.add_im,
         Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im,
         Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.I_re, Complex.I_im,
@@ -2364,8 +2410,13 @@ theorem shifted_chebyshev_closed_form_identities :
         _ = Complex.exp (Complex.I * (t : ℂ)) *
               ((1 / 2 : ℂ) * (Complex.exp (Complex.I * ((t - φ : ℝ) : ℂ)) +
                 Complex.exp (-Complex.I * ((t - φ : ℝ) : ℂ)))) := by
-            rw [mul_left_comm, mul_add, he1, he2]
-            ring
+            have hdist : Complex.exp (Complex.I * (t : ℂ)) *
+                ((1 / 2 : ℂ) * (Complex.exp (Complex.I * ((t - φ : ℝ) : ℂ)) +
+                  Complex.exp (-Complex.I * ((t - φ : ℝ) : ℂ)))) =
+                (1 / 2 : ℂ) * (Complex.exp (Complex.I * (t : ℂ)) * Complex.exp (-Complex.I * ((t - φ : ℝ) : ℂ))) +
+                (1 / 2 : ℂ) * (Complex.exp (Complex.I * (t : ℂ)) * Complex.exp (Complex.I * ((t - φ : ℝ) : ℂ))) := by
+              ring
+            rw [hdist, he1, he2]
     have hcont_m : Continuous (fun t : ℝ => Complex.exp (-(-Complex.I) * (t : ℂ)) * ((Real.cos (t - φ) : ℝ) : ℂ)) :=
       (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)).mul
         (Complex.continuous_ofReal.comp (Real.continuous_cos.comp (continuous_id.sub continuous_const)))
@@ -2414,7 +2465,7 @@ theorem shifted_chebyshev_closed_form_identities :
               (Complex.I / 4 : ℂ) * Complex.exp (-Complex.I * ((2 * φ : ℝ) : ℂ)) := by rw [h1, h2, h3]
           _ = (1 / 2 : ℂ) * ((Real.pi / 2 + φ : ℝ) : ℂ) +
               (Complex.I / 4 : ℂ) * (1 + Complex.exp (-Complex.I * ((2 * φ : ℝ) : ℂ))) := by ring
-      rw [hsimp]
+      rw [Complex.ofReal_zero, hsimp]
       simp only [Complex.add_re, Complex.mul_re, Complex.add_im,
         Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im,
         Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.I_re, Complex.I_im,
@@ -2437,7 +2488,7 @@ theorem shifted_chebyshev_closed_form_identities :
       linarith
     exact ⟨hre_p, hre_m, hd_g⟩
   refine ⟨hgen, hpole, fun φ hlo hhi => ?_⟩
-  have hcos_pos : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo ⟨hlo, hhi⟩
+  have hcos_pos : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo ⟨by linarith, hhi⟩
   have h2cos2 : 0 < 2 * (Real.cos φ) ^ 2 := by positivity
   set g : ℝ → ℝ := fun s => Real.pi / 2 + s + (1 / 2 : ℝ) * Real.sin (2 * s)
   have hg_neg : g (-Real.pi / 2) = 0 := by
@@ -2459,7 +2510,7 @@ theorem shifted_chebyshev_closed_form_identities :
     rw [hg_neg, sub_zero] at hftc
     linarith
   set c : ℝ := min (Real.cos m) (Real.cos φ)
-  have hc_pos : 0 < c := lt_min (Real.cos_pos_of_mem_Ioo ⟨hm_gt, hm_lt_pi⟩) hcos_pos
+  have hc_pos : 0 < c := lt_min (Real.cos_pos_of_mem_Ioo ⟨by linarith, hm_lt_pi⟩) hcos_pos
   have hcos_ge_c : ∀ s ∈ Set.Icc m φ, c ≤ Real.cos s := by
     intro s hs
     rcases le_total 0 s with hs0 | hs0
@@ -2468,8 +2519,8 @@ theorem shifted_chebyshev_closed_form_identities :
           ⟨le_trans hs0 hs.2, by linarith⟩ hs.2
       exact le_trans (min_le_right _ _) h1
     · have h1 : Real.cos (-m) ≤ Real.cos (-s) :=
-        Real.strictAntiOn_cos.antitoneOn ⟨by linarith, by linarith⟩
-          ⟨by linarith [hs.1], by linarith⟩ (by linarith [hs.1])
+        Real.strictAntiOn_cos.antitoneOn ⟨by linarith, by linarith [hs.1, hm_gt, Real.pi_pos]⟩
+          ⟨by linarith [hs.1], by linarith [hm_gt, Real.pi_pos]⟩ (by linarith [hs.1])
       rw [Real.cos_neg, Real.cos_neg] at h1
       exact le_trans (min_le_left _ _) h1
   have hg_pos : 0 < g φ := by
@@ -2488,11 +2539,13 @@ theorem shifted_chebyshev_closed_form_identities :
     intro h0
     have hre := (hpole φ).1
     rw [h0, mul_zero, Complex.zero_re, mul_zero] at hre
+    dsimp only [g] at hg_pos
     linarith
   have hne_m : shiftedChebIPlus (-Complex.I) φ ≠ 0 := by
     intro h0
     have hre := (hpole φ).2.1
     rw [h0, mul_zero, Complex.zero_re, mul_zero] at hre
+    dsimp only [g] at hg_pos
     linarith
   exact ⟨h2cos2, hg_pos, hne_p, hne_m⟩
 
@@ -2540,7 +2593,6 @@ theorem shifted_chebyshev_simultaneous_nonvanishing (γ : ℂ) {φ : ℝ}
           linear_combination hnum_p - hnum_m
         have hexp_pi : Complex.exp (-γ * (Real.pi : ℂ)) = -1 := by
           have hmul := congr_arg (fun z : ℂ => z * Complex.exp (-γ * ((Real.pi / 2 - φ : ℝ) : ℂ))) hexp_eq
-          dsimp only at hmul
           rw [← Complex.exp_add] at hmul
           have harg1 : -γ * ((Real.pi / 2 + φ : ℝ) : ℂ) + -γ * ((Real.pi / 2 - φ : ℝ) : ℂ) =
               -γ * (Real.pi : ℂ) := by push_cast; ring
@@ -2553,7 +2605,6 @@ theorem shifted_chebyshev_simultaneous_nonvanishing (γ : ℂ) {φ : ℝ}
           exact hmul
         have hre0 : γ.re = 0 := by
           have hnorm := congr_arg (fun z : ℂ => ‖z‖) hexp_pi
-          dsimp only at hnorm
           rw [w15_norm_cexp, norm_neg, norm_one] at hnorm
           have hre_arg : (-γ * (Real.pi : ℂ)).re = -γ.re * Real.pi := by
             simp [Complex.mul_re]
@@ -2579,7 +2630,7 @@ theorem shifted_chebyshev_simultaneous_nonvanishing (γ : ℂ) {φ : ℝ}
           ring
         rw [hsq_exp] at hnorm_sq
         have hpyth := Real.cos_sq_add_sin_sq φ
-        have hcos_pos : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo ⟨hlo, hhi⟩
+        have hcos_pos : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo ⟨by linarith, hhi⟩
         have hcos2_pos : 0 < (Real.cos φ) ^ 2 := sq_pos_of_pos hcos_pos
         have him_sq : (γ.im) ^ 2 = 1 := by nlinarith
         have him_cases : γ.im = 1 ∨ γ.im = -1 := by
