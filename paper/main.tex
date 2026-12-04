@@ -3952,9 +3952,9 @@ Replacing Noshiro--Warschawski in Lock~3 by Exact-Exponential Rouch\'e
 comparison, upgrading Mass-Term 2D ACF to a \emph{scale-invariant zero-log}
 Parseval formulation, coupling $\re(m_2)$ harmonically to $\Gamma_0$ to unlock
 $\Gamma_0$-adaptive linear exterior containment ($R_{1,\mathrm{s}} = 6 R + 9$),
-and upgrading Step~1 and Lock~2 simultaneously drops the asymptotic exponent of
-Main Theorem~\ref{thm:main1} by two full powers of $R_0$—and slashes
-$N_0(0.50, 0.50)$ by nearly six orders of magnitude ($9.44\times 10^5\times$)
+and upgrading Step~1 and Lock~2 simultaneously reduces the asymptotic exponent of
+Main Theorem~\ref{thm:main1} by two powers of $R_0$, lowering
+$N_0(0.50, 0.50)$ by a factor of $9.44\times 10^5$
 from $4.39\times 10^{18}$ to $4.65\times 10^{12}$.
 
 \begin{theorem}[Refined $O(R_0^{6}\log R_0)$ Unconditional Effective Main Theorem~1]
@@ -4349,7 +4349,7 @@ analytic proofs:
 \centering
 \caption{Reproducible verification suites (\texttt{scripts/}): Part~I (Core Locks \& Origin-Corner Waves~1--5).}
 \label{tab:verification}
-\footnotesize
+\scriptsize
 \begin{tabularx}{\textwidth}{@{}l l X c@{}}
 \toprule
 Script & Target & Scope \& Precision & Result \\
@@ -4414,7 +4414,7 @@ Script & Target & Scope \& Precision & Result \\
 \centering
 \caption{Reproducible verification suites (\texttt{scripts/}): Part~II (Effective Thresholds \& Waves~6--10).}
 \label{tab:verification2}
-\footnotesize
+\scriptsize
 \begin{tabularx}{\textwidth}{@{}l l X c@{}}
 \toprule
 Script & Target & Scope \& Precision & Result \\
@@ -4467,7 +4467,7 @@ Script & Target & Scope \& Precision & Result \\
 \centering
 \caption{Reproducible verification suites (\texttt{scripts/}): Part~III (Waves~11--15 Origin-Corner, GWS, Conformal-Eikonal, \& Methodological $n = 10, 11$ Tests).}
 \label{tab:verification3}
-\footnotesize
+\scriptsize
 \begin{tabularx}{\textwidth}{@{}l l X c@{}}
 \toprule
 Script & Target & Scope \& Precision & Result \\
@@ -4566,7 +4566,7 @@ non-structured complex micro-slivers inside $\mu_n \rightharpoonup \delta_0$:
 \end{enumerate}
 
 \paragraph{Pure-kernel Lean~4.36.0 formalization (scope and boundary).}
-Main Theorems~1--4 are proved on paper in Sections~\ref{sec:setup}--\ref{sec:effective}.
+Main Theorems~1--4 are proved on paper in Sections~\ref{sec:contour}--\ref{sec:assembly}.
 To machine-check the algebraic, real-analytic, and threshold-assembly backbone,
 the companion directory \texttt{lean/} formalizes $521$ auxiliary lemmas and
 polynomial-level assembly theorems across twenty-six Lean~4.36.0 / Mathlib4
